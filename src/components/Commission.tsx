@@ -189,8 +189,9 @@ function Brief({ tier, setTier, budget, setBudget }: {
           botcheck: false,
         }),
       })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok || json.success === false) throw new Error(json.message || `HTTP ${res.status}`)
+      const json: { success?: boolean; message?: string } = await res.json().catch(() => ({}))
+      // only an explicit "success: true" counts; anything unclear is shown as a failure
+      if (!res.ok || json.success !== true) throw new Error(json.message || `HTTP ${res.status}`)
       setSentTo({ name: name.trim().split(/\s+/)[0], email: email.trim(), by: replyBy() })
       setStatus('sent')
     } catch {
