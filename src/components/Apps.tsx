@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { Apple, Globe, Smartphone, Terminal } from 'lucide-react'
 import { PLATFORM_LABEL, PRODUCTS, type PlatformId, type Product } from '@/data/site'
 import { cn } from '@/lib/utils'
@@ -34,13 +34,13 @@ function PlatformIcon({ id, className = 'size-4' }: { id: PlatformId; className?
 
 /** Decorative photos that drift around the apps at other depths and heights. Not clickable, not labelled. */
 const AMBIENT: { src: string; angle: number; depth: number; y: number; size: number; rz: number }[] = [
-  { src: '/media/apps/p8092371.jpg', angle: 52, depth: 0.62, y: -210, size: 0.62, rz: -7 },
-  { src: '/media/apps/p4065904.jpg', angle: 88, depth: 1.18, y: 170, size: 0.55, rz: 6 },
-  { src: '/media/apps/p6203311.jpg', angle: 168, depth: 0.7, y: -150, size: 0.6, rz: 4 },
-  { src: '/media/apps/p28579172.jpg', angle: 205, depth: 1.12, y: 200, size: 0.52, rz: -5 },
-  { src: '/media/apps/p8532927.jpg', angle: 292, depth: 0.66, y: -190, size: 0.58, rz: 8 },
-  { src: '/media/apps/p5533732.jpg', angle: 328, depth: 1.15, y: 160, size: 0.54, rz: -6 },
-  { src: '/media/apps/p8533737.jpg', angle: 128, depth: 0.9, y: 260, size: 0.46, rz: 3 },
+  { src: '/media/apps/p8092371.webp', angle: 52, depth: 0.62, y: -210, size: 0.62, rz: -7 },
+  { src: '/media/apps/p4065904.webp', angle: 88, depth: 1.18, y: 170, size: 0.55, rz: 6 },
+  { src: '/media/apps/p6203311.webp', angle: 168, depth: 0.7, y: -150, size: 0.6, rz: 4 },
+  { src: '/media/apps/p28579172.webp', angle: 205, depth: 1.12, y: 200, size: 0.52, rz: -5 },
+  { src: '/media/apps/p8532927.webp', angle: 292, depth: 0.66, y: -190, size: 0.58, rz: 8 },
+  { src: '/media/apps/p5533732.webp', angle: 328, depth: 1.15, y: 160, size: 0.54, rz: -6 },
+  { src: '/media/apps/p8533737.webp', angle: 128, depth: 0.9, y: 260, size: 0.46, rz: 3 },
 ]
 
 /** Scroll progress at which each app is held at the front. */
@@ -86,6 +86,8 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
   const drift = useTransform(p, [0, 1], [40, -40])
   const bar = useTransform(p, [0.04, 0.96], [0, 1])
   const [active, setActive] = useState(0)
+  // photos start downloading only when the section is about a screen and a half away
+  const near = useInView(ref, { once: true, margin: '150% 0px 150% 0px' })
 
   useMotionValueEvent(spin, 'change', (s) => {
     const idx = Math.min(N - 1, Math.max(0, Math.round(-s / step)))
@@ -165,7 +167,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                       transform: `rotateY(${a.angle}deg) translateZ(${radius * a.depth}px) translateY(${a.y * (mobile ? 0.38 : 1)}px) rotateZ(${a.rz}deg)`,
                       backfaceVisibility: 'hidden',
                     }}>
-                    <img src={a.src} alt="" decoding="async" className="size-full object-cover opacity-90 shadow-[0_24px_50px_-30px_rgba(21,20,19,.4)] grayscale" />
+                    {near && <img src={a.src} alt="" decoding="async" fetchPriority="low" className="size-full object-cover opacity-90 shadow-[0_24px_50px_-30px_rgba(21,20,19,.4)] grayscale" />}
                   </div>
                 )
               })}

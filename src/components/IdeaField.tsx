@@ -152,6 +152,7 @@ export function IdeaField() {
     const loop = (t: number) => {
       const dt = Math.min(3, (t - last) / 16.67)
       last = t
+      locate()
       if (t > nextSpark && pts.length) {
         const p = pts[Math.floor(Math.random() * pts.length)]
         p.glow = 1
@@ -162,14 +163,24 @@ export function IdeaField() {
       if (visible) raf = requestAnimationFrame(loop)
     }
 
-    const onMove = (e: PointerEvent) => {
+    // pointer moves only record coordinates; the canvas position is read once per frame, and only while visible
+    const pointer = { cx: 0, cy: 0, dirty: false }
+    const locate = () => {
+      if (!pointer.dirty) return
+      pointer.dirty = false
       const rect = canvas.getBoundingClientRect()
-      const x = e.clientX - rect.left
-      const y = e.clientY - rect.top
+      const x = pointer.cx - rect.left
+      const y = pointer.cy - rect.top
       mouse.active = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height
       mouse.x = x
       mouse.y = y
-      if (reduced) draw(0)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!visible) return
+      pointer.cx = e.clientX
+      pointer.cy = e.clientY
+      pointer.dirty = true
+      if (reduced) { locate(); draw(0) }
     }
     const onLeave = () => { mouse.active = false; if (reduced) draw(0) }
 

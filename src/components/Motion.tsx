@@ -63,13 +63,20 @@ export function MagneticButton({ href, onClick, children, solid, icon }: { href?
   const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null)
   const mx = useSpring(0, { stiffness: 220, damping: 18, mass: 0.6 })
   const my = useSpring(0, { stiffness: 220, damping: 18, mass: 0.6 })
-  const move = (e: React.PointerEvent) => {
+  // measured once per hover (in page coordinates) so moving the cursor never forces a layout
+  const box = useRef<{ cx: number; cy: number } | null>(null)
+  const enter = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || !ref.current) return
     const r = ref.current.getBoundingClientRect()
-    mx.set((e.clientX - (r.left + r.width / 2)) * 0.28)
-    my.set((e.clientY - (r.top + r.height / 2)) * 0.38)
+    box.current = { cx: r.left + r.width / 2 - mx.get() + window.scrollX, cy: r.top + r.height / 2 - my.get() + window.scrollY }
   }
-  const reset = () => { mx.set(0); my.set(0) }
+  const move = (e: React.PointerEvent) => {
+    const b = box.current
+    if (e.pointerType !== 'mouse' || !b) return
+    mx.set((e.pageX - b.cx) * 0.28)
+    my.set((e.pageY - b.cy) * 0.38)
+  }
+  const reset = () => { box.current = null; mx.set(0); my.set(0) }
   const ease = 'ease-[cubic-bezier(.2,.7,.2,1)]'
   const cls = cn(
     'group/mb ui relative inline-flex h-12 items-center gap-3 overflow-hidden rounded-full py-1.5 pl-5 pr-1.5 text-[11px] tracking-[0.14em] outline-offset-4 transition-[background-color,border-color,box-shadow] duration-500',
@@ -99,9 +106,9 @@ export function MagneticButton({ href, onClick, children, solid, icon }: { href?
   )
   const style = { x: mx, y: my }
   return href ? (
-    <motion.a ref={ref} href={href} style={style} onPointerMove={move} onPointerLeave={reset} whileTap={{ scale: 0.96 }} className={cls}>{inner}</motion.a>
+    <motion.a ref={ref} href={href} style={style} onPointerEnter={enter} onPointerMove={move} onPointerLeave={reset} whileTap={{ scale: 0.96 }} className={cls}>{inner}</motion.a>
   ) : (
-    <motion.button ref={ref} type="button" onClick={onClick} style={style} onPointerMove={move} onPointerLeave={reset} whileTap={{ scale: 0.96 }} className={cls}>{inner}</motion.button>
+    <motion.button ref={ref} type="button" onClick={onClick} style={style} onPointerEnter={enter} onPointerMove={move} onPointerLeave={reset} whileTap={{ scale: 0.96 }} className={cls}>{inner}</motion.button>
   )
 }
 

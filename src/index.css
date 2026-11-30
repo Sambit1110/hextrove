@@ -9,7 +9,7 @@
   --color-line: #cdcbc5;
 
   --font-display: 'Marcellus', ui-serif, Georgia, serif;
-  --font-ui: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

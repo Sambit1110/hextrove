@@ -213,19 +213,25 @@ function IdeaCard({ idea, rank, voted, mine, fresh, onVote, onOpen }: {
   const sry = useSpring(ry, { stiffness: 200, damping: 20 })
   const cardRef = useRef<HTMLLIElement>(null)
 
+  const box = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
+  const enter = (e: RPointerEvent) => {
+    if (e.pointerType !== 'mouse' || !cardRef.current) return
+    const r = cardRef.current.getBoundingClientRect()
+    box.current = { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }
+  }
   const move = (e: RPointerEvent) => {
     if (e.pointerType !== 'mouse') return
     const el = cardRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
+    const r = box.current
+    if (!el || !r) return
+    const px = Math.min(1, Math.max(0, (e.pageX - r.x) / r.w))
+    const py = Math.min(1, Math.max(0, (e.pageY - r.y) / r.h))
     rx.set((0.5 - py) * 5)
     ry.set((px - 0.5) * 7)
     el.style.setProperty('--gx', `${px * 100}%`)
     el.style.setProperty('--gy', `${py * 100}%`)
   }
-  const leave = () => { rx.set(0); ry.set(0) }
+  const leave = () => { box.current = null; rx.set(0); ry.set(0) }
 
   return (
     <motion.li
@@ -236,6 +242,7 @@ function IdeaCard({ idea, rank, voted, mine, fresh, onVote, onOpen }: {
       exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.25 } }}
       transition={{ layout: { type: 'spring', stiffness: 260, damping: 30 }, duration: 0.6, ease: EASE }}
       style={{ rotateX: srx, rotateY: sry, transformPerspective: 1000 } as unknown as CSSProperties}
+      onPointerEnter={enter}
       onPointerMove={move}
       onPointerLeave={leave}
       className={cn('group relative list-none border bg-[#1a1917] transition-colors duration-300', fresh ? 'border-bone' : 'border-bone/10 hover:border-bone/30')}

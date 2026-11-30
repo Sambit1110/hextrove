@@ -31,13 +31,13 @@ export function Loader() {
     const start = performance.now()
     let raf = 0
     const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / 1100)
+      const p = Math.min(1, (t - start) / 650)
       setPct(Math.round(p * 100))
       if (p < 1) raf = requestAnimationFrame(tick)
       else setTimeout(() => {
         setGone(true)
         try { sessionStorage.setItem('hx-seen', '1') } catch { /* ignore */ }
-      }, 250)
+      }, 120)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
@@ -122,12 +122,21 @@ export function Hero() {
     if (reduced) { video.current?.pause(); setPaused(true) }
   }, [reduced])
 
-  const place = (e: RPointerEvent) => {
+  // the section's page position is measured once per hover, so pointer moves only write styles
+  const origin = useRef<{ x: number; y: number } | null>(null)
+  const measure = () => {
     const el = ref.current
     if (!el) return
     const r = el.getBoundingClientRect()
-    el.style.setProperty('--x', `${e.clientX - r.left}px`)
-    el.style.setProperty('--y', `${e.clientY - r.top}px`)
+    origin.current = { x: r.left + window.scrollX, y: r.top + window.scrollY }
+  }
+  const place = (e: RPointerEvent) => {
+    const el = ref.current
+    if (!el) return
+    if (!origin.current) measure()
+    const o = origin.current!
+    el.style.setProperty('--x', `${e.pageX - o.x}px`)
+    el.style.setProperty('--y', `${e.pageY - o.y}px`)
   }
 
   const togglePlay = () => {
@@ -149,11 +158,11 @@ export function Hero() {
       ref={ref}
       data-title="Studio"
       onPointerMove={place}
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') { place(e); setLit(true) } }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setLit(false) }}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') { measure(); place(e); setLit(true) } }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') { setLit(false); origin.current = null } }}
       onPointerDown={(e) => {
         if (e.pointerType === 'mouse') return
-        place(e); setLit(true)
+        measure(); place(e); setLit(true)
         window.clearTimeout(touchTimer.current)
         touchTimer.current = window.setTimeout(() => setLit(false), 1800)
       }}
@@ -164,7 +173,7 @@ export function Hero() {
         ref={video}
         className="absolute inset-0 size-full object-cover"
         autoPlay muted loop playsInline preload="auto"
-        poster="/media/hero-poster.jpg"
+        poster="/media/hero-poster.webp"
         aria-hidden
       >
         <source src="/media/hero-1080.mp4" type="video/mp4" />
@@ -361,17 +370,18 @@ export function Footer() {
 
 export function useSectionTitle() {
   const [title, setTitle] = useState('Studio')
-  const { scrollY } = useScroll()
-  useMotionValueEvent(scrollY, 'change', () => {
-    const mid = window.innerHeight * 0.4
-    for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-title]'))) {
-      const r = el.getBoundingClientRect()
-      if (r.top <= mid && r.bottom > mid) {
-        const t = el.dataset.title!
-        setTitle((cur) => (cur === t ? cur : t))
-        break
+  useEffect(() => {
+    // a thin band 40% down the screen; whichever section crosses it names the page
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          const t = (e.target as HTMLElement).dataset.title!
+          setTitle((cur) => (cur === t ? cur : t))
+        }
       }
-    }
-  })
+    }, { rootMargin: '-40% 0px -59% 0px' })
+    document.querySelectorAll<HTMLElement>('[data-title]').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   return title
 }
