@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { INDEX, MAKES, PROCESS } from '@/data/site'
 import { cn } from '@/lib/utils'
+import { ArrowDownToLine, Lightbulb } from 'lucide-react'
 import { focusIdeaForm } from './Ideas'
 import { Glyph } from './Glyph'
-import { DrawRule, GiantTitle, Reveal, ScrubWord } from './Motion'
+import { DrawRule, GiantTitle, MagneticButton, Reveal, ScrubWord } from './Motion'
 
 /** Hextrove mark: an outlined hexagon holding a solid one, the "trove" inside the "hex". */
 function Mark({ className = '' }: { className?: string }) {
@@ -174,9 +175,9 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-x-0 top-[16%] z-10 px-4 text-center md:top-[7.5rem]">
         <h1 className="serif-giant text-[clamp(2.8rem,8vw,7.5rem)]">Software,<br className="md:hidden" /> built well</h1>
         <p className="ui mx-auto mt-5 max-w-md text-bone/70">Apps for your phone, your desktop and the web. Many of them start as ideas from people like you</p>
-        <div className="pointer-events-auto mt-8 flex justify-center gap-3">
-          <a href="#apps" className="ui bg-bone px-5 py-3 text-soot hover:bg-white">Get the apps</a>
-          <a href="#ideas" className="ui border border-bone/40 px-5 py-3 text-bone hover:border-bone">Suggest an idea</a>
+        <div className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-2.5">
+          <MagneticButton href="#apps" solid icon={<ArrowDownToLine className="size-4" strokeWidth={1.6} />}>Get the apps</MagneticButton>
+          <MagneticButton onClick={focusIdeaForm} icon={<Lightbulb className="size-4" strokeWidth={1.6} />}>Suggest an idea</MagneticButton>
         </div>
       </div>
 
@@ -349,7 +350,7 @@ export function Footer() {
         <a href="#apps" className="hover:text-bone">Download</a>
         <a href="#ideas" className="hover:text-bone">Ideas board</a>
         <span>Apps for iPhone, Android, Mac, Windows and web</span>
-        <span className="md:text-right">Hero footage via Pexels</span>
+        <span className="md:text-right">Photos and footage via Pexels</span>
       </div>
       <motion.p aria-hidden style={{ y: markY }} className="serif-giant select-none whitespace-nowrap px-2 pb-4 text-center text-[19.5vw] leading-[0.8] text-bone">Hextrove</motion.p>
     </footer>

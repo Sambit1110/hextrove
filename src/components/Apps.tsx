@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { Apple, Globe, Smartphone, Terminal } from 'lucide-react'
 import { PLATFORM_LABEL, PRODUCTS, type PlatformId, type Product } from '@/data/site'
 import { cn } from '@/lib/utils'
-import { GiantTitle, Reveal } from './Motion'
+import { Drawer } from './ui/drawer'
 
 function detectOS(): PlatformId | null {
   if (typeof navigator === 'undefined') return null
@@ -30,89 +30,260 @@ function PlatformIcon({ id, className = 'size-4' }: { id: PlatformId; className?
   )
 }
 
+/* ---------- orbit content: one card per app, photos only as atmosphere ---------- */
+
+/** Decorative photos that drift around the apps at other depths and heights. Not clickable, not labelled. */
+const AMBIENT: { src: string; angle: number; depth: number; y: number; size: number; rz: number }[] = [
+  { src: '/media/apps/p8092371.jpg', angle: 52, depth: 0.62, y: -210, size: 0.62, rz: -7 },
+  { src: '/media/apps/p4065904.jpg', angle: 88, depth: 1.18, y: 170, size: 0.55, rz: 6 },
+  { src: '/media/apps/p6203311.jpg', angle: 168, depth: 0.7, y: -150, size: 0.6, rz: 4 },
+  { src: '/media/apps/p28579172.jpg', angle: 205, depth: 1.12, y: 200, size: 0.52, rz: -5 },
+  { src: '/media/apps/p8532927.jpg', angle: 292, depth: 0.66, y: -190, size: 0.58, rz: 8 },
+  { src: '/media/apps/p5533732.jpg', angle: 328, depth: 1.15, y: 160, size: 0.54, rz: -6 },
+  { src: '/media/apps/p8533737.jpg', angle: 128, depth: 0.9, y: 260, size: 0.46, rz: 3 },
+]
+
+/** Scroll progress at which each app is held at the front. */
+const STOPS = [0.14, 0.5, 0.86]
+
+function useStageSize() {
+  const [w, setW] = useState(1200)
+  useEffect(() => {
+    const on = () => setW(window.innerWidth)
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  const mobile = w < 1024
+  return {
+    mobile,
+    radius: mobile ? Math.max(150, w * 0.42) : Math.min(380, w * 0.24),
+    card: mobile ? Math.min(230, w * 0.56) : Math.min(330, w * 0.22),
+  }
+}
+
 export function Apps() {
   const [os, setOs] = useState<PlatformId | null>(null)
+  const [open, setOpen] = useState<Product | null>(null)
   useEffect(() => setOs(detectOS()), [])
   return (
-    <section id="apps" data-title="Apps" className="border-t border-line bg-bone pb-20">
-      <div className="px-5 pt-10">
-        <Reveal y={12} className="ui grid grid-cols-2 text-graphite md:grid-cols-4">
-          <span className="tnum">02</span>
-          <span className="hidden md:block">Apps</span>
-          <span className="hidden text-right text-ash md:block">Phone, desktop, web</span>
-          <span className="text-right text-ash">Free to download</span>
-        </Reveal>
-      </div>
-      <GiantTitle text="Get the apps" className="mt-16 px-4 text-[clamp(3.2rem,12vw,12rem)] text-graphite" />
-      <div className="mt-10 space-y-6 md:mt-16">
-        {PRODUCTS.map((p, i) => <ProductRow key={p.id} p={p} flip={i % 2 === 1} os={os} />)}
-      </div>
+    <section id="apps" data-title="Apps" className="relative border-t border-line bg-bone">
+      <AppsOrbit os={os} onOpen={(p) => setOpen(p)} />
+      <AppDrawer product={open} os={os} onClose={() => setOpen(null)} />
     </section>
   )
 }
 
-function ProductRow({ p, flip, os }: { p: Product; flip: boolean; os: PlatformId | null }) {
+function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product) => void }) {
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const laptopY = useTransform(scrollYProgress, [0, 1], [60, -60])
-  const phoneY = useTransform(scrollYProgress, [0, 1], [120, -100])
-  const available = ORDER.filter((id) => id in p.links)
-  const primary = os && os in p.links ? os : available[0]
+  const { mobile, radius, card } = useStageSize()
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const N = PRODUCTS.length
+  const step = 360 / N
+  // hold each app at the front, then turn to the next
+  const spin = useTransform(p, [0, STOPS[0], 0.32, STOPS[1], 0.68, STOPS[2], 1], [0, 0, -step, -step, -2 * step, -2 * step, -2 * step])
+  const tilt = useTransform(p, [0, 0.5, 1], [-10, -4, -10])
+  const drift = useTransform(p, [0, 1], [40, -40])
+  const bar = useTransform(p, [0.04, 0.96], [0, 1])
+  const [active, setActive] = useState(0)
+
+  useMotionValueEvent(spin, 'change', (s) => {
+    const idx = Math.min(N - 1, Math.max(0, Math.round(-s / step)))
+    setActive((c) => (c === idx ? c : idx))
+  })
+
+  const jump = (i: number) => {
+    const el = ref.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * STOPS[i], behavior: 'smooth' })
+  }
+
+  const app = PRODUCTS[active]
+  const available = ORDER.filter((id) => id in app.links)
+  const cardH = card * 0.8
 
   return (
-    <div ref={ref} className="group mx-auto grid max-w-7xl items-center gap-10 border-t border-line px-5 py-16 md:grid-cols-2 md:gap-16 md:py-24">
-      <div className={cn('relative aspect-[5/4] overflow-hidden bg-paper', flip && 'md:order-2')}>
-        <div className="absolute inset-0 grayscale transition-[filter] duration-700 group-hover:grayscale-0">
-          <motion.div style={{ y: laptopY }} className="absolute left-[8%] top-[18%] w-[74%]">
-            <Laptop><Screen kind={p.screen} accent={p.accent} wide /></Laptop>
-          </motion.div>
-          <motion.div style={{ y: phoneY }} className="absolute bottom-[6%] right-[8%] w-[24%]">
-            <Phone><Screen kind={p.screen} accent={p.accent} /></Phone>
-          </motion.div>
-        </div>
-        <span className="ui absolute left-4 top-4 text-ash">{p.name}</span>
-        <span className="ui absolute right-4 top-4 hidden text-ash transition-opacity duration-500 group-hover:opacity-0 md:block">Hover for colour</span>
-      </div>
-
-      <div>
-        <Reveal y={20}><p className="ui text-ash">{p.line}</p></Reveal>
-        <Reveal delay={0.05}><h3 className="serif-giant mt-4 text-[clamp(3rem,7vw,6.5rem)] text-graphite">{p.name}</h3></Reveal>
-        <Reveal delay={0.1}><p className="mt-5 max-w-md text-lg font-light leading-relaxed text-graphite">{p.detail}</p></Reveal>
-
-        <Reveal delay={0.15} className="mt-8">
-          <DownloadButton p={p} id={primary} primary recommended={primary === os} />
-        </Reveal>
-        <Reveal delay={0.2} className="mt-4">
-          <p className="ui text-ash">Also on</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {available.filter((id) => id !== primary).map((id) => <DownloadButton key={id} p={p} id={id} />)}
+    <div ref={ref} className="relative h-[420vh]">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="px-5 pt-20">
+          <div className="ui grid grid-cols-2 text-graphite md:grid-cols-4">
+            <span className="tnum">02</span>
+            <span className="hidden md:block">Apps</span>
+            <span className="hidden text-right text-ash md:block">Phone, desktop, web</span>
+            <span className="text-right text-ash">Free to download</span>
           </div>
-        </Reveal>
+        </div>
+
+        <div className="mx-auto grid h-[calc(100%-9rem)] max-w-7xl grid-rows-[auto_1fr_auto] px-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-1 lg:items-center lg:gap-10">
+          {/* --- left: section title + the app in focus --- */}
+          <div className="relative z-10 pt-6 lg:pt-0">
+            <h2 className="serif-giant text-[clamp(2.4rem,5vw,4.8rem)] text-graphite">Get the apps</h2>
+            <div className="mt-3 h-px w-full max-w-sm bg-line">
+              <motion.span className="block h-px origin-left bg-graphite" style={{ scaleX: bar }} />
+            </div>
+            <div className="mt-4 flex gap-5" role="tablist" aria-label="Apps">
+              {PRODUCTS.map((x, i) => (
+                <button key={x.id} type="button" role="tab" aria-selected={i === active} onClick={() => jump(i)}
+                  className={cn('ui relative pb-1 transition-colors', i === active ? 'text-graphite' : 'text-ash hover:text-graphite')}>
+                  <span className="tnum">0{i + 1}</span> {x.name}
+                  {i === active && <motion.span layoutId="app-tab" className="absolute inset-x-0 -bottom-px h-px bg-graphite" />}
+                </button>
+              ))}
+            </div>
+
+            <div className={cn('relative', mobile ? 'hidden' : 'mt-14 block')}>
+              <AnimatePresence mode="wait">
+                <motion.div key={app.id}
+                  initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
+                  <p className="ui text-ash">{app.line}</p>
+                  <p className="serif-giant mt-3 text-[clamp(3rem,6vw,5.6rem)] text-graphite">{app.name}</p>
+                  <p className="mt-4 max-w-md text-lg font-light leading-relaxed text-graphite">{app.detail}</p>
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                    <DesktopDownloads p={app} os={os} />
+                    <button type="button" onClick={() => onOpen(app)} className="ui border-b border-graphite pb-0.5 text-graphite hover:border-transparent">All platforms</button>
+                  </div>
+                  <div className="mt-6 flex items-center gap-3 text-ash">
+                    {available.map((id) => <PlatformIcon key={id} id={id} className="size-4" />)}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* --- right: the 3D orbit --- */}
+          <div className="relative min-h-0 overflow-hidden lg:overflow-visible" style={{ perspective: '1600px' }}>
+            <motion.div className="absolute left-1/2 top-1/2" style={{ rotateX: tilt, rotateY: spin, y: drift, transformStyle: 'preserve-3d' }}>
+              {AMBIENT.map((a, i) => {
+                const w = card * a.size * (mobile ? 0.85 : 1)
+                const h = w * 1.4
+                return (
+                  <div key={i} aria-hidden className="pointer-events-none absolute"
+                    style={{
+                      width: w, height: h, left: -w / 2, top: -h / 2,
+                      transform: `rotateY(${a.angle}deg) translateZ(${radius * a.depth}px) translateY(${a.y * (mobile ? 0.38 : 1)}px) rotateZ(${a.rz}deg)`,
+                      backfaceVisibility: 'hidden',
+                    }}>
+                    <img src={a.src} alt="" decoding="async" className="size-full object-cover opacity-90 shadow-[0_24px_50px_-30px_rgba(21,20,19,.4)] grayscale" />
+                  </div>
+                )
+              })}
+              {PRODUCTS.map((x, i) => (
+                <div key={x.id} className="absolute"
+                  style={{
+                    width: card, height: cardH, left: -card / 2, top: -cardH / 2,
+                    transform: `rotateY(${i * step}deg) translateZ(${radius}px)`,
+                    backfaceVisibility: 'hidden',
+                  }}>
+                  <button type="button" onClick={() => onOpen(x)} aria-label={`Open ${x.name}`}
+                    className={cn('group/card relative block size-full overflow-hidden bg-paper text-left shadow-[0_40px_80px_-40px_rgba(21,20,19,.5)] transition-[transform,filter] duration-700 ease-out hover:-translate-y-2',
+                      i === active ? 'grayscale-0' : 'grayscale')}>
+                    <div className="absolute left-[7%] top-[14%] w-[70%]"><Laptop><Screen kind={x.screen} accent={x.accent} wide /></Laptop></div>
+                    <div className="absolute bottom-[7%] right-[7%] w-[23%]"><Phone><Screen kind={x.screen} accent={x.accent} /></Phone></div>
+                    <span className="ui absolute left-3 top-3 text-ash">{x.name}</span>
+                    <span className="ui absolute right-3 top-3 text-ash tnum">0{i + 1}</span>
+                  </button>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* --- mobile: app in focus below the orbit --- */}
+          {mobile && (
+            <div className="relative z-10 pb-6 text-center">
+              <AnimatePresence mode="wait">
+                <motion.div key={app.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>
+                  <p className="serif-giant text-4xl text-graphite">{app.name}</p>
+                  <p className="ui mt-1 text-ash">{app.line}</p>
+                  <div className="mt-4 flex flex-col items-center gap-3">
+                    <DesktopDownloads p={app} os={os} center />
+                    <button type="button" onClick={() => onOpen(app)} className="ui border-b border-graphite pb-0.5 text-graphite">All platforms</button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
 }
 
-function DownloadButton({ p, id, primary, recommended }: { p: Product; id: PlatformId; primary?: boolean; recommended?: boolean }) {
+/* ---------- app detail panel (21st.dev drawer) ---------- */
+
+function AppDrawer({ product, os, onClose }: { product: Product | null; os: PlatformId | null; onClose: () => void }) {
+  const last = useRef<Product | null>(null)
+  if (product) last.current = product
+  const p = product ?? last.current
+  const available = p ? ORDER.filter((id) => id in p.links) : []
+  return (
+    <Drawer open={Boolean(product)} onOpenChange={(o) => { if (!o) onClose() }} title={p?.name ?? 'App'} description={p?.line} width={520} closeLabel="Close">
+      {p && (
+        <div className="space-y-8 py-4">
+          <div className="aspect-[5/4] overflow-hidden bg-paper">
+            <div className="relative size-full">
+              <div className="absolute left-[8%] top-[16%] w-[72%]"><Laptop><Screen kind={p.screen} accent={p.accent} wide /></Laptop></div>
+              <div className="absolute bottom-[8%] right-[8%] w-[24%]"><Phone><Screen kind={p.screen} accent={p.accent} /></Phone></div>
+            </div>
+          </div>
+          <p className="text-lg font-light leading-relaxed text-graphite">{p.detail}</p>
+          <div>
+            <DesktopDownloads p={p} os={os} />
+            <p className="ui mt-6 text-ash">Also on</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {available.filter((id) => !DESKTOP.includes(id)).map((id) => <DownloadButton key={id} p={p} id={id} />)}
+            </div>
+          </div>
+        </div>
+      )}
+    </Drawer>
+  )
+}
+
+const DESKTOP: PlatformId[] = ['mac', 'windows']
+
+/** Mac and Windows download buttons side by side; the visitor's own OS gets the solid style. */
+function DesktopDownloads({ p, os, center }: { p: Product; os: PlatformId | null; center?: boolean }) {
+  const lead: PlatformId = os === 'windows' ? 'windows' : 'mac'
+  const order = lead === 'mac' ? DESKTOP : (['windows', 'mac'] as PlatformId[])
+  return (
+    <div className={cn('flex flex-wrap gap-2.5', center && 'justify-center')}>
+      {order.map((id) => <DownloadButton key={id} p={p} id={id} variant={id === lead ? 'solid' : 'outline'} recommended={id === os} />)}
+    </div>
+  )
+}
+
+function platformName(id: PlatformId) {
+  return id === 'mac' ? 'Mac' : PLATFORM_LABEL[id]
+}
+
+function DownloadButton({ p, id, variant = 'chip', recommended }: { p: Product; id: PlatformId; variant?: 'solid' | 'outline' | 'chip'; recommended?: boolean }) {
   const href = p.links[id]
-  const label = id === 'web' ? 'Open in browser' : primary ? `Download for ${PLATFORM_LABEL[id]}` : PLATFORM_LABEL[id]
-  const base = primary
-    ? 'ui inline-flex items-center gap-3 bg-soot px-6 py-4 text-bone'
-    : 'ui inline-flex items-center gap-2 border border-line px-3.5 py-2.5 text-graphite'
+  const big = variant !== 'chip'
+  const label = id === 'web' ? 'Open in browser' : big ? `Download for ${platformName(id)}` : PLATFORM_LABEL[id]
+  const base = cn(
+    'ui inline-flex items-center rounded-full transition-colors',
+    variant === 'solid' && 'h-12 gap-3 bg-soot pl-4 pr-2.5 text-bone',
+    variant === 'outline' && 'h-12 gap-3 border border-graphite/40 pl-4 pr-2.5 text-graphite',
+    variant === 'chip' && 'gap-2 border border-line px-3.5 py-2 text-graphite',
+  )
+  const badge = (text: string) => (
+    <span className={cn('rounded-full px-2.5 py-1 text-[9.5px] tracking-[0.12em]',
+      variant === 'solid' ? 'bg-bone/15 text-bone/80' : 'bg-graphite/[0.07] text-ash')}>{text}</span>
+  )
+  const icon = <PlatformIcon id={id} className={big ? 'size-[18px]' : 'size-4'} />
   if (!href) {
     return (
-      <span className={cn(base, 'cursor-not-allowed opacity-60')} aria-disabled="true" title="Download link coming soon">
-        <PlatformIcon id={id} className={primary ? 'size-5' : 'size-4'} />
-        {label}
-        <span className={cn('ml-1', primary ? 'text-bone/60' : 'text-ash')}>· Coming soon</span>
+      <span className={cn(base, 'cursor-default')} aria-disabled="true" title={`${platformName(id)} download coming soon`}>
+        {icon}{label}{big ? badge('Soon') : <span className="text-ash">· Soon</span>}
       </span>
     )
   }
   return (
-    <motion.a href={href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className={cn(base, primary ? 'hover:bg-graphite' : 'hover:border-graphite')}>
-      <PlatformIcon id={id} className={primary ? 'size-5' : 'size-4'} />
-      {label}
-      {recommended && <span className="text-bone/60">· Recommended for you</span>}
+    <motion.a href={href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+      className={cn(base, variant === 'solid' ? 'hover:bg-graphite' : 'hover:border-graphite')}>
+      {icon}{label}{recommended && big && badge('For you')}
     </motion.a>
   )
 }

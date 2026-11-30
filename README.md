@@ -38,4 +38,4 @@ Ideas and votes are currently stored in each visitor's browser. To share them be
 
 ## Credits
 
-Hero footage from [Pexels](https://www.pexels.com/video/34279664/), free to use under the Pexels licence.
+Hero footage and app gallery photos from [Pexels](https://www.pexels.com), free to use under the Pexels licence (video 34279664; photos 6203311, 4065904, 8533737, 28579172, 8092371, 8532927, 5533732).
