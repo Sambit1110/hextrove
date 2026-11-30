@@ -2,6 +2,10 @@
 
 Website for Hextrove, makers of apps for phone, desktop and the web.
 
+**Live site:** https://hextrove.pages.dev
+
+Hosted on Cloudflare Pages. Every push to `main` deploys automatically.
+
 ## Run locally
 
 ```bash
