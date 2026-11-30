@@ -54,7 +54,7 @@ We build in the open. Anyone can suggest an app on our [ideas board](https://hex
 | | App | What it does | Platforms | Status |
 | :-: | --- | --- | --- | --- |
 | 🟡 | **Hexnote** | Notes that link themselves. Write anything and Hexnote maps the connections between your ideas. | Mac · Windows · iOS · Android · Web | In development |
-| 🟢 | **Hexflow** | Focus timer and daily planner. Plan the day in two minutes, then work in calm, timed blocks. | Mac · Windows · Linux · iOS · Android | In development |
+| 🟢 | **Hexflow** | Focus timer and daily planner. Plan the day in two minutes, then work in calm, timed blocks. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexflow/releases/latest)** · [source](https://github.com/Sambit1110/hexflow) |
 | 🟣 | **Hexvault** | Private files, everywhere. End-to-end encrypted storage for documents and photos, synced across your devices. | Mac · Windows · Linux · iOS · Android · Web | In development |
 
 Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextrove.pages.dev/#apps) as each app is released.
@@ -153,12 +153,13 @@ Each app in [`src/data/site.ts`](src/data/site.ts) has a `links` object. A platf
 
 ```ts
 links: {
-  mac: 'https://github.com/Sambit1110/hexnote/releases/latest/download/Hexnote.dmg',
-  windows: 'https://github.com/Sambit1110/hexnote/releases/latest/download/Hexnote-setup.exe',
+  mac: 'https://github.com/Sambit1110/hexflow/releases/latest/download/Hexflow-mac.dmg',
+  windows: 'https://github.com/Sambit1110/hexflow/releases/latest/download/Hexflow-windows-setup.exe',
+  linux: 'https://github.com/Sambit1110/hexflow/releases/latest/download/Hexflow-linux.AppImage',
 }
 ```
 
-The visitor's own platform is shown first automatically.
+The visitor's own platform is shown first automatically. Set `beta: true` on a product to show a Beta tag and the one-time "first launch" help for unsigned builds.
 
 ### Ideas board storage
 
@@ -182,7 +183,7 @@ The site is hosted on **Cloudflare Pages** and deploys automatically on every pu
 - [ ] Custom domain: hextrove.com
 - [ ] Shared ideas board backed by a database
 - [ ] Hexnote desktop beta for Mac and Windows
-- [ ] Hexflow desktop beta
+- [x] Hexflow desktop beta ([v0.1.0](https://github.com/Sambit1110/hexflow/releases/latest))
 - [ ] Hexvault beta with end-to-end encryption
 - [ ] Mobile apps for iOS and Android
 
@@ -200,7 +201,7 @@ The site is hosted on **Cloudflare Pages** and deploys automatically on every pu
 
 ## License
 
-© 2026 Hextrove. All rights reserved.
+The website's code is released under the [MIT License](LICENSE). Photos, video, fonts and icons keep their own licences, listed under [Credits](#credits). The Hextrove name and logo are not covered by the MIT License.
 
 Ideas posted on the Hextrove ideas board are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and are free for anyone to use.
 

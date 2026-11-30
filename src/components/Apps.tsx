@@ -140,12 +140,13 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
                   transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
                   <p className="ui text-ash">{app.line}</p>
-                  <p className="serif-giant mt-3 text-[clamp(3rem,6vw,5.6rem)] text-graphite">{app.name}</p>
+                  <p className="serif-giant mt-3 flex items-start gap-3 text-[clamp(3rem,6vw,5.6rem)] text-graphite">{app.name}{app.beta && <BetaTag />}</p>
                   <p className="mt-4 max-w-md text-lg font-light leading-relaxed text-graphite">{app.detail}</p>
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <DesktopDownloads p={app} os={os} />
                     <button type="button" onClick={() => onOpen(app)} className="ui border-b border-graphite pb-0.5 text-graphite hover:border-transparent">All platforms</button>
                   </div>
+                  {app.beta && <FirstLaunch />}
                   <div className="mt-6 flex items-center gap-3 text-ash">
                     {available.map((id) => <PlatformIcon key={id} id={id} className="size-4" />)}
                   </div>
@@ -201,7 +202,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
             <div className="relative z-10 pb-6 text-center">
               <AnimatePresence mode="wait">
                 <motion.div key={app.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>
-                  <p className="serif-giant text-4xl text-graphite">{app.name}</p>
+                  <p className="serif-giant inline-flex items-start gap-2 text-4xl text-graphite">{app.name}{app.beta && <BetaTag />}</p>
                   <p className="ui mt-1 text-ash">{app.line}</p>
                   <div className="mt-4 flex flex-col items-center gap-3">
                     <DesktopDownloads p={app} os={os} center />
@@ -237,6 +238,7 @@ function AppDrawer({ product, os, onClose }: { product: Product | null; os: Plat
           <p className="text-lg font-light leading-relaxed text-graphite">{p.detail}</p>
           <div>
             <DesktopDownloads p={p} os={os} />
+            {p.beta && <FirstLaunch />}
             <p className="ui mt-6 text-ash">Also on</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {available.filter((id) => !DESKTOP.includes(id)).map((id) => <DownloadButton key={id} p={p} id={id} />)}
@@ -249,6 +251,25 @@ function AppDrawer({ product, os, onClose }: { product: Product | null; os: Plat
 }
 
 const DESKTOP: PlatformId[] = ['mac', 'windows']
+
+function BetaTag() {
+  return <span className="ui mt-[0.4em] rounded-full border border-graphite/30 px-2 py-0.5 text-[10px] tracking-[0.14em] text-ash">Beta</span>
+}
+
+/** Beta builds aren't code-signed yet, so each OS asks once. Tell people before they hit it. */
+function FirstLaunch() {
+  return (
+    <details className="group mt-5 max-w-md text-sm text-ash">
+      <summary className="ui cursor-pointer list-none text-ash hover:text-graphite">
+        <span className="border-b border-ash/40 pb-0.5 group-open:border-transparent">First time opening it?</span>
+      </summary>
+      <ul className="mt-3 space-y-1.5 font-light leading-relaxed">
+        <li><span className="text-graphite">Mac:</span> if it says Apple could not verify it, open System Settings → Privacy &amp; Security → Open Anyway. Once.</li>
+        <li><span className="text-graphite">Windows:</span> if it says Windows protected your PC, click More info → Run anyway. Once.</li>
+      </ul>
+    </details>
+  )
+}
 
 /** Mac and Windows download buttons side by side; the visitor's own OS gets the solid style. */
 function DesktopDownloads({ p, os, center }: { p: Product; os: PlatformId | null; center?: boolean }) {

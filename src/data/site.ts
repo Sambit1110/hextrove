@@ -35,7 +35,11 @@ export interface Product {
   /** Leave a link empty ('') to show "Coming soon" for that platform. */
   links: Partial<Record<PlatformId, string>>
   screen: 'notes' | 'focus' | 'vault'
+  /** Shows a Beta tag and the one-time first-launch help for unsigned builds. */
+  beta?: boolean
 }
+
+const HEXFLOW_RELEASE = 'https://github.com/Sambit1110/hexflow/releases/latest/download'
 
 /**
  * Placeholder apps: replace names, copy and download links with your real products.
@@ -50,8 +54,14 @@ export const PRODUCTS: Product[] = [
   {
     id: 'hexflow', name: 'Hexflow', screen: 'focus', accent: '#4fb6a6',
     line: 'Focus timer and daily planner',
-    detail: 'Plan the day in two minutes, then work in calm, timed blocks. Your phone stays quiet until you are done.',
-    links: { ios: '', android: '', mac: '', windows: '', linux: '' },
+    detail: 'Plan the day in two minutes, then work in calm, timed blocks. Free, works offline, and your data never leaves your computer.',
+    links: {
+      mac: `${HEXFLOW_RELEASE}/Hexflow-mac.dmg`,
+      windows: `${HEXFLOW_RELEASE}/Hexflow-windows-setup.exe`,
+      linux: `${HEXFLOW_RELEASE}/Hexflow-linux.AppImage`,
+      ios: '', android: '',
+    },
+    beta: true,
   },
   {
     id: 'hexvault', name: 'Hexvault', screen: 'vault', accent: '#7f8cf0',
