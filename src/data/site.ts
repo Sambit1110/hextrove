@@ -40,6 +40,7 @@ export interface Product {
 }
 
 const HEXFLOW_RELEASE = 'https://github.com/Sambit1110/hexflow/releases/latest/download'
+const HEXNOTE_RELEASE = 'https://github.com/Sambit1110/hexnote/releases/latest/download'
 
 /**
  * Placeholder apps: replace names, copy and download links with your real products.
@@ -48,8 +49,14 @@ export const PRODUCTS: Product[] = [
   {
     id: 'hexnote', name: 'Hexnote', screen: 'notes', accent: '#e8b04a',
     line: 'Notes that link themselves',
-    detail: 'Write anything. Hexnote spots the connections between your notes and builds a map of what you know.',
-    links: { ios: '', android: '', mac: '', windows: '', web: '' },
+    detail: 'Write anything. Hexnote links your notes by itself and draws a map of what you know. Free, offline, and your notes stay on your computer.',
+    links: {
+      mac: `${HEXNOTE_RELEASE}/Hexnote-mac.dmg`,
+      windows: `${HEXNOTE_RELEASE}/Hexnote-windows-setup.exe`,
+      linux: `${HEXNOTE_RELEASE}/Hexnote-linux.AppImage`,
+      ios: '', android: '', web: '',
+    },
+    beta: true,
   },
   {
     id: 'hexflow', name: 'Hexflow', screen: 'focus', accent: '#4fb6a6',

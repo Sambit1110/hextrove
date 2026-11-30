@@ -53,7 +53,7 @@ We build in the open. Anyone can suggest an app on our [ideas board](https://hex
 
 | | App | What it does | Platforms | Status |
 | :-: | --- | --- | --- | --- |
-| 🟡 | **Hexnote** | Notes that link themselves. Write anything and Hexnote maps the connections between your ideas. | Mac · Windows · iOS · Android · Web | In development |
+| 🟡 | **Hexnote** | Notes that link themselves. Mention a note's title and it becomes a link; a map shows how everything connects. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexnote/releases/latest)** · [source](https://github.com/Sambit1110/hexnote) |
 | 🟢 | **Hexflow** | Focus timer and daily planner. Plan the day in two minutes, then work in calm, timed blocks. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexflow/releases/latest)** · [source](https://github.com/Sambit1110/hexflow) |
 | 🟣 | **Hexvault** | Private files, everywhere. End-to-end encrypted storage for documents and photos, synced across your devices. | Mac · Windows · Linux · iOS · Android · Web | In development |
 
@@ -182,7 +182,7 @@ The site is hosted on **Cloudflare Pages** and deploys automatically on every pu
 - [x] Performance pass (Lighthouse 98 desktop, 95 mobile)
 - [ ] Custom domain: hextrove.com
 - [ ] Shared ideas board backed by a database
-- [ ] Hexnote desktop beta for Mac and Windows
+- [x] Hexnote desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexnote/releases/latest))
 - [x] Hexflow desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexflow/releases/latest))
 - [ ] Hexvault beta with end-to-end encryption
 - [ ] Mobile apps for iOS and Android
