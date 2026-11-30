@@ -1,0 +1,15 @@
+# Cloudflare Pages response headers
+
+# Built JS, CSS and fonts have content hashes in their names, so they never change: cache for a year
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Video and photos: cache for a week in browsers, a month at the edge
+/media/*
+  Cache-Control: public, max-age=604800, s-maxage=2592000
+
+# Basic security headers for every page
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
