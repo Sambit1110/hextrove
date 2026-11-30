@@ -83,25 +83,25 @@ export type TierId = 'tool' | 'desktop' | 'everywhere'
 
 export const TIERS: { id: TierId; name: string; from: number; time: string; text: string; examples: string }[] = [
   {
-    id: 'tool', name: 'Small tool', from: 500, time: '1–2 weeks',
+    id: 'tool', name: 'Small tool', from: 1499, time: '3–7 days',
     text: 'One job, done well. A focused desktop utility your team opens every day.',
     examples: 'A file renamer, an invoice generator, a stock checker',
   },
   {
-    id: 'desktop', name: 'Desktop app', from: 1500, time: '3–5 weeks',
+    id: 'desktop', name: 'Desktop app', from: 2599, time: '1–3 weeks',
     text: 'A complete app for Mac, Windows and Linux, built the way we build Hexflow.',
     examples: 'A booking manager, a field-notes app, an offline CRM',
   },
   {
-    id: 'everywhere', name: 'App + mobile', from: 4000, time: '6–10 weeks',
+    id: 'everywhere', name: 'App + mobile', from: 3999, time: '3–6 weeks',
     text: 'Desktop plus iPhone and Android, with your data in sync across them.',
     examples: 'A client portal, a team planner, a membership app',
   },
 ]
 
 export const PROMISES: { title: string; text: string }[] = [
+  { title: 'Built with our AI', text: 'Our AI does the heavy lifting and a person checks every line. That’s why it costs a fraction of an agency.' },
   { title: 'Fixed price', text: 'Agreed before we start. It never grows mid-project.' },
   { title: 'The code is yours', text: 'You own the source and the app. No lock-in, no licence fees.' },
-  { title: 'Builds every week', text: 'Try the real app as it takes shape and steer it early.' },
   { title: '30 days of fixes', text: 'Anything that breaks after delivery, we fix at no cost.' },
 ]

@@ -8,12 +8,12 @@ import { SectionRow } from './Story'
 
 const EASE = [0.2, 0.7, 0.2, 1] as const
 
-const BUDGETS = ['$500 to $1,500', '$1,500 to $4,000', 'over $4,000', 'not sure yet'] as const
+const BUDGETS = ['₹1,499 to ₹2,599', '₹2,599 to ₹3,999', '₹3,999 or more', 'not sure yet'] as const
 const TIMING = ['as soon as possible', 'within a month', 'within three months', 'whenever it’s ready'] as const
 /** How each size reads inside the sentence: "We need a ___ that…" */
 const IN_SENTENCE: Record<TierId, string> = { tool: 'small tool', desktop: 'desktop app', everywhere: 'desktop and mobile app' }
 const BUDGET_FOR: Record<TierId, (typeof BUDGETS)[number]> = {
-  tool: '$500 to $1,500', desktop: '$1,500 to $4,000', everywhere: 'over $4,000',
+  tool: '₹1,499 to ₹2,599', desktop: '₹2,599 to ₹3,999', everywhere: '₹3,999 or more',
 }
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -48,7 +48,7 @@ export function Commission() {
 
   return (
     <section id="commission" data-title="Commission" className="relative border-t border-line bg-bone pb-24 md:pb-36">
-      <SectionRow n="05" a="Commission" b="Fixed price" c="Quote in 48 hours" />
+      <SectionRow n="05" a="Commission" b="Built with our AI" c="Quote in 48 hours" />
       <GiantTitle text="Made to order" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       {/* intro + promises */}
@@ -56,7 +56,7 @@ export function Commission() {
         <Reveal>
           <p className="max-w-[30rem] text-[clamp(1.25rem,2vw,1.6rem)] font-light leading-[1.45] text-graphite">
             The ideas board is free and public. When you need something built now, for your team or your business,
-            we build it for you: privately, at a fixed price, and the code is yours to keep.
+            we build it for you with our AI: fast, private, at a fixed price, and the code is yours to keep.
           </p>
           <button type="button" onClick={scrollToBrief}
             className="ui group mt-8 inline-flex items-center gap-2 border-b border-graphite pb-0.5 text-graphite hover:border-transparent">
@@ -109,7 +109,7 @@ function Tier({ t, i, selected, onPick }: { t: (typeof TIERS)[number]; i: number
         <span className="serif-giant mt-8 block text-[clamp(2.2rem,3.4vw,3.2rem)] max-md:px-5">{t.name}</span>
         <span className="mt-5 flex items-baseline gap-2 max-md:px-5">
           <span className={cn('ui', selected ? 'text-bone/55' : 'text-ash')}>From</span>
-          <span className="font-display text-[clamp(2.6rem,4.4vw,4rem)] leading-none tnum">${t.from.toLocaleString('en-US')}</span>
+          <span className="font-display text-[clamp(2.6rem,4.4vw,4rem)] leading-none tnum">₹{t.from.toLocaleString('en-IN')}</span>
         </span>
         <span className={cn('mt-6 block max-w-xs leading-relaxed max-md:px-5', selected ? 'text-bone/80' : 'text-[#5f5d58]')}>{t.text}</span>
         <span className={cn('mt-3 block text-sm italic max-md:px-5', selected ? 'text-bone/50' : 'text-ash')}>{t.examples}</span>
