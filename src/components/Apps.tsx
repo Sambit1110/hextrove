@@ -178,13 +178,18 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                     transform: `rotateY(${i * step}deg) translateZ(${radius}px)`,
                     backfaceVisibility: 'hidden',
                   }}>
+                  {/* The button is a fixed hit area; only the inner card lifts on hover.
+                      Lifting the button itself moved its edge out from under the cursor and made it flicker. */}
                   <button type="button" onClick={() => onOpen(x)} aria-label={`Open ${x.name}`}
-                    className={cn('group/card relative block size-full overflow-hidden bg-paper text-left shadow-[0_40px_80px_-40px_rgba(21,20,19,.5)] transition-[transform,filter] duration-700 ease-out hover:-translate-y-2',
-                      i === active ? 'grayscale-0' : 'grayscale')}>
-                    <div className="absolute left-[7%] top-[14%] w-[70%]"><Laptop><Screen kind={x.screen} accent={x.accent} wide /></Laptop></div>
-                    <div className="absolute bottom-[7%] right-[7%] w-[23%]"><Phone><Screen kind={x.screen} accent={x.accent} /></Phone></div>
-                    <span className="ui absolute left-3 top-3 text-ash">{x.name}</span>
-                    <span className="ui absolute right-3 top-3 text-ash tnum">0{i + 1}</span>
+                    className="group/card relative block size-full text-left">
+                    <span aria-hidden
+                      className={cn('absolute inset-0 block transform-gpu overflow-hidden bg-paper shadow-[0_40px_80px_-40px_rgba(21,20,19,.5)] transition-[transform,filter] duration-700 ease-out will-change-transform group-hover/card:-translate-y-2',
+                        i === active ? 'grayscale-0' : 'grayscale')}>
+                      <span className="absolute left-[7%] top-[14%] block w-[70%]"><Laptop><Screen kind={x.screen} accent={x.accent} wide /></Laptop></span>
+                      <span className="absolute bottom-[7%] right-[7%] block w-[23%]"><Phone><Screen kind={x.screen} accent={x.accent} /></Phone></span>
+                      <span className="ui absolute left-3 top-3 text-ash">{x.name}</span>
+                      <span className="ui absolute right-3 top-3 text-ash tnum">0{i + 1}</span>
+                    </span>
                   </button>
                 </div>
               ))}
