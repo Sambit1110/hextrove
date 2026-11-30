@@ -79,10 +79,11 @@ export function Chrome({ section }: { section: string }) {
             ))}
           </nav>
           <p className="ui hidden text-center md:block" aria-live="polite">{section}</p>
-          <nav aria-label="Main" className="hidden justify-end gap-5 lg:flex">
+          <nav aria-label="Main" className="hidden justify-end gap-5 xl:flex">
             <a href="#apps" className="ui hover:underline">Download</a>
             <a href="#ideas" className="ui hover:underline">Ideas</a>
             <a href="#commission" className="ui hover:underline">Commission</a>
+            <a href="#students" className="ui hover:underline">Students</a>
           </nav>
           <div className="flex items-center justify-end gap-5">
             <button type="button" onClick={() => setMenu(true)} className="ui md:hidden">Menu</button>
@@ -98,7 +99,7 @@ export function Chrome({ section }: { section: string }) {
             <button type="button" onClick={() => setMenu(false)} className="ui" autoFocus>Close</button>
           </div>
           <nav className="mb-10 mt-auto flex flex-col gap-2" aria-label="Mobile">
-            {[['#top', 'Hextrove'], ['#apps', 'Get the apps'], ['#ideas', 'Ideas'], ['#process', 'How it works'], ['#commission', 'Commission']].map(([href, label]) => (
+            {[['#top', 'Hextrove'], ['#apps', 'Get the apps'], ['#ideas', 'Ideas'], ['#process', 'How it works'], ['#commission', 'Commission'], ['#students', 'Students']].map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMenu(false)} className="serif-giant text-5xl">{label}</a>
             ))}
             <button type="button" onClick={() => { setMenu(false); focusIdeaForm() }} className="ui mt-8 self-start border-b border-bone pb-0.5">Suggest an idea</button>
@@ -354,13 +355,15 @@ export function Footer() {
             <button type="button" onClick={focusIdeaForm} className="ui bg-bone px-8 py-4 text-soot hover:bg-white">Suggest an idea</button>
             <a href="#apps" className="ui border border-bone/40 px-8 py-4 text-bone hover:border-bone">Get the apps</a>
             <a href="#commission" className="ui border border-bone/40 px-8 py-4 text-bone hover:border-bone">Commission an app</a>
+            <a href="#students" className="ui border border-bone/40 px-8 py-4 text-bone hover:border-bone">Student projects</a>
           </div>
         </Reveal>
       </div>
-      <div className="ui grid gap-6 border-t border-bone/15 px-5 py-8 text-bone/60 md:grid-cols-4">
+      <div className="ui grid gap-6 border-t border-bone/15 px-5 py-8 text-bone/60 md:grid-cols-5">
         <a href="#apps" className="hover:text-bone">Download</a>
         <a href="#ideas" className="hover:text-bone">Ideas board</a>
         <a href="#commission" className="hover:text-bone">Commission an app</a>
+        <a href="#students" className="hover:text-bone">Student projects</a>
         <span className="md:text-right">Photos and footage via Pexels</span>
       </div>
       <motion.p aria-hidden style={{ y: markY }} className="serif-giant select-none whitespace-nowrap px-2 pb-4 text-center text-[19.5vw] leading-[0.8] text-bone">Hextrove</motion.p>

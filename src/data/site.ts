@@ -112,3 +112,26 @@ export const PROMISES: { title: string; text: string }[] = [
   { title: 'The code is yours', text: 'You own the source and the app. No lock-in, no licence fees.' },
   { title: '30 days of fixes', text: 'Anything that breaks after delivery, we fix at no cost.' },
 ]
+
+/* ---------- students: portfolio projects ---------- */
+
+export type StudentTierId = 'mini' | 'full'
+
+export const STUDENT_TIERS: { id: StudentTierId; name: string; price: number; time: string; text: string; examples: string }[] = [
+  {
+    id: 'mini', name: 'Mini project', price: 999, time: '3–5 days',
+    text: 'One focused app or tool with a clean repo and README. A strong first piece for your GitHub.',
+    examples: 'A weather dashboard, a budget tracker, a quiz app',
+  },
+  {
+    id: 'full', name: 'Full project', price: 1999, time: '1–2 weeks',
+    text: 'A complete app with frontend, backend and database, deployed live, with a repo ready to show recruiters.',
+    examples: 'An event booking site, a chat app, a job board',
+  },
+]
+
+export const STUDENT_INCLUDED: { title: string; text: string }[] = [
+  { title: 'A repo in your name', text: 'Clean commits on your GitHub, organised the way recruiters expect.' },
+  { title: 'A proper README', text: 'What it does, screenshots, and how to run it.' },
+  { title: 'The code is yours', text: 'Change it, extend it, put it in your portfolio.' },
+]

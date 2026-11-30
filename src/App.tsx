@@ -4,6 +4,7 @@ import { Statement } from '@/components/Statement'
 import { Apps } from '@/components/Apps'
 import { Ideas } from '@/components/Ideas'
 import { Commission } from '@/components/Commission'
+import { Students } from '@/components/Students'
 
 function Page() {
   const title = useSectionTitle()
@@ -23,6 +24,7 @@ function Page() {
         <Ideas />
         <Process />
         <Commission />
+        <Students />
       </main>
       <Footer />
     </div>
