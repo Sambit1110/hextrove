@@ -77,7 +77,7 @@ export const PRODUCTS: Product[] = [
  * Public Web3Forms access key. Requests from the Commission form are emailed to the
  * address this key was created for. The key is meant to be public (it can only send to you).
  */
-export const COMMISSION_FORM_KEY = ''
+export const COMMISSION_FORM_KEY = '8f933c13-20f3-42f9-ba41-a6b523daeae3'
 
 export type TierId = 'tool' | 'desktop' | 'everywhere'
 
