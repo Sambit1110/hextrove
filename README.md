@@ -183,7 +183,7 @@ The site is hosted on **Cloudflare Pages** and deploys automatically on every pu
 - [ ] Custom domain: hextrove.com
 - [ ] Shared ideas board backed by a database
 - [ ] Hexnote desktop beta for Mac and Windows
-- [x] Hexflow desktop beta ([v0.1.0](https://github.com/Sambit1110/hexflow/releases/latest))
+- [x] Hexflow desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexflow/releases/latest))
 - [ ] Hexvault beta with end-to-end encryption
 - [ ] Mobile apps for iOS and Android
 
