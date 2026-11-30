@@ -3,6 +3,7 @@ import { Chrome, Disciplines, Footer, Hero, Loader, Manifesto, Process, useSecti
 import { Statement } from '@/components/Statement'
 import { Apps } from '@/components/Apps'
 import { Ideas } from '@/components/Ideas'
+import { Commission } from '@/components/Commission'
 
 function Page() {
   const title = useSectionTitle()
@@ -21,6 +22,7 @@ function Page() {
         <Apps />
         <Ideas />
         <Process />
+        <Commission />
       </main>
       <Footer />
     </div>
