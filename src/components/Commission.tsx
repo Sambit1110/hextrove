@@ -63,17 +63,15 @@ export function Commission() {
             Write a brief <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden />
           </button>
         </Reveal>
-        <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
           {PROMISES.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.08} y={20}>
-              <li className="list-none">
-                <DrawRule className="bg-line" delay={i * 0.08} />
-                <p className="serif-giant mt-4 text-[1.65rem] text-graphite">{p.title}</p>
-                <p className="mt-2 max-w-xs leading-relaxed text-[#5f5d58]">{p.text}</p>
-              </li>
+              <DrawRule className="bg-line" delay={i * 0.08} />
+              <h3 className="serif-giant mt-4 text-[1.65rem] text-graphite">{p.title}</h3>
+              <p className="mt-2 max-w-xs leading-relaxed text-[#5f5d58]">{p.text}</p>
             </Reveal>
           ))}
-        </ul>
+        </div>
       </div>
 
       {/* tiers */}
