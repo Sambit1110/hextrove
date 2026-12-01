@@ -88,19 +88,19 @@ export const COMMISSION_FORM_KEY = '8f933c13-20f3-42f9-ba41-a6b523daeae3'
 
 export type TierId = 'tool' | 'desktop' | 'everywhere'
 
-export const TIERS: { id: TierId; name: string; from: number; time: string; text: string; examples: string }[] = [
+export const TIERS: { id: TierId; name: string; from: number; text: string; examples: string }[] = [
   {
-    id: 'tool', name: 'Small tool', from: 1499, time: '3–7 days',
+    id: 'tool', name: 'Small tool', from: 1499,
     text: 'One job, done well. A focused desktop utility your team opens every day.',
     examples: 'A file renamer, an invoice generator, a stock checker',
   },
   {
-    id: 'desktop', name: 'Desktop app', from: 2599, time: '1–3 weeks',
+    id: 'desktop', name: 'Desktop app', from: 2599,
     text: 'A complete app for Mac, Windows and Linux, built the way we build Hexflow.',
     examples: 'A booking manager, a field-notes app, an offline CRM',
   },
   {
-    id: 'everywhere', name: 'App + mobile', from: 3999, time: '3–6 weeks',
+    id: 'everywhere', name: 'App + mobile', from: 3999,
     text: 'Desktop plus iPhone and Android, with your data in sync across them.',
     examples: 'A client portal, a team planner, a membership app',
   },

@@ -90,7 +90,7 @@ function Tier({ t, i, selected, onPick }: { t: (typeof TIERS)[number]; i: number
           selected ? 'bg-soot text-bone md:border-transparent' : 'text-graphite hover:bg-paper',
         )}>
         <span className={cn('ui flex justify-between px-0 transition-colors', selected ? 'text-bone/55' : 'text-ash', 'max-md:px-5')}>
-          <span className="tnum">0{i + 1}</span><span>{t.time}</span>
+          <span className="tnum">0{i + 1}</span>
         </span>
         <span className="serif-giant mt-8 block text-[clamp(2.2rem,3.4vw,3.2rem)] max-md:px-5">{t.name}</span>
         <span className="mt-5 flex items-baseline gap-2 max-md:px-5">
