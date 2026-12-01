@@ -65,7 +65,7 @@ export function Students() {
                     selected ? 'bg-soot text-bone md:border-transparent' : 'text-graphite hover:bg-bone',
                   )}>
                   <span className={cn('ui flex justify-between max-md:px-5', selected ? 'text-bone/55' : 'text-ash')}>
-                    <span className="tnum">0{i + 1}</span><span>{t.time}</span>
+                    <span className="tnum">0{i + 1}</span>
                   </span>
                   <span className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 max-md:px-5">
                     <span className="serif-giant text-[clamp(2.4rem,4vw,3.8rem)]">{t.name}</span>

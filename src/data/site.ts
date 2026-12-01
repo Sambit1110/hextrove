@@ -117,14 +117,14 @@ export const PROMISES: { title: string; text: string }[] = [
 
 export type StudentTierId = 'mini' | 'full'
 
-export const STUDENT_TIERS: { id: StudentTierId; name: string; price: number; time: string; text: string; examples: string }[] = [
+export const STUDENT_TIERS: { id: StudentTierId; name: string; price: number; text: string; examples: string }[] = [
   {
-    id: 'mini', name: 'Mini project', price: 999, time: '3–5 days',
+    id: 'mini', name: 'Mini project', price: 999,
     text: 'One focused app or tool with a clean repo and README. A strong first piece for your GitHub.',
     examples: 'A weather dashboard, a budget tracker, a quiz app',
   },
   {
-    id: 'full', name: 'Full project', price: 1999, time: '1–2 weeks',
+    id: 'full', name: 'Full project', price: 1999,
     text: 'A complete app with frontend, backend and database, deployed live, with a repo ready to show recruiters.',
     examples: 'An event booking site, a chat app, a job board',
   },
