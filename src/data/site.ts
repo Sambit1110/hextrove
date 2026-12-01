@@ -41,6 +41,7 @@ export interface Product {
 
 const HEXFLOW_RELEASE = 'https://github.com/Sambit1110/hexflow/releases/latest/download'
 const HEXNOTE_RELEASE = 'https://github.com/Sambit1110/hexnote/releases/latest/download'
+const HEXDROP_RELEASE = 'https://github.com/Sambit1110/hexdrop/releases/latest/download'
 
 /**
  * Placeholder apps: replace names, copy and download links with your real products.
@@ -73,8 +74,13 @@ export const PRODUCTS: Product[] = [
   {
     id: 'hexdrop', name: 'Hexdrop', screen: 'drop', accent: '#7f8cf0',
     line: 'Drop a file, do anything with it',
-    detail: 'Compress, convert, merge and resize PDFs and photos, with one-click sizes for exam and job forms. Free, offline, and your files never leave your computer.',
-    links: { mac: '', windows: '', linux: '' },
+    detail: 'Compress, convert, merge and resize PDFs, photos, videos and audio. Make photos and signatures fit exam forms, and blur your Aadhaar before you share it. Free, offline, and your files never leave your computer.',
+    links: {
+      mac: `${HEXDROP_RELEASE}/Hexdrop-mac.dmg`,
+      windows: `${HEXDROP_RELEASE}/Hexdrop-windows-setup.exe`,
+      linux: `${HEXDROP_RELEASE}/Hexdrop-linux.AppImage`,
+    },
+    beta: true,
   },
 ]
 
