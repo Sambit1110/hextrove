@@ -9,7 +9,7 @@ export const MAKES: { name: string; glyph: Glyph; note: string }[] = [
 ]
 
 export const INDEX: { label: string; href: string; items: string[] }[] = [
-  { label: 'Apps', href: '#apps', items: ['Hexnote', 'Hexflow', 'Hexvault'] },
+  { label: 'Apps', href: '#apps', items: ['Hexnote', 'Hexflow', 'Hexdrop'] },
   { label: 'Ideas', href: '#ideas', items: ['Top ideas', 'Suggest one', 'Building now'] },
   { label: 'Download', href: '#apps', items: ['iPhone & Android', 'Mac & Windows', 'Web'] },
 ]
@@ -34,7 +34,7 @@ export interface Product {
   accent: string
   /** Leave a link empty ('') to show "Coming soon" for that platform. */
   links: Partial<Record<PlatformId, string>>
-  screen: 'notes' | 'focus' | 'vault'
+  screen: 'notes' | 'focus' | 'drop'
   /** Shows a Beta tag and the one-time first-launch help for unsigned builds. */
   beta?: boolean
 }
@@ -71,10 +71,10 @@ export const PRODUCTS: Product[] = [
     beta: true,
   },
   {
-    id: 'hexvault', name: 'Hexvault', screen: 'vault', accent: '#7f8cf0',
-    line: 'Private files, everywhere',
-    detail: 'End-to-end encrypted storage for documents and photos, synced across every device you own.',
-    links: { ios: '', android: '', mac: '', windows: '', linux: '', web: '' },
+    id: 'hexdrop', name: 'Hexdrop', screen: 'drop', accent: '#7f8cf0',
+    line: 'Drop a file, do anything with it',
+    detail: 'Compress, convert, merge and resize PDFs and photos, with one-click sizes for exam and job forms. Free, offline, and your files never leave your computer.',
+    links: { mac: '', windows: '', linux: '' },
   },
 ]
 

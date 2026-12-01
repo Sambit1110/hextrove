@@ -388,24 +388,25 @@ function Screen({ kind, accent, wide }: { kind: Product['screen']; accent: strin
   }
   return (
     <svg viewBox={wide ? '0 0 320 200' : '0 0 90 190'} className="size-full" aria-hidden>
+      {/* Hexdrop: a file dropped into the dashed area, and the actions it suggests */}
       {wide ? (
         <>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-            const x = 24 + (i % 4) * 72
-            const y = 34 + Math.floor(i / 4) * 80
-            return (
-              <g key={i}>
-                <rect x={x} y={y} width="56" height="56" rx="6" fill={i === 2 ? accent : '#efeee9'} />
-                <rect x={x} y={y + 62} width="40" height="4" rx="2" fill="#9a9893" />
-              </g>
-            )
-          })}
-          <path d="M290 18 a8 8 0 0 1 16 0 v6 h3 v12 h-22 v-12 h3 z" fill="#34332f" />
+          <rect x="20" y="24" width="130" height="152" rx="8" fill="none" stroke="#9a9893" strokeWidth="1.5" strokeDasharray="5 4" />
+          <path d="M70 72 h22 l12 12 v34 h-34 z" fill="#efeee9" stroke="#34332f" strokeWidth="1.2" />
+          <path d="M92 72 v12 h12" fill="none" stroke="#34332f" strokeWidth="1.2" />
+          <rect x="66" y="132" width="42" height="5" rx="2.5" fill="#9a9893" />
+          {[34, 70, 106, 142].map((y, i) => (
+            <g key={y}>
+              <rect x="168" y={y} width="132" height="26" rx="4" fill={i === 0 ? accent : '#efeee9'} />
+              <rect x="178" y={y + 10} width={i === 0 ? 70 : 54 - i * 4} height="5" rx="2.5" fill="#34332f" opacity={i === 0 ? 0.85 : 0.55} />
+            </g>
+          ))}
         </>
       ) : (
         <>
-          <path d="M37 50 a8 8 0 0 1 16 0 v7 h4 v16 h-24 v-16 h4 z" fill={accent} />
-          {[96, 116, 136, 156].map((y) => <rect key={y} x="12" y={y} width="66" height="12" rx="3" fill="#efeee9" />)}
+          <rect x="12" y="24" width="66" height="70" rx="6" fill="none" stroke="#9a9893" strokeWidth="1.2" strokeDasharray="4 3" />
+          <path d="M36 42 h12 l7 7 v22 h-19 z" fill="#efeee9" stroke="#34332f" strokeWidth="1" />
+          {[108, 128, 148, 168].map((y, i) => <rect key={y} x="12" y={y} width="66" height="14" rx="3" fill={i === 0 ? accent : '#efeee9'} />)}
         </>
       )}
     </svg>
