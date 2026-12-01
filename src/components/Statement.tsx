@@ -49,7 +49,7 @@ export function Statement() {
             {STAGES.map((s, i) => (
               <li key={s.n} className={cn('transition-colors duration-500', i === stage ? 'text-graphite' : 'text-ash')}>
                 <p className="ui tnum">{s.n} {s.name}</p>
-                <p className="ui mt-1 hidden opacity-70 sm:block">{s.note}</p>
+                <p className="ui mt-1 hidden sm:block">{s.note}</p>
               </li>
             ))}
           </ol>
@@ -156,7 +156,7 @@ function BuildCard({ p }: { p: MotionValue<number> }) {
           return (
             <p key={i} className="flex whitespace-pre">
               <span className="w-7 shrink-0 select-none text-bone/25 tnum">{i + 1}</span>
-              <span className={cn('overflow-hidden text-ellipsis whitespace-pre', l.dim ? 'text-bone/35' : 'text-bone/85')}>{shown}</span>
+              <span className={cn('overflow-hidden text-ellipsis whitespace-pre', l.dim ? 'text-bone/55' : 'text-bone/85')}>{shown}</span>
               {cursorHere && <span className="g-blink ml-px inline-block w-[0.55em] bg-bone/70">&nbsp;</span>}
             </p>
           )

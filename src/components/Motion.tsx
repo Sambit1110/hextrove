@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils'
 const EASE = [0.2, 0.7, 0.2, 1] as const
 
 /** Fades and lifts its children the first time they scroll into view. */
-export function Reveal({ children, delay = 0, y = 36, className }: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+export function Reveal({ children, delay = 0, y = 36, className, as = 'div' }: { children: ReactNode; delay?: number; y?: number; className?: string; as?: 'div' | 'li' }) {
+  const Comp = as === 'li' ? motion.li : motion.div
   return (
-    <motion.div
+    <Comp
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-8% 0px' }}
@@ -15,7 +16,7 @@ export function Reveal({ children, delay = 0, y = 36, className }: { children: R
       className={className}
     >
       {children}
-    </motion.div>
+    </Comp>
   )
 }
 

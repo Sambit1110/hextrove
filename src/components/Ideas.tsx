@@ -100,7 +100,7 @@ export function Ideas() {
           </div>
         </div>
 
-        <p className="ui mx-auto mt-16 max-w-xl px-5 text-center text-bone/40">
+        <p className="ui mx-auto mt-16 max-w-xl px-5 text-center text-bone/60">
           Preview: ideas and votes are saved in this browser only. Connect a database to share them with everyone.
         </p>
       </div>
@@ -139,9 +139,9 @@ function Ticker({ ideas }: { ideas: Idea[] }) {
   const items = [...ideas].sort((a, b) => b.createdAt - a.createdAt).slice(0, 10)
   const row = items.map((i) => (
     <span key={i.id} className="flex shrink-0 items-center gap-6 pr-6">
-      <svg viewBox="0 0 24 25" className="size-2.5 text-bone/40"><path d={HEX} fill="currentColor" /></svg>
+      <svg viewBox="0 0 24 25" className="size-2.5 text-bone/60"><path d={HEX} fill="currentColor" /></svg>
       <span className="serif-giant whitespace-nowrap text-xl text-bone/80">{i.title}</span>
-      <span className="ui text-bone/40 tnum">{i.votes} votes</span>
+      <span className="ui text-bone/60 tnum">{i.votes} votes</span>
     </span>
   ))
   return (
@@ -254,15 +254,15 @@ function IdeaCard({ idea, rank, voted, mine, fresh, onVote, onOpen }: {
       <div className="relative grid grid-cols-[1fr_auto] gap-5 p-5 md:p-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {rank !== null && rank <= 3 && <span className="serif-giant text-2xl text-bone/30 tnum">#{rank}</span>}
+            {rank !== null && rank <= 3 && <span className="serif-giant text-2xl text-bone/50 tnum">#{rank}</span>}
             <StatusPill status={idea.status} />
-            <span className="ui text-bone/40">{idea.category}</span>
+            <span className="ui text-bone/60">{idea.category}</span>
           </div>
           <button type="button" onClick={onOpen} className="mt-3 block text-left">
             <h3 className="serif-giant text-[clamp(1.3rem,2.2vw,1.9rem)] leading-[1.05] text-bone transition-transform duration-500 group-hover:translate-x-1">{idea.title}</h3>
           </button>
           <p className="mt-3 max-w-2xl font-light leading-relaxed text-bone/65">{idea.pitch}</p>
-          <div className="ui mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/45">
+          <div className="ui mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-bone/60">
             <span>{idea.author}, {ago(idea.createdAt)}</span>
             <span className="flex items-center gap-1.5">
               <BuildersDots n={idea.builders} />
@@ -397,7 +397,7 @@ function IdeaForm({ onAdd }: { onAdd: (i: { title: string; pitch: string; catego
     window.setTimeout(() => setDone(false), 2200)
   }
 
-  const field = 'w-full border-b border-bone/20 bg-transparent py-2.5 text-[17px] font-light text-bone placeholder:text-bone/30 focus:border-bone focus:outline-none transition-colors'
+  const field = 'w-full border-b border-bone/20 bg-transparent py-2.5 text-[17px] font-light text-bone placeholder:text-bone/45 focus:border-bone focus:outline-none transition-colors'
 
   return (
     <Reveal>
@@ -448,7 +448,7 @@ function IdeaForm({ onAdd }: { onAdd: (i: { title: string; pitch: string; catego
           </div>
         </div>
 
-        <p className="ui mt-6 text-bone/40">Ideas posted here are free for anyone to build</p>
+        <p className="ui mt-6 text-bone/60">Ideas posted here are free for anyone to build</p>
 
         <div className="relative mt-5">
           <motion.button type="submit" whileTap={{ scale: 0.97 }} className="ui relative w-full overflow-hidden bg-bone py-4 text-soot">
@@ -487,7 +487,7 @@ function Counter({ n, max }: { n: number; max: number }) {
   const r = 7
   const c = 2 * Math.PI * r
   return (
-    <span className="ui flex items-center gap-2 text-bone/40 tnum">
+    <span className="ui flex items-center gap-2 text-bone/60 tnum">
       {n > 0 && <span>{max - n}</span>}
       <svg viewBox="0 0 18 18" className="size-4 -rotate-90" aria-hidden>
         <circle cx="9" cy="9" r={r} fill="none" stroke="currentColor" strokeOpacity=".25" />

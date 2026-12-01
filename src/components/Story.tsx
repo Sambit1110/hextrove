@@ -316,7 +316,7 @@ export function Process() {
             {PROCESS.map((s, i) => <Step key={s.name} s={s} i={i} wide />)}
           </motion.ol>
           <ol className="grid gap-10 px-5 sm:grid-cols-2 lg:hidden">
-            {PROCESS.map((s, i) => <Reveal key={s.name} delay={i * 0.08}><Step s={s} i={i} /></Reveal>)}
+            {PROCESS.map((s, i) => <Step key={s.name} s={s} i={i} delay={i * 0.08} />)}
           </ol>
         </div>
         <div className="mx-5 mb-6 hidden h-px bg-bone/15 lg:block">
@@ -327,14 +327,17 @@ export function Process() {
   )
 }
 
-function Step({ s, i, wide }: { s: (typeof PROCESS)[number]; i: number; wide?: boolean }) {
-  return (
-    <li className={cn('list-none border-t border-bone/25 pt-5', wide && 'w-[38vw] shrink-0 pr-[4vw]')}>
+function Step({ s, i, wide, delay }: { s: (typeof PROCESS)[number]; i: number; wide?: boolean; delay?: number }) {
+  const cls = cn('list-none border-t border-bone/25 pt-5', wide && 'w-[38vw] shrink-0 pr-[4vw]')
+  const body = (
+      <>
       <p className="ui flex justify-between text-bone/50"><span className="tnum">0{i + 1}</span><span>{s.time}</span></p>
       <p className={cn('serif-giant mt-6', wide ? 'text-[clamp(3rem,6vw,6rem)]' : 'text-4xl')}>{s.name}</p>
       <p className={cn('mt-4 font-light leading-relaxed text-bone/75', wide ? 'max-w-md text-xl' : 'max-w-xs')}>{s.text}</p>
-    </li>
+      </>
   )
+  // the mobile list reveals each step as it scrolls in; the reveal is the <li> itself so the list stays valid
+  return delay === undefined ? <li className={cls}>{body}</li> : <Reveal as="li" delay={delay} className={cls}>{body}</Reveal>
 }
 
 /* ------------------------------------------------------------------ closing CTA + footer */
