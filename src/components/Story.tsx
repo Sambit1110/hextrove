@@ -184,8 +184,8 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(10,10,9,.55) 0%, rgba(10,10,9,0) 32%, rgba(10,10,9,0) 62%, rgba(10,10,9,.6) 100%)' }} />
 
       <div className="pointer-events-none absolute inset-x-0 top-[16%] z-10 px-4 text-center md:top-[7.5rem]">
-        <h1 className="serif-giant text-[clamp(2.8rem,8vw,7.5rem)]">Software,<br className="md:hidden" /> built well</h1>
-        <p className="ui mx-auto mt-5 max-w-md text-bone/70">Apps for your phone, your desktop and the web. Many of them start as ideas from people like you</p>
+        <h1 className="serif-giant text-[clamp(2.8rem,8vw,7.5rem)]">Software<br className="md:hidden" /> you own</h1>
+        <p className="ui mx-auto mt-5 max-w-lg text-bone/70">No subscriptions, no accounts, no lock-in. Free apps that keep your data on your computer, and custom apps where the code is yours</p>
         <div className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-2.5">
           <MagneticButton href="#apps" solid icon={<ArrowDownToLine className="size-4" strokeWidth={1.6} />}>Get the apps</MagneticButton>
           <MagneticButton onClick={focusIdeaForm} icon={<Lightbulb className="size-4" strokeWidth={1.6} />}>Suggest an idea</MagneticButton>
@@ -217,7 +217,7 @@ export function Manifesto() {
     ['We are a small', 'team of engineers'],
     ['and designers who', 'make apps for'],
     ['people, not for', 'pitch decks.'],
-    ['No clutter,', 'no dark patterns.'],
+    ['No subscriptions,', 'no lock-in.'],
   ]
   const words = rows.flatMap(([l, r]) => [...l.split(' '), ...r.split(' ')]).length
   let k = 0

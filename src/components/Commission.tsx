@@ -36,7 +36,7 @@ export function Commission() {
 
   return (
     <section id="commission" data-title="Commission" className="relative border-t border-line bg-bone pb-24 md:pb-36">
-      <SectionRow n="05" a="Commission" b="Built with our AI" c="Quote in 48 hours" />
+      <SectionRow n="05" a="Commission" b="Pay after you try it" c="Quote in 48 hours" />
       <GiantTitle text="Made to order" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       {/* intro + promises */}
@@ -44,7 +44,8 @@ export function Commission() {
         <Reveal>
           <p className="max-w-[30rem] text-[clamp(1.25rem,2vw,1.6rem)] font-light leading-[1.45] text-graphite">
             The ideas board is free and public. When you need something built now, for your team or your business,
-            we build it for you with our AI: fast, private, at a fixed price, and the code is yours to keep.
+            we build it with our AI and you own the result: the app, the code and your data. Pay 30% to start
+            and the rest after you’ve tried it.
           </p>
           <button type="button" onClick={scrollToBrief}
             className="ui group mt-8 inline-flex items-center gap-2 border-b border-graphite pb-0.5 text-graphite hover:border-transparent">

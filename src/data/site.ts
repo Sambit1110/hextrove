@@ -97,7 +97,7 @@ export const TIERS: { id: TierId; name: string; from: number; text: string; exam
   {
     id: 'desktop', name: 'Desktop app', from: 2599,
     text: 'A complete app for Mac, Windows and Linux, built the way we build Hexflow.',
-    examples: 'A booking manager, a field-notes app, an offline CRM',
+    examples: 'A coaching centre’s fee tracker, a booking manager, an offline CRM',
   },
   {
     id: 'everywhere', name: 'App + mobile', from: 3999,
@@ -108,7 +108,7 @@ export const TIERS: { id: TierId; name: string; from: number; text: string; exam
 
 export const PROMISES: { title: string; text: string }[] = [
   { title: 'Built with our AI', text: 'Our AI does the heavy lifting and a person checks every line. That’s why it costs a fraction of an agency.' },
-  { title: 'Fixed price', text: 'Agreed before we start. It never grows mid-project.' },
+  { title: 'Pay after you try it', text: 'A fixed price, agreed before we start. Pay 30% up front, and the rest once you’ve tried the app and it does what we agreed.' },
   { title: 'The code is yours', text: 'You own the source and the app. No lock-in, no licence fees.' },
   { title: '30 days of fixes', text: 'Anything that breaks after delivery, we fix at no cost.' },
 ]
@@ -134,4 +134,5 @@ export const STUDENT_INCLUDED: { title: string; text: string }[] = [
   { title: 'A repo in your name', text: 'Clean commits on your GitHub, organised the way recruiters expect.' },
   { title: 'A proper README', text: 'What it does, screenshots, and how to run it.' },
   { title: 'The code is yours', text: 'Change it, extend it, put it in your portfolio.' },
+  { title: 'A walkthrough call', text: '30 minutes going through the code together, so you can explain every part in an interview or a demo.' },
 ]

@@ -24,21 +24,21 @@ export function Students() {
   const [tier, setTier] = useState<StudentTierId>('full')
   return (
     <section id="students" data-title="Students" className="relative border-t border-line bg-paper pb-24 md:pb-36">
-      <SectionRow n="06" a="Students" b="Portfolio projects" c="Student prices" />
+      <SectionRow n="06" a="Students" b="Portfolio projects" c="Walkthrough included" />
       <GiantTitle text="For students" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       <div className="mx-auto mt-14 grid max-w-7xl gap-14 px-5 md:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
         <Reveal>
           <p className="max-w-[30rem] text-[clamp(1.25rem,2vw,1.6rem)] font-light leading-[1.45] text-graphite">
-            Want a project that stands out on your CV, your GitHub or at the next hackathon? We build it for you,
-            documented and ready to show off.
+            Want a project that stands out on your CV, your GitHub or at the next hackathon? We build it, then walk
+            you through the code. You get the project, and you understand it.
           </p>
           <button type="button" onClick={scrollToStudentBrief}
             className="ui group mt-8 inline-flex items-center gap-2 border-b border-graphite pb-0.5 text-graphite hover:border-transparent">
             Tell us your idea <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden />
           </button>
         </Reveal>
-        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
           {STUDENT_INCLUDED.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.08} y={20}>
               <DrawRule className="bg-line" delay={i * 0.08} />
