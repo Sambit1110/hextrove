@@ -74,7 +74,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'hexdrop', name: 'Hexdrop', screen: 'drop', accent: '#7f8cf0',
     line: 'Drop a file, do anything with it',
-    detail: 'Compress, convert, merge and resize PDFs, photos, videos and audio. Make photos and signatures fit exam forms, and blur your Aadhaar before you share it. Free, offline, and your files never leave your computer.',
+    detail: 'A guided exam form pack (photo, signature, thumb and documents at the right size, with a white background and your name and date), phone photos to clean scanned PDFs, passport photo print sheets, and every PDF, photo and video tool, one right-click away. Free, offline, and your files never leave your computer.',
     links: {
       mac: `${HEXDROP_RELEASE}/Hexdrop-mac.dmg`,
       windows: `${HEXDROP_RELEASE}/Hexdrop-windows-setup.exe`,
