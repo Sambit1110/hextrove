@@ -4,6 +4,7 @@ import { Apple, Globe, Smartphone, Terminal } from 'lucide-react'
 import { PLATFORM_LABEL, PRODUCTS, type PlatformId, type Product } from '@/data/site'
 import { cn } from '@/lib/utils'
 import { Drawer } from './ui/drawer'
+import { WindowsHelp, announceWindowsDownload } from './WindowsHelp'
 
 function detectOS(): PlatformId | null {
   if (typeof navigator === 'undefined') return null
@@ -70,6 +71,7 @@ export function Apps() {
     <section id="apps" data-title="Apps" className="relative border-t border-line bg-bone">
       <AppsOrbit os={os} onOpen={(p) => setOpen(p)} />
       <AppDrawer product={open} os={os} onClose={() => setOpen(null)} />
+      <WindowsHelp />
     </section>
   )
 }
@@ -258,8 +260,10 @@ function BetaTag() {
 
 /** Beta builds aren't code-signed yet, so each OS asks once. Tell people before they hit it. */
 function FirstLaunch() {
+  // Windows visitors see the steps straight away: SmartScreen is where most of them give up
+  const windows = typeof navigator !== 'undefined' && /Win/i.test(navigator.userAgent)
   return (
-    <details className="group mt-5 max-w-md text-sm text-ash">
+    <details open={windows} className="group mt-5 max-w-md text-sm text-ash">
       <summary className="ui cursor-pointer list-none text-ash hover:text-graphite">
         <span className="border-b border-ash/40 pb-0.5 group-open:border-transparent">First time opening it?</span>
       </summary>
@@ -310,6 +314,7 @@ function DownloadButton({ p, id, variant = 'chip', recommended }: { p: Product; 
   }
   return (
     <motion.a href={href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
+      onClick={id === 'windows' ? () => announceWindowsDownload(p.name) : undefined}
       className={cn(base, variant === 'solid' ? 'hover:bg-graphite' : 'hover:border-graphite')}>
       {icon}{label}{recommended && big && badge('For you')}
     </motion.a>
