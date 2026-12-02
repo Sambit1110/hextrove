@@ -61,8 +61,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'hexflow', name: 'Hexflow', screen: 'focus', accent: '#4fb6a6',
-    line: 'Focus timer and daily planner',
-    detail: 'Plan the day in two minutes, then work in calm, timed blocks. Free, works offline, and your data never leaves your computer.',
+    line: 'Know where your day went',
+    detail: 'See which apps and websites took your time, get nudged back from distractions during focus blocks, and track study hours by subject. Free, offline, and nothing is ever uploaded.',
     links: {
       mac: `${HEXFLOW_RELEASE}/Hexflow-mac.dmg`,
       windows: `${HEXFLOW_RELEASE}/Hexflow-windows-setup.exe`,
