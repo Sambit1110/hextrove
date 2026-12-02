@@ -50,7 +50,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'hexnote', name: 'Hexnote', screen: 'notes', accent: '#e8b04a',
     line: 'Notes that link themselves',
-    detail: 'Write anything. Hexnote links your notes by itself and draws a map of what you know. Free, offline, and your notes stay on your computer.',
+    detail: 'Write anything and Hexnote links your notes by itself. New: drop in a textbook chapter (a PDF or photos of the pages) and get revision notes with page links and flashcards, then revise a few cards each day. Free, offline, and your notes stay on your computer.',
     links: {
       mac: `${HEXNOTE_RELEASE}/Hexnote-mac.dmg`,
       windows: `${HEXNOTE_RELEASE}/Hexnote-windows-setup.exe`,
