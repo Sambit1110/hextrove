@@ -367,7 +367,7 @@ export function Footer() {
         <a href="#ideas" className="hover:text-bone">Ideas board</a>
         <a href="#commission" className="hover:text-bone">Commission an app</a>
         <a href="#students" className="hover:text-bone">Student projects</a>
-        <span className="md:text-right">Photos and footage via Pexels</span>
+        <span className="flex gap-4 md:justify-end"><a href="/privacy" className="hover:text-bone">Privacy</a><span>Photos and footage via Pexels</span></span>
       </div>
       <motion.p aria-hidden style={{ y: markY }} className="serif-giant select-none whitespace-nowrap px-2 pb-4 text-center text-[19.5vw] leading-[0.8] text-bone">Hextrove</motion.p>
     </footer>
