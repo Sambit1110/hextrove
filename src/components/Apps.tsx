@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { Apple, Globe, Smartphone, Terminal } from 'lucide-react'
-import { PLATFORM_LABEL, PRODUCTS, type PlatformId, type Product } from '@/data/site'
+import { PLATFORM_LABEL, PRODUCTS, isStoreLink, type PlatformId, type Product } from '@/data/site'
 import { cn } from '@/lib/utils'
 import { Drawer } from './ui/drawer'
 import { WindowsHelp, announceWindowsDownload } from './WindowsHelp'
@@ -148,7 +148,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                     <DesktopDownloads p={app} os={os} />
                     <button type="button" onClick={() => onOpen(app)} className="ui border-b border-graphite pb-0.5 text-graphite hover:border-transparent">All platforms</button>
                   </div>
-                  {app.beta && <FirstLaunch />}
+                  {app.beta && <FirstLaunch p={app} />}
                   <div className="mt-6 flex items-center gap-3 text-ash">
                     {available.map((id) => <PlatformIcon key={id} id={id} className="size-4" />)}
                   </div>
@@ -240,7 +240,7 @@ function AppDrawer({ product, os, onClose }: { product: Product | null; os: Plat
           <p className="text-lg font-light leading-relaxed text-graphite">{p.detail}</p>
           <div>
             <DesktopDownloads p={p} os={os} />
-            {p.beta && <FirstLaunch />}
+            {p.beta && <FirstLaunch p={p} />}
             <p className="ui mt-6 text-ash">Also on</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {available.filter((id) => !DESKTOP.includes(id)).map((id) => <DownloadButton key={id} p={p} id={id} />)}
@@ -259,9 +259,11 @@ function BetaTag() {
 }
 
 /** Beta builds aren't code-signed yet, so each OS asks once. Tell people before they hit it. */
-function FirstLaunch() {
+function FirstLaunch({ p }: { p: Product }) {
+  // A Store install is signed by Microsoft, so there's no SmartScreen step to explain
+  const fromStore = isStoreLink(p.links.windows)
   // Windows visitors see the steps straight away: SmartScreen is where most of them give up
-  const windows = typeof navigator !== 'undefined' && /Win/i.test(navigator.userAgent)
+  const windows = !fromStore && typeof navigator !== 'undefined' && /Win/i.test(navigator.userAgent)
   return (
     <details open={windows} className="group mt-5 max-w-md text-sm text-ash">
       <summary className="ui cursor-pointer list-none text-ash hover:text-graphite">
@@ -269,7 +271,7 @@ function FirstLaunch() {
       </summary>
       <ul className="mt-3 space-y-1.5 font-light leading-relaxed">
         <li><span className="text-graphite">Mac:</span> if it says Apple could not verify it, open System Settings → Privacy &amp; Security → Open Anyway. Once.</li>
-        <li><span className="text-graphite">Windows:</span> if it says Windows protected your PC, click More info → Run anyway. Once.</li>
+        {!fromStore && <li><span className="text-graphite">Windows:</span> if it says Windows protected your PC, click More info → Run anyway. Once.</li>}
       </ul>
     </details>
   )
@@ -312,11 +314,14 @@ function DownloadButton({ p, id, variant = 'chip', recommended }: { p: Product; 
       </span>
     )
   }
+  const store = isStoreLink(href)
   return (
     <motion.a href={href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}
-      onClick={id === 'windows' ? () => announceWindowsDownload(p.name) : undefined}
+      {...(store ? { target: '_blank', rel: 'noopener' } : {})}
+      onClick={id === 'windows' && !store ? () => announceWindowsDownload(p.name) : undefined}
       className={cn(base, variant === 'solid' ? 'hover:bg-graphite' : 'hover:border-graphite')}>
-      {icon}{label}{recommended && big && badge('For you')}
+      {icon}{label}{store && big ? badge('Microsoft Store') : recommended && big && badge('For you')}
+      {store && !big && <span className="text-ash">· Store</span>}
     </motion.a>
   )
 }

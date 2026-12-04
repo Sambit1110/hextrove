@@ -42,6 +42,11 @@ export interface Product {
 const HEXFLOW_RELEASE = 'https://github.com/Sambit1110/hexflow/releases/latest/download'
 const HEXNOTE_RELEASE = 'https://github.com/Sambit1110/hexnote/releases/latest/download'
 const HEXDROP_RELEASE = 'https://github.com/Sambit1110/hexdrop/releases/latest/download'
+/** Hexdrop is on the Microsoft Store, so Windows installs it from there: no SmartScreen warning. */
+const HEXDROP_STORE = 'https://apps.microsoft.com/detail/9NHS0G8HGT2L'
+
+/** Store links open the store page instead of downloading a file. */
+export const isStoreLink = (href?: string) => !!href && /^https:\/\/apps\.(microsoft|apple)\.com\//.test(href)
 
 /**
  * Placeholder apps: replace names, copy and download links with your real products.
@@ -77,7 +82,7 @@ export const PRODUCTS: Product[] = [
     detail: 'A guided exam form pack (photo, signature, thumb and documents at the right size, with a white background and your name and date), phone photos to clean scanned PDFs, passport photo print sheets, and every PDF, photo and video tool, one right-click away. Free, offline, and your files never leave your computer.',
     links: {
       mac: `${HEXDROP_RELEASE}/Hexdrop-mac.dmg`,
-      windows: `${HEXDROP_RELEASE}/Hexdrop-windows-setup.exe`,
+      windows: HEXDROP_STORE,
       linux: `${HEXDROP_RELEASE}/Hexdrop-linux.AppImage`,
     },
     beta: true,
