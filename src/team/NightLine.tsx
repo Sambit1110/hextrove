@@ -9,7 +9,10 @@ const SKY = [
   '#d0bd98', '#dba468', '#c27355', '#75475a', '#3a3150', '#222440', '#191f35', '#151b2e',
 ]
 
-function sky(startsAt: number, endsAt: number) {
+export const skyAt = (t: number) => SKY[new Date(t).getHours()]
+
+/** A stretch of night as a left-to-right gradient. */
+export function skyOver(startsAt: number, endsAt: number) {
   const total = endsAt - startsAt
   const stops = Math.min(72, Math.max(6, Math.round(total / 3_600_000)))
   return `linear-gradient(to right, ${Array.from({ length: stops + 1 }, (_, i) => SKY[new Date(startsAt + (total * i) / stops).getHours()]).join(', ')})`
@@ -21,7 +24,7 @@ const clock = (t: number, long: boolean) =>
 /** Pass `onScrub` to let people drag through time, as the home page's sample night does. */
 export function NightLine({ room, now, onScrub }: { room: Pick<Room, 'startsAt' | 'endsAt'>; now: number; onScrub?(t: number): void }) {
   const { startsAt, endsAt } = room
-  const background = useMemo(() => sky(startsAt, endsAt), [startsAt, endsAt])
+  const background = useMemo(() => skyOver(startsAt, endsAt), [startsAt, endsAt])
   const pos = (t: number) => Math.min(100, Math.max(0, ((t - startsAt) / (endsAt - startsAt)) * 100))
   const marks = milestones(room)
   const next = marks.find((m) => m.at > now)
@@ -58,9 +61,9 @@ export function NightLine({ room, now, onScrub }: { room: Pick<Room, 'startsAt' 
 
       <ol className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] sm:grid-cols-4 xl:grid-cols-[50fr_30fr_12fr_8fr] xl:gap-x-0 xl:text-right">
         {marks.map((m) => (
-          <li key={m.id} title={m.why} className={cn('leading-snug', m.at <= now ? 'text-bone/45' : m === next ? 'text-bone' : 'text-bone/70')}>
+          <li key={m.id} title={m.why} className={cn('leading-snug', m.at <= now ? 'text-bone/60' : m === next ? 'text-bone' : 'text-bone/70')}>
             {m.name}
-            <span className="block text-sm tnum opacity-75">{m.at <= now ? <><s>{clock(m.at, long)}</s> passed</> : clock(m.at, long)}</span>
+            <span className="block text-sm tnum">{m.at <= now ? <><s>{clock(m.at, long)}</s> passed</> : clock(m.at, long)}</span>
           </li>
         ))}
       </ol>

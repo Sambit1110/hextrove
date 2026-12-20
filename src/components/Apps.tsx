@@ -67,7 +67,7 @@ export function Apps() {
   const [open, setOpen] = useState<Product | null>(null)
   useEffect(() => setOs(detectOS()), [])
   return (
-    <section id="apps" data-title="Apps" className="relative border-t border-line bg-bone">
+    <section id="apps" className="relative border-t border-line bg-bone">
       <AppsOrbit os={os} onOpen={(p) => setOpen(p)} />
       <AppDrawer product={open} os={os} onClose={() => setOpen(null)} />
       <WindowsHelp />
@@ -109,16 +109,8 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
   return (
     <div ref={ref} className="relative h-[420vh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="px-5 pt-20">
-          <div className="ui grid grid-cols-2 text-graphite md:grid-cols-4">
-            <span className="tnum">01</span>
-            <span className="hidden md:block">Apps</span>
-            <span className="hidden text-right text-ash md:block">Mac, Windows, Linux</span>
-            <span className="text-right text-ash">Free to download</span>
-          </div>
-        </div>
 
-        <div className="mx-auto grid h-[calc(100%-9rem)] max-w-7xl grid-rows-[auto_1fr_auto] px-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-1 lg:items-center lg:gap-10">
+        <div className="mx-auto grid h-full max-w-7xl grid-rows-[auto_1fr_auto] px-5 pb-6 pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-1 lg:items-center lg:gap-10">
           {/* --- left: section title + the app in focus --- */}
           <div className="relative z-10 pt-6 lg:pt-0">
             <h2 className="serif-giant text-[clamp(2.4rem,5vw,4.8rem)] text-graphite">Get the apps</h2>
@@ -129,7 +121,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
               {PRODUCTS.map((x, i) => (
                 <button key={x.id} type="button" role="tab" aria-selected={i === active} onClick={() => jump(i)}
                   className={cn('ui relative pb-1 transition-colors', i === active ? 'text-graphite' : 'text-ash hover:text-graphite')}>
-                  <span className="tnum">0{i + 1}</span> {x.name}
+                  {x.name}
                   {i === active && <motion.span layoutId="app-tab" className="absolute inset-x-0 -bottom-px h-px bg-graphite" />}
                 </button>
               ))}
@@ -188,8 +180,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                       className={cn('absolute inset-0 block transform-gpu overflow-hidden bg-paper shadow-[0_40px_80px_-40px_rgba(21,20,19,.5)] transition-[transform,filter] duration-700 ease-out will-change-transform group-hover/card:-translate-y-2',
                         i === active ? 'grayscale-0' : 'grayscale')}>
                       <span className="absolute left-[12%] top-[15%] block w-[76%]"><Laptop><Screen kind={x.screen} accent={x.accent} /></Laptop></span>
-                      <span className="ui absolute left-3 top-3 text-ash">{x.name}</span>
-                      <span className="ui absolute right-3 top-3 text-ash tnum">0{i + 1}</span>
+                      <span className="ui absolute left-3 top-2 text-[12px] text-ash md:top-3 md:text-[14px]">{x.name}</span>
                     </span>
                   </button>
                 </div>
@@ -252,7 +243,7 @@ function AppDrawer({ product, os, onClose }: { product: Product | null; os: Plat
 const DESKTOP: PlatformId[] = ['mac', 'windows']
 
 function BetaTag() {
-  return <span className="ui mt-[0.4em] rounded-full border border-graphite/30 px-2 py-0.5 text-[10px] tracking-[0.14em] text-ash">Beta</span>
+  return <span className="ui mt-[0.4em] rounded-full border border-graphite/30 px-2 py-0.5 text-[12px] text-ash">Beta</span>
 }
 
 /** Beta builds aren't code-signed yet, so each OS asks once. Tell people before they hit it. */
@@ -300,7 +291,7 @@ function DownloadButton({ p, id, variant = 'chip', recommended }: { p: Product; 
     variant === 'chip' && 'gap-2 border border-line px-3.5 py-2 text-graphite',
   )
   const badge = (text: string) => (
-    <span className={cn('rounded-full px-2.5 py-1 text-[9.5px] tracking-[0.12em]',
+    <span className={cn('rounded-full px-2.5 py-1 text-[12px]',
       variant === 'solid' ? 'bg-bone/15 text-bone/80' : 'bg-graphite/[0.07] text-ash')}>{text}</span>
   )
   const icon = <PlatformIcon id={id} className={big ? 'size-[18px]' : 'size-4'} />

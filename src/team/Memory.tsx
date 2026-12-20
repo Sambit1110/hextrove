@@ -36,7 +36,7 @@ export function MemoryPanel({ room, now, act }: { room: Room; now: number; act?:
           return (
             <li key={m.id} className="group text-[15px] leading-snug">
               <p className="whitespace-pre-wrap break-words"><span className={cn('font-medium', INK[m.kind])}>{WORD[m.kind]}.</span> {m.text}</p>
-              <p className="mt-0.5 flex items-center justify-between gap-2 text-sm text-bone/50">
+              <p className="mt-0.5 flex items-center justify-between gap-2 text-sm text-bone/65">
                 <span>{who}{m.by.via === 'agent' && '’s agent'}, {now - m.at < 60_000 ? 'just now' : `${span(now - m.at)} ago`}</span>
                 {act && <button type="button" onClick={() => void act({ type: 'forget', memoryId: m.id })} aria-label={`Delete: ${m.text.slice(0, 40)}`} className="rounded px-1.5 py-0.5 hover:bg-bone/10 hover:text-bone sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100">Delete</button>}
               </p>

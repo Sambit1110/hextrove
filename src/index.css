@@ -27,30 +27,33 @@
   }
 }
 
-/* small interface labels pinned to edges */
+/* small interface labels */
 @utility ui {
   font-family: var(--font-ui);
-  font-size: 11px;
-  line-height: 1.35;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 @utility serif-giant {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
 }
 
 @utility tnum { font-variant-numeric: tabular-nums; }
 
-/* colour-reveal spotlight radius, animatable */
-@property --r {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
+
+/* ---------- still picture of the room, framed exactly like the live one (cover() in scene/night.ts) ---------- */
+.still { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.still img {
+  --w: max(100cqw, 177.778cqh);
+  position: absolute; max-width: none; width: var(--w); height: calc(var(--w) * .5625);
+  top: calc(50cqh - var(--w) * .28125);
+  left: min(0px, max(100cqw - var(--w), 50cqw - var(--w) * .547));
+}
+@container (max-aspect-ratio: 95/100) {
+  .still img { --w: max(100cqw, 56.25cqh); height: calc(var(--w) * 1.77778); top: calc(50cqh - var(--w) * .88889); left: calc(50cqw - var(--w) * .5); }
 }
 
 /* ---------- living line drawings ---------- */

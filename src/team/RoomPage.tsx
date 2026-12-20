@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { AddTask, Board } from './Board'
 import { Connect } from './Connect'
 import { MemoryPanel } from './Memory'
-import { NightLine } from './NightLine'
+import { Messages } from './Messages'
+import { NightLine, skyAt } from './NightLine'
 import { People } from './People'
 import { Agreement, PlanMaker, PlanReview, PlanSummary } from './Plan'
 import { dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
@@ -42,9 +43,11 @@ export function RoomPage({ myKey, onLeave }: { myKey: string; onLeave(): void })
   const unconnected = me?.agent && !me.agentSeenAt
 
   return (
-    <div className="mx-auto max-w-[88rem] px-5 pb-24 pt-6">
+    <div className="mx-auto max-w-[88rem] px-5 pb-24 pt-4 md:px-8">
+      {/* the sky outside right now, behind the countdown */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-[30rem] transition-colors duration-[2s] [mask-image:linear-gradient(#000,transparent)]" style={{ backgroundColor: `color-mix(in oklab, ${skyAt(now)} 34%, #151413)`, opacity: 0.75 }} />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h1 className="min-w-0 break-words text-[17px]">{room.name}{room.event && <span className="text-bone/60">, {room.event}</span>}</h1>
+        <h1 className="min-w-0 break-words font-display text-[1.7rem] leading-tight">{room.name}{room.event && <span className="text-bone/60">, {room.event}</span>}</h1>
         <div className="-mx-3 flex flex-wrap">
           <Button kind="quiet" onClick={() => void copy(inviteLink(view.invite), 'invite')}><span aria-live="polite">{copied === 'invite' ? 'Link copied' : 'Copy invite link'}</span></Button>
           <Button kind="quiet" onClick={() => setDialog('connect')}>Connect agent</Button>
@@ -62,7 +65,7 @@ export function RoomPage({ myKey, onLeave }: { myKey: string; onLeave(): void })
       <div className="mt-6"><NightLine room={room} now={now} /></div>
 
       {(alone || unconnected || (!room.goal && !room.proposal)) && (
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-xl bg-bone/12 text-[15px] md:grid-cols-3">
+        <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-bone/12 text-[15px] md:grid-cols-3">
           <Todo done={!alone} title="Bring your team in" text="Send the link. Nobody needs an account."><Button onClick={() => void copy(inviteLink(view.invite), 'todo')}>{copied === 'todo' ? 'Link copied' : 'Copy invite link'}</Button></Todo>
           <Todo done={!unconnected} title="Connect your coding agent" text="It reads the plan and keeps the board current for you."><Button onClick={() => setDialog('connect')}>Connect agent</Button></Todo>
           <Todo done={!!room.goal || !!room.proposal} title="Make a plan" text="Agree on the goal and split the work before anyone builds."><Button onClick={() => setDialog('plan')}>Make a plan</Button></Todo>
@@ -81,6 +84,7 @@ export function RoomPage({ myKey, onLeave }: { myKey: string; onLeave(): void })
         </div>
         <div className="space-y-12">
           <PlanSummary room={room} onPlan={() => setDialog('plan')} />
+          <Messages room={room} now={now} act={act} />
           <MemoryPanel room={room} now={now} act={act} />
         </div>
       </div>

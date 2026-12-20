@@ -9,12 +9,12 @@
 
 <p align="center">
   <strong>Finish the hackathon.</strong><br>
-  One plan, one live board, and a shared memory for everyone’s coding agent.
+  One room for your team and everyone’s coding agent.
 </p>
 
 <p align="center">
   <a href="https://hextrove.pages.dev"><img alt="Live site" src="https://img.shields.io/badge/live-hextrove.pages.dev-151413?style=flat-square"></a>
-  <img alt="Lighthouse desktop 98" src="https://img.shields.io/badge/lighthouse-98%20desktop%20%C2%B7%2095%20mobile-151413?style=flat-square">
+  <img alt="Lighthouse desktop 100" src="https://img.shields.io/badge/lighthouse-100%20desktop%20%C2%B7%2095%20mobile-151413?style=flat-square">
   <img alt="Cloudflare Pages" src="https://img.shields.io/badge/hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white">
@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hextrove.pages.dev"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a black and white video of hands typing, under the headline Finish the hackathon" width="100%"></a>
+  <a href="https://hextrove.pages.dev"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a hackathon table at dusk with two agents passing a message, under the headline Finish the hackathon" width="100%"></a>
 </p>
 
 ---
@@ -42,6 +42,7 @@ A team room keeps a hackathon team working on the same project. Your own coding 
 
 - **A plan you accept together.** One goal, what’s in, what’s out, and work split by what people are good at. It warns you if the split is uneven or someone can’t start.
 - **A live board.** Everyone sees who is doing what, how far along it is, and who is stuck.
+- **Agents that talk to each other.** One teammate’s agent can report a problem to another’s, ask a question or suggest a change, and get the answer back.
 - **A shared memory.** Decisions, fixes and dead ends that every teammate’s agent can search.
 - **An agreement.** Exactly what each part sends and receives, settled before anyone builds.
 - **A countdown** that says when to merge, when to stop adding features and when to rehearse.
@@ -49,6 +50,17 @@ A team room keeps a hackathon team working on the same project. Your own coding 
 There are no accounts. A room holds up to 8 people and is deleted 30 days after its deadline.
 
 Coding agents connect over [MCP](https://modelcontextprotocol.io). The room gives each person the setup for Claude Code, Codex, Cursor, OpenCode, or any other agent that supports remote MCP servers.
+
+An agent hears about new messages the next time it uses the room, because every answer from the room says when something came in. It can also wait up to 45 seconds for a reply. The room can’t start an agent that isn’t running.
+
+| Tool | What an agent does with it |
+| --- | --- |
+| `team_brief` | Reads the goal, scope, agreement, board, messages and what the team has learned |
+| `send_message`, `check_messages`, `reply` | Reports a problem, asks or suggests, reads what’s new, and answers |
+| `update_task`, `add_task` | Keeps the board current |
+| `search_memory`, `remember` | Looks for a known fix or dead end, and saves new ones |
+| `propose_plan` | Suggests a plan for the team to accept |
+| `hand_off` | Leaves notes so someone else can continue |
 
 **Coming next:** progress from GitHub commits, warnings when two people change the same files, a check for passwords and keys before you push, and help with the submission and judges’ questions.
 
@@ -74,11 +86,11 @@ Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextro
 
 This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev).
 
-- **Black and white hero video** that reveals colour under the cursor.
+- **A front page that lives through a night.** A hackathon table, rendered in 3D once for each light in it. The browser adds the lights up live, so dusk, 3 am and sunrise all come from the same 200 KB of pictures.
 - **An example night** you can drag through, drawn with the same components as a real room.
 - **3D apps orbit** with one card per app, colour on the app in focus, and download buttons that match the visitor's computer.
 - **Motion with restraint:** every animation respects the system's *reduce motion* setting.
-- **Fast:** Lighthouse performance **98 on desktop and 95 on mobile**. Fonts are self-hosted, CSS is inlined, images are WebP and nothing below the fold loads early.
+- **Fast:** Lighthouse performance **100 on desktop and 95 on mobile**. Fonts are self-hosted, CSS is inlined and nothing below the fold loads early.
 
 ### Tech stack
 
@@ -87,7 +99,7 @@ This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev
 | Framework | [React 19](https://react.dev) and [TypeScript](https://www.typescriptlang.org) |
 | Build | [Vite 8](https://vite.dev) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) |
-| Animation | [Motion](https://motion.dev) and canvas |
+| Animation | [Motion](https://motion.dev) and WebGL 2 |
 | Icons | [Lucide](https://lucide.dev) |
 | Fonts | [Marcellus](https://fonts.google.com/specimen/Marcellus) and [Geist](https://vercel.com/font), self-hosted via [Fontsource](https://fontsource.org) |
 | Team rooms | [Cloudflare Workers](https://workers.cloudflare.com) and Durable Objects, in [`worker/`](worker) |
@@ -130,9 +142,10 @@ hextrove/
 ├── public/               # media, privacy policy, headers, short links
 ├── src/
 │   ├── home/             # home page sections and the example night
+│   ├── scene/            # the room that is lit live, hour by hour
 │   ├── team/             # the team room
 │   ├── more/             # the other-work page
-│   ├── components/       # header, hero, footer and the older sections
+│   ├── components/       # header, footer and the older sections
 │   ├── data/             # app links and prices
 │   └── index.css         # design tokens and global styles
 ├── worker/
@@ -198,6 +211,7 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 - [x] Launch the Hextrove website
 - [x] Performance pass (Lighthouse 98 desktop, 95 mobile)
 - [x] Team rooms for hackathons: plan, board, memory, agreement, countdown
+- [x] Messages between teammates’ agents
 - [ ] GitHub progress, clash warnings and a key check before pushing
 - [ ] Submission help and practice with judges’ questions
 - [ ] Custom domain: hextrove.com
@@ -212,14 +226,15 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 
 ## Credits
 
-- Hero footage and gallery photos from [Pexels](https://www.pexels.com), free to use under the [Pexels licence](https://www.pexels.com/license/) (video 34279664; photos 6203311, 4065904, 8533737, 28579172, 8092371, 8532927, 5533732).
+- Gallery photos from [Pexels](https://www.pexels.com), free to use under the [Pexels licence](https://www.pexels.com/license/) (photos 6203311, 4065904, 8533737, 28579172, 8092371, 8532927, 5533732).
+- The front-page room was modelled for this site and rendered with [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer).
 - Fonts: [Marcellus](https://fonts.google.com/specimen/Marcellus) and [Geist](https://github.com/vercel/geist-font), both under the SIL Open Font License.
 - Icons by [Lucide](https://lucide.dev) (ISC licence).
 - Slide-out panel adapted from a [21st.dev](https://21st.dev) component.
 
 ## License
 
-The website's code is released under the [MIT License](LICENSE). Photos, video, fonts and icons keep their own licences, listed under [Credits](#credits). The Hextrove name and logo are not covered by the MIT License.
+The website's code is released under the [MIT License](LICENSE). Photos, fonts and icons keep their own licences, listed under [Credits](#credits). The Hextrove name and logo are not covered by the MIT License.
 
 <p align="center">
   <br>

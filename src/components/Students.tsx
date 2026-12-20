@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils'
 import { STUDENT_INCLUDED, STUDENT_TIERS, type StudentTierId } from '@/data/site'
 import { Blank, EMAIL, Fit, Select, blank, replyBy, sendBrief } from './brief'
 import { DrawRule, GiantTitle, Reveal } from './Motion'
-import { SectionRow } from './Story'
 
 const EASE = [0.2, 0.7, 0.2, 1] as const
 const PURPOSE = ['portfolio', 'hackathon', 'internship applications', 'startup idea', 'own learning'] as const
@@ -23,8 +22,8 @@ export function scrollToStudentBrief() {
 export function Students() {
   const [tier, setTier] = useState<StudentTierId>('full')
   return (
-    <section id="students" data-title="Students" className="relative border-t border-line bg-paper pb-24 md:pb-36">
-      <SectionRow n="05" a="Students" b="Portfolio projects" c="Walkthrough included" />
+    <section id="students" className="relative border-t border-line bg-paper pb-24 md:pb-36">
+      <div className="h-12 md:h-20" />
       <GiantTitle text="For students" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       <div className="mx-auto mt-14 grid max-w-7xl gap-14 px-5 md:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
@@ -64,9 +63,6 @@ export function Students() {
                     i > 0 && 'md:border-l',
                     selected ? 'bg-soot text-bone md:border-transparent' : 'text-graphite hover:bg-bone',
                   )}>
-                  <span className={cn('ui flex justify-between max-md:px-5', selected ? 'text-bone/55' : 'text-ash')}>
-                    <span className="tnum">0{i + 1}</span>
-                  </span>
                   <span className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 max-md:px-5">
                     <span className="serif-giant text-[clamp(2.4rem,4vw,3.8rem)]">{t.name}</span>
                     <span className="font-display text-[clamp(2.8rem,5vw,4.6rem)] leading-none tnum">₹{t.price.toLocaleString('en-IN')}</span>

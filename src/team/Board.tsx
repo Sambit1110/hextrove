@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { LIMITS, span, waitingOn, type Member, type Room, type Status, type Task } from '../../worker/src/model'
+import { motion } from 'motion/react'
+import { LIMITS, span, waitingFor, waitingOn, type Member, type Room, type Status, type Task } from '../../worker/src/model'
 import { cn } from '@/lib/utils'
 import type { Act } from './api'
 import { Area, Button, Choice, Field, Input } from './ui'
@@ -21,8 +22,8 @@ export function Board({ room, you, now, act }: { room: Room; you: string; now: n
         const mine = order(room.tasks.filter((t) => t.ownerId === m.id))
         return (
           <div key={m.id} className="grid grid-cols-1 gap-x-6 gap-y-2 py-4 md:grid-cols-[10.5rem_minmax(0,1fr)]">
-            <Person m={m} you={you} now={now} />
-            {mine.length ? <ul className="space-y-1.5">{tasks(mine)}</ul> : <p className="py-2 text-bone/50">Nothing to do yet.</p>}
+            <Person m={m} you={you} now={now} waiting={waitingFor(room, m.id).length} />
+            {mine.length ? <ul className="space-y-1.5">{tasks(mine)}</ul> : <p className="py-2 text-bone/65">Nothing to do yet.</p>}
           </div>
         )
       })}
@@ -39,20 +40,23 @@ export function Board({ room, you, now, act }: { room: Room; you: string; now: n
 const RANK: Record<Status, number> = { stuck: 0, working: 1, todo: 2, done: 3 }
 const order = (xs: Task[]) => [...xs].sort((a, b) => RANK[a.status] - RANK[b.status])
 
-function Person({ m, you, now }: { m: Member; you: string; now: number }) {
+function Person({ m, you, now, waiting }: { m: Member; you: string; now: number; waiting: number }) {
   const live = m.agentSeenAt !== null && now - m.agentSeenAt < AGENT_LIVE
   return (
     <div className="pt-1.5">
-      <p className="truncate text-[17px]" title={m.name}>{m.name}{m.id === you && <span className="text-bone/50"> (you)</span>}</p>
+      <p className="truncate text-[17px]" title={m.name}>{m.name}{m.id === you && <span className="text-bone/65"> (you)</span>}</p>
       {m.agent && (
         <p className="flex items-center gap-1.5 text-sm text-bone/60">
           <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', live ? 'bg-[#4fb6a6]' : 'border border-bone/50')} />
           {m.agent}{m.agentSeenAt === null ? ', not connected' : live ? '' : `, seen ${span(now - m.agentSeenAt)} ago`}
         </p>
       )}
+      {waiting > 0 && <p className="text-sm text-[#e8b04a]">{waiting} {waiting === 1 ? 'message' : 'messages'} to answer</p>}
     </div>
   )
 }
+
+const MOVE = { layout: 'position' as const, transition: { layout: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] as const } } }
 
 function TaskRow({ t, room, you, now, act, open, onToggle }: { t: Task; room: Room; you: string; now: number; act?: Act; open: boolean; onToggle(): void }) {
   const waits = waitingOn(room, t)
@@ -60,25 +64,25 @@ function TaskRow({ t, room, you, now, act, open, onToggle }: { t: Task; room: Ro
   const body = (
     <>
       <span className="flex items-baseline justify-between gap-4">
-        <span className={cn('min-w-0 break-words text-[16px] leading-snug', t.status === 'done' && 'text-bone/50 line-through decoration-bone/30')}>{t.title}</span>
-        <span className={cn('shrink-0 text-sm tnum', stuck ? 'font-medium text-[#e8b04a]' : t.status === 'working' ? 'text-[#7fd0c3]' : 'text-bone/55')}>
+        <span className={cn('min-w-0 break-words text-[16px] leading-snug', t.status === 'done' && 'text-bone/65 line-through decoration-bone/30')}>{t.title}</span>
+        <span className={cn('shrink-0 text-sm tnum', stuck ? 'font-medium text-[#e8b04a]' : t.status === 'working' ? 'text-[#7fd0c3]' : 'text-bone/65')}>
           {WORD[t.status]}{t.status === 'working' && ` ${t.progress}%`}{stuck && ` ${span(now - t.statusAt)}`}
         </span>
       </span>
       {t.note && t.status !== 'done' && <span className={cn('mt-1 block break-words text-[15px] leading-snug', stuck ? 'text-[#f1cf8f]' : 'text-bone/65')}>{t.note}</span>}
-      {waits.length > 0 && t.status !== 'done' && <span className="mt-1 block text-sm text-bone/55">Waits for {waits.map((w) => w.title).join(', ')}</span>}
+      {waits.length > 0 && t.status !== 'done' && <span className="mt-1 block text-sm text-bone/65">Waits for {waits.map((w) => w.title).join(', ')}</span>}
       {t.status === 'working' && (
         <span aria-hidden className="mt-2 block h-0.5 overflow-hidden rounded bg-bone/12"><span className="block h-full bg-[#4fb6a6] transition-[width] duration-500" style={{ width: `${t.progress}%` }} /></span>
       )}
     </>
   )
   const cls = cn('block w-full rounded-lg px-3.5 py-2.5 text-left', stuck ? 'bg-[#e8b04a]/12' : t.status === 'working' ? 'bg-bone/[.07]' : 'bg-bone/[.03]')
-  if (!act) return <li className={cls}>{body}</li>
+  if (!act) return <motion.li {...MOVE} className={cn(cls, 'transition-colors duration-500')}>{body}</motion.li>
   return (
-    <li className={cn('rounded-lg', open && 'ring-1 ring-bone/30')}>
+    <motion.li {...MOVE} className={cn('rounded-lg', open && 'ring-1 ring-bone/30')}>
       <button type="button" aria-expanded={open} onClick={onToggle} className={cn(cls, 'transition-colors hover:bg-bone/12', open && 'rounded-b-none')}>{body}</button>
       {open && <TaskEditor t={t} room={room} you={you} act={act} />}
-    </li>
+    </motion.li>
   )
 }
 
@@ -123,7 +127,7 @@ function TaskEditor({ t, room, you, act }: { t: Task; room: Room; you: string; a
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/65">
         <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}</span>
         {sure
           ? <span>Delete it? <Button kind="quiet" onClick={() => void act({ type: 'deleteTask', taskId: t.id })}>Delete</Button><Button kind="quiet" onClick={() => setSure(false)}>Keep</Button></span>

@@ -1,4 +1,13 @@
-import { AGENTS } from '@/team/agents'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
+import { Scene } from '@/scene/Scene'
+import { AGENTS, setup, type Agent } from '@/team/agents'
+import { cn } from '@/lib/utils'
+import { END, HOUR, sampleRoom } from './sample'
+
+const EASE = [0.2, 0.7, 0.2, 1] as const
+
+/* ------------------------------------------------------------------ what it fixes */
 
 const TROUBLE: [string, string][] = [
   ['Everyone agrees on the idea, then builds a different one.', 'The plan is one goal, what you’re building, and what you’ve agreed not to build.'],
@@ -9,17 +18,21 @@ const TROUBLE: [string, string][] = [
   ['The demo gets ten minutes of practice.', 'The countdown tells you when to merge, when to stop adding things and when to rehearse.'],
 ]
 
+/** Each problem is crossed out as its answer reaches the middle of the screen. */
 export function Trouble() {
   return (
-    <section data-title="What it fixes" className="bg-bone px-5 py-24 md:py-36">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="max-w-3xl font-display text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[1.02] text-soot">Teams rarely lose because of the code</h2>
-        <dl className="mt-14 md:mt-20">
+    <section className="bg-bone px-5 py-24 md:px-8 md:py-40">
+      <div className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        <h2 className="max-w-md self-start font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[1.02] tracking-[-.01em] text-soot lg:sticky lg:top-28">Teams rarely lose because of the code</h2>
+        <dl>
           {TROUBLE.map(([wrong, right]) => (
-            <div key={wrong} className="grid gap-x-16 gap-y-2 border-t border-line py-7 md:grid-cols-2 md:py-9">
-              <dt className="font-display text-[clamp(1.4rem,2.2vw,1.9rem)] leading-snug text-soot">{wrong}</dt>
-              <dd className="max-w-lg text-[17px] leading-relaxed text-graphite md:pt-1">{right}</dd>
-            </div>
+            <motion.div key={wrong} initial="off" whileInView="on" viewport={{ margin: '0px 0px -42% 0px' }} className="border-t border-line py-8 first:border-t-0 first:pt-0 md:py-11">
+              <dt className="font-display text-[clamp(1.6rem,2.7vw,2.5rem)] leading-[1.18] text-soot">
+                <motion.span variants={{ off: { backgroundSize: '0% 2px' }, on: { backgroundSize: '100% 2px' } }} transition={{ duration: 0.9, ease: EASE }}
+                  style={{ backgroundImage: 'linear-gradient(#c2543a, #c2543a)', backgroundPosition: '0 60%', backgroundRepeat: 'no-repeat' }}>{wrong}</motion.span>
+              </dt>
+              <motion.dd variants={{ off: { opacity: 0.75, x: 0 }, on: { opacity: 1, x: 0 } }} transition={{ duration: 0.6, delay: 0.25 }} className="mt-4 max-w-xl text-[18px] leading-relaxed text-graphite">{right}</motion.dd>
+            </motion.div>
           ))}
         </dl>
       </div>
@@ -27,61 +40,113 @@ export function Trouble() {
   )
 }
 
+/* ------------------------------------------------------------------ connecting an agent */
+
 const STEPS: [string, string][] = [
   ['Start a room', 'Name your team, set the deadline and send the link. Nobody needs an account.'],
-  ['Connect your agents', 'Each person gives their coding agent the room with one command or a few lines of setup.'],
+  ['Connect your agents', 'The room gives each person their own line to paste. From then on their agent reads the plan, updates the board and hears from the others.'],
   ['Agree on the plan', 'Ask any connected agent to suggest one. Nothing reaches the board until your team accepts it.'],
 ]
 
-export function Agents() {
+export function Connect() {
+  const [agent, setAgent] = useState<Agent>('Claude Code')
+  const s = setup(agent, 'your-own-key')
   return (
-    <section id="agents" data-title="How it works" className="bg-paper px-5 py-24 md:py-36">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="max-w-3xl font-display text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[1.02] text-soot">Keep the agent you already use</h2>
-        <p className="mt-6 max-w-2xl text-[19px] leading-relaxed text-graphite">
-          Your agents still write all the code. Through the room, they read the plan before they start, update the board as they go, and share what they learn.
-        </p>
-        <ol className="mt-16 grid gap-10 md:grid-cols-3">
-          {STEPS.map(([name, text], i) => (
-            <li key={name} className="border-t border-graphite pt-5">
-              <h3 className="font-display text-[1.7rem] leading-tight text-soot">{i + 1}. {name}</h3>
-              <p className="mt-3 max-w-sm text-[17px] leading-relaxed text-graphite">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-14 text-[17px] text-graphite">Works with {AGENTS.slice(0, 4).join(', ')}, and any other agent that supports remote MCP servers. Teammates who don’t code use the same board in their browser.</p>
+    <section id="connect" className="bg-paper px-5 py-24 md:px-8 md:py-36">
+      <div className="mx-auto max-w-[84rem]">
+        <h2 className="max-w-3xl font-display text-[clamp(2.4rem,5.2vw,4.6rem)] leading-[1.02] tracking-[-.01em] text-soot">Keep the agent you already use</h2>
+        <div className="mt-14 grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <ol className="space-y-9">
+            {STEPS.map(([name, text], i) => (
+              <li key={name} className="grid grid-cols-[2.4rem_1fr]">
+                <span aria-hidden className="font-display text-[1.7rem] leading-tight text-ash">{i + 1}</span>
+                <div>
+                  <h3 className="font-display text-[1.7rem] leading-tight text-soot">{name}</h3>
+                  <p className="mt-2 max-w-md text-[17px] leading-relaxed text-graphite">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="self-start overflow-hidden rounded-2xl bg-soot text-bone shadow-[0_40px_80px_-40px_rgba(21,20,19,.55)]">
+            <div role="radiogroup" aria-label="Coding agent" className="flex flex-wrap gap-1 p-2.5">
+              {AGENTS.map((a) => (
+                <label key={a} className="relative cursor-pointer rounded-full px-4 py-2 text-[15px] has-focus-visible:ring-2 has-focus-visible:ring-bone">
+                  <input type="radio" name="agent" className="sr-only" checked={agent === a} onChange={() => setAgent(a)} />
+                  {agent === a && <motion.span layoutId="agent-pill" className="absolute inset-0 rounded-full bg-bone" transition={{ duration: 0.35, ease: EASE }} />}
+                  <span className={cn('relative transition-colors duration-200', agent === a ? 'text-soot' : 'text-bone/70')}>{a}</span>
+                </label>
+              ))}
+            </div>
+            <div className="min-h-[17.5rem] border-t border-bone/10 p-5 md:p-7">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={agent} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                  <p className="text-[15px] text-bone/65">{s.where}</p>
+                  <pre className="mt-4 whitespace-pre-wrap break-words font-mono text-[14px] leading-relaxed text-[#cfe9e4]">{s.text}</pre>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <p className="border-t border-bone/10 px-5 py-4 text-[15px] leading-relaxed text-bone/65 md:px-7">Teammates who don’t code use the same room in their browser.</p>
+          </div>
+        </div>
       </div>
     </section>
   )
 }
 
-const TODAY = ['A plan your team accepts together', 'A live board of who is doing what', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'A countdown with time to merge and rehearse', 'Handoffs, so work can continue when someone sleeps']
+/* ------------------------------------------------------------------ what's ready */
+
+const TODAY = ['A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'A countdown with time to merge and rehearse', 'Handoffs, so work can continue when someone sleeps']
 const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Help with the submission, and practice questions from a judge']
 
 export function Status() {
   return (
-    <section data-title="What’s ready" className="bg-bone px-5 py-24 md:py-32">
-      <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 md:grid-cols-2">
+    <section className="bg-bone px-5 py-24 md:px-8 md:py-32">
+      <div className="mx-auto grid max-w-[84rem] gap-x-20 gap-y-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div>
-          <h2 className="font-display text-[2.2rem] text-soot">Ready now</h2>
-          <ul className="mt-5 space-y-3 text-[17px] leading-snug text-graphite">{TODAY.map((t) => <li key={t}>{t}</li>)}</ul>
+          <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] text-soot">Ready now</h2>
+          <ul className="mt-6 text-[clamp(1.15rem,1.7vw,1.45rem)] leading-snug text-soot">{TODAY.map((t) => <li key={t} className="border-t border-line py-4">{t}</li>)}</ul>
         </div>
         <div>
-          <h2 className="font-display text-[2.2rem] text-ash">Coming next</h2>
-          <ul className="mt-5 space-y-3 text-[17px] leading-snug text-ash">{NEXT.map((t) => <li key={t}>{t}</li>)}</ul>
+          <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] text-ash">Coming next</h2>
+          <ul className="mt-6 text-[17px] leading-snug text-ash">{NEXT.map((t) => <li key={t} className="border-t border-line py-4">{t}</li>)}</ul>
+          <p className="mt-10 text-[17px] leading-relaxed text-graphite">
+            A room holds up to 8 people. It deletes itself 30 days after your deadline, or whenever the person who started it deletes it. <a href="/privacy/#rooms" className="underline underline-offset-4">What a room stores</a>
+          </p>
         </div>
-        <p className="max-w-2xl border-t border-line pt-6 text-[17px] leading-relaxed text-graphite md:col-span-2">
-          A room holds up to 8 people. It deletes itself 30 days after your deadline, or whenever the person who started it deletes it. <a href="/privacy/#rooms" className="underline underline-offset-4">What a room stores</a>
-        </p>
       </div>
     </section>
   )
 }
 
-export function Also() {
+/* ------------------------------------------------------------------ morning */
+
+const nearlyDone = () => ({ room: sampleRoom(END - 2.5 * HOUR), now: END - 2.5 * HOUR })
+
+/** The same room as the top of the page. Scrolling brings the sun up. */
+export function Morning() {
+  const ref = useRef<HTMLElement>(null)
+  const hour = useRef(4.6)
+  const [near, setNear] = useState(false)
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] })
+  const y = useTransform(p, [0.45, 0.85], [60, 0])
+  const opacity = useTransform(p, [0.45, 0.8], [0, 1])
+  useEffect(() => p.on('change', (v) => { hour.current = 4.6 + Math.min(1, v * 1.04) * 3.3 }), [p])
+  // a second live scene is only worth its memory when it's about to be seen
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '60% 0px' })
+    io.observe(ref.current!)
+    return () => io.disconnect()
+  }, [])
   return (
-    <section aria-label="Other work by Hextrove" className="border-t border-line bg-bone px-5 py-10">
-      <p className="mx-auto max-w-6xl text-[17px] text-ash">Hextrove also makes free offline apps and takes on custom projects. <a href="/more/" className="text-graphite underline underline-offset-4">See our other work</a></p>
+    <section ref={ref} className="relative h-[190vh] bg-[#0c0c0e] text-bone">
+      <div className="sticky top-0 h-[100svh] min-h-[560px] overflow-hidden">
+        {near && <Scene hour={hour} room={nearlyDone} poster="dawn" />}
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,.84)_0%,rgba(10,10,12,.5)_30%,rgba(10,10,12,0)_58%)] max-md:bg-[linear-gradient(0deg,rgba(10,10,12,.9)_0%,rgba(10,10,12,.7)_36%,rgba(10,10,12,0)_62%)]" />
+        <motion.div style={{ y, opacity }} className="absolute inset-x-5 bottom-14 max-w-3xl md:inset-x-8 md:bottom-auto md:top-1/2 md:-mt-40">
+          <h2 className="font-display text-[clamp(2.8rem,6vw,6.2rem)] leading-[.96] tracking-[-.015em]">Have something to show by morning</h2>
+          <a href="/team/" className="mt-9 inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
+        </motion.div>
+      </div>
     </section>
   )
 }

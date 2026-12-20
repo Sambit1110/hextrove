@@ -46,12 +46,12 @@ export default function TeamApp() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-soot text-bone">
-      <header className="flex items-center justify-between gap-4 px-5 pt-4">
-        <a href="/" className="flex items-center gap-2 py-2"><Mark className="size-5" /> Hextrove</a>
-        {place.at === 'room' && <button type="button" onClick={start} className="py-2 text-[15px] text-bone/70 hover:text-bone">Other rooms</button>}
+    <div className="relative flex min-h-dvh flex-col bg-soot text-bone">
+      <header className="relative z-10 flex h-16 items-center justify-between gap-4 px-5 md:px-8">
+        <a href="/" className="-ml-2 flex items-center gap-2 rounded-full p-2 text-[17px]"><Mark className="size-5" /> Hextrove</a>
+        {place.at === 'room' && <button type="button" onClick={start} className="rounded-full px-4 py-2 text-[15px] text-bone/75 transition-colors hover:bg-bone/10 hover:text-bone">Other rooms</button>}
       </header>
-      <main className="flex-1">
+      <main className="relative z-[1] flex-1">
         {!ROOMS_OPEN ? (
           <div className="mx-auto max-w-xl px-5 py-24">
             <h1 className="font-display text-4xl">Team rooms open soon</h1>
@@ -61,8 +61,8 @@ export default function TeamApp() {
           ? <RoomPage key={place.key} myKey={place.key} onLeave={start} />
           : <Enter key={place.invite ?? 'new'} invite={place.invite} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
       </main>
-      <footer className="flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/55">
-        <a href="/privacy/#rooms" className="hover:text-bone">What we store</a>
+      <footer className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8">
+        <a href="/privacy/#rooms" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
         <span>Don’t put passwords or API keys in a room.</span>
       </footer>
     </div>

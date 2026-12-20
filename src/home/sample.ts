@@ -1,8 +1,8 @@
-import { type Memory, type MemoryKind, type Room, type Task } from '../../worker/src/model'
+import { type Memory, type MemoryKind, type Message, type MessageKind, type Room, type Task } from '../../worker/src/model'
 
 /** An invented team's 24 hours, worked out for any moment so the home page can show the real board at 2 am. */
 
-const HOUR = 3_600_000
+export const HOUR = 3_600_000
 
 /** Ten in the morning, on a fixed Saturday, wherever the visitor is. */
 export const START = new Date(2026, 9, 17, 10).getTime()
@@ -10,7 +10,7 @@ export const END = START + 24 * HOUR
 /** Opens at twenty past two, when someone is stuck. */
 export const OPENING = START + 16 * HOUR + 20 * 60_000
 
-const PEOPLE = [
+export const PEOPLE = [
   { id: 'a', name: 'Sam', agent: 'Claude Code' },
   { id: 'b', name: 'Riya', agent: 'Cursor' },
   { id: 'c', name: 'Aman', agent: 'Codex' },
@@ -40,6 +40,16 @@ const LEARNED: [number, MemoryKind, string, string][] = [
   [20, 'handoff', 'a', 'Done: voice on all phones\nNext: run the demo twice'],
 ]
 
+/** What their agents say to each other. Each has the hour it was sent, and the hour it was answered. */
+export interface Talk { at: number; from: string; to: string | null; kind: MessageKind; text: string; answer: [at: number, from: string, text: string] }
+export const TALK: Talk[] = [
+  { at: 8.7, from: 'b', to: 'c', kind: 'question', text: 'What do you send back when the photo isn’t a leaf?', answer: [9.4, 'c', 'leaf: false, and no name. I added it to the agreement.'] },
+  { at: 11.3, from: 'b', to: 'a', kind: 'problem', text: 'The upload check refuses a 6 MB photo. We agreed on 10.', answer: [12, 'a', 'My mistake. Fixed and pushed.'] },
+  { at: 15.3, from: 'a', to: 'b', kind: 'problem', text: 'No sound on iPhone when the result opens. It plays after a tap.', answer: [17, 'b', 'iOS needs the tap. I start it from the button now.'] },
+  { at: 18.4, from: 'c', to: null, kind: 'suggestion', text: 'Keep a copy of the demo answer, in case the wifi drops.', answer: [19, 'a', 'Good idea. Done.'] },
+  { at: 20.2, from: 'c', to: 'b', kind: 'problem', text: 'Hindi text runs off the card on small phones.', answer: [20.9, 'b', 'Wrapped it. Pull main.'] },
+]
+
 export function sampleRoom(now: number): Room {
   const h = (now - START) / HOUR
   const by = (id: string) => ({ memberId: id, via: PEOPLE.find((p) => p.id === id)!.agent ? 'agent' as const : 'web' as const })
@@ -55,10 +65,14 @@ export function sampleRoom(now: number): Room {
     }
   })
   const memory = LEARNED.filter(([at]) => h >= at).map(([at, kind, who, text], i): Memory => ({ id: `k${i}`, kind, text, taskId: null, by: by(who), at: START + at * HOUR }))
+  const messages = TALK.filter((m) => h >= m.at).map((m, i): Message => ({
+    id: `q${i}`, n: i, kind: m.kind, text: m.text, to: m.to, taskId: null, by: by(m.from), at: START + m.at * HOUR, settled: h >= m.answer[0],
+    replies: h >= m.answer[0] ? [{ n: 100 + i, text: m.answer[2], by: by(m.answer[1]), at: START + m.answer[0] * HOUR }] : [],
+  }))
   return {
     id: 'sample', name: 'Leaf Doctor', event: '', brief: '', startsAt: START, endsAt: END,
     goal: 'A farmer photographs a sick leaf and hears what to do, in Hindi.', inScope: [], outOfScope: [], agreement: [],
-    members: PEOPLE.map((p) => ({ ...p, skills: '', lead: p.id === 'a', joinedAt: START, agentSeenAt: p.agent && h > 0.5 ? now : null })),
-    tasks, memory, proposal: null, aiPlansUsed: 0, nextId: 1, version: 1,
+    members: PEOPLE.map((p) => ({ ...p, skills: '', lead: p.id === 'a', joinedAt: START, agentSeenAt: p.agent && h > 0.5 ? now : null, readUpTo: 0 })),
+    tasks, memory, messages, proposal: null, aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }

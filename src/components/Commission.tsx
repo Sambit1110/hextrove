@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils'
 import { COMMISSION_FORM_KEY, PROMISES, TIERS, type TierId } from '@/data/site'
 import { Blank, EMAIL, Fit, Select, blank, replyBy, sendBrief } from './brief'
 import { DrawRule, GiantTitle, Reveal } from './Motion'
-import { SectionRow } from './Story'
 
 const EASE = [0.2, 0.7, 0.2, 1] as const
 
@@ -35,8 +34,8 @@ export function Commission() {
   }
 
   return (
-    <section id="commission" data-title="Commission" className="relative border-t border-line bg-bone pb-24 md:pb-36">
-      <SectionRow n="04" a="Commission" b="Pay after you try it" c="Quote in 48 hours" />
+    <section id="commission" className="relative border-t border-line bg-bone pb-24 md:pb-36">
+      <div className="h-12 md:h-20" />
       <GiantTitle text="Made to order" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       {/* intro + promises */}
@@ -90,9 +89,6 @@ function Tier({ t, i, selected, onPick }: { t: (typeof TIERS)[number]; i: number
           i > 0 && 'md:border-l',
           selected ? 'bg-soot text-bone md:border-transparent' : 'text-graphite hover:bg-paper',
         )}>
-        <span className={cn('ui flex justify-between px-0 transition-colors', selected ? 'text-bone/55' : 'text-ash', 'max-md:px-5')}>
-          <span className="tnum">0{i + 1}</span>
-        </span>
         <span className="serif-giant mt-8 block text-[clamp(2.2rem,3.4vw,3.2rem)] max-md:px-5">{t.name}</span>
         <span className="mt-5 flex items-baseline gap-2 max-md:px-5">
           <span className={cn('ui', selected ? 'text-bone/55' : 'text-ash')}>From</span>

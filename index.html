@@ -6,24 +6,31 @@
     <script>if (/^#(apps|ideas|process|commission|students|disciplines)$/.test(location.hash)) location.replace('/more/' + location.hash)</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Hextrove helps hackathon teams agree on a plan, split the work and keep everyone’s coding agent in sync. A live board, a shared memory and a countdown. No accounts." />
+    <meta name="description" content="Hextrove gives your hackathon team and everyone’s coding agent one room. It holds the plan, splits the work and lets your agents sort problems out with each other. No accounts." />
     <title>Hextrove | Finish the hackathon</title>
-    <link rel="preload" as="image" href="/media/hero-poster.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/scene/land-dusk.avif" type="image/avif" media="(min-aspect-ratio: 95/100)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/scene/port-dusk.avif" type="image/avif" media="(max-aspect-ratio: 95/100)" fetchpriority="high" />
     <meta name="application-name" content="Hextrove" />
-    <meta name="theme-color" content="#151413" />
+    <meta name="theme-color" content="#0c0c0e" />
+    <style>
+      html{background:#0c0c0e}
+      .first{position:absolute;inset:0;height:100svh;min-height:640px;overflow:hidden}
+      .first::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,12,.9) 0%,rgba(10,10,12,.7) 28%,rgba(10,10,12,0) 56%),linear-gradient(0deg,rgba(10,10,12,.8) 0%,rgba(10,10,12,0) 26%),linear-gradient(180deg,rgba(10,10,12,.62) 0%,rgba(10,10,12,0) 15%)}
+      @media (max-aspect-ratio:95/100){.first::after{background:linear-gradient(180deg,rgba(10,10,12,.78) 0%,rgba(10,10,12,.7) 44%,rgba(10,10,12,0) 60%),linear-gradient(0deg,rgba(10,10,12,.95) 0%,rgba(10,10,12,.8) 18%,rgba(10,10,12,0) 32%)}}
+    </style>
     <link rel="canonical" href="https://hextrove.pages.dev/" />
     <meta property="og:site_name" content="Hextrove" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hextrove.pages.dev/" />
     <meta property="og:title" content="Hextrove | Finish the hackathon" />
-    <meta property="og:description" content="Hextrove helps hackathon teams agree on a plan, split the work and keep everyone’s coding agent in sync. A live board, a shared memory and a countdown. No accounts." />
+    <meta property="og:description" content="Hextrove gives your hackathon team and everyone’s coding agent one room. It holds the plan, splits the work and lets your agents sort problems out with each other. No accounts." />
     <meta property="og:image" content="https://hextrove.pages.dev/og/home.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Finish the hackathon: one plan, one board, every agent in sync" />
+    <meta property="og:image:alt" content="A hackathon table at night, with the words Finish the hackathon" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hextrove | Finish the hackathon" />
-    <meta name="twitter:description" content="Hextrove helps hackathon teams agree on a plan, split the work and keep everyone’s coding agent in sync. A live board, a shared memory and a countdown. No accounts." />
+    <meta name="twitter:description" content="Hextrove gives your hackathon team and everyone’s coding agent one room. It holds the plan, splits the work and lets your agents sort problems out with each other. No accounts." />
     <meta name="twitter:image" content="https://hextrove.pages.dev/og/home.png" />
     <script type="application/ld+json">
       {
@@ -32,12 +39,33 @@
         "name": "Hextrove",
         "url": "https://hextrove.pages.dev",
         "logo": "https://hextrove.pages.dev/favicon.svg",
-        "description": "Hextrove makes team rooms for hackathons: one plan, one live board and a shared memory for everyone’s coding agent."
+        "description": "Hextrove makes team rooms for hackathons: one plan, one live board and coding agents that talk to each other."
       }
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- the first picture and words, up before any code has loaded (a copy of src/home/Hero.tsx); the page draws itself over them -->
+      <div class="first"><picture class="still">
+        <source media="(max-aspect-ratio: 95/100)" srcset="/scene/port-dusk.avif" />
+        <img src="/scene/land-dusk.avif" alt="" fetchpriority="high" />
+      </picture></div>
+      <div class="relative h-[100svh] min-h-[640px] overflow-hidden text-bone"><div class="absolute inset-0 z-10 flex flex-col px-5 pb-6 pt-24 landscape:justify-end landscape:pt-0 md:px-8 md:pb-7">
+        <div class="mb-auto max-w-[40rem] landscape:my-auto landscape:pt-16">
+          <h1 class="font-display text-[clamp(3rem,min(8.2vw,13.5svh),8.4rem)] leading-[.94] tracking-[-.015em]">
+            <span class="block">Finish the</span>
+            <span class="block">hackathon</span>
+          </h1>
+            <p class="mt-5 max-w-[30rem] landscape:mt-6 text-[17px] leading-relaxed text-bone/85 md:text-[19px]">One room for your team and everyone’s coding agent. It holds the plan, splits the work and lets your agents sort problems out with each other.</p>
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href="/team/" class="inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
+              <span class="text-[15px] text-bone/65">Free, no accounts</span>
+            </div>
+        </div>
+        <!-- the height of the caption and the sky bar -->
+        <div class="h-20 shrink-0"></div>
+      </div></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
