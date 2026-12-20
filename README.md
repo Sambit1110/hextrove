@@ -62,7 +62,7 @@ Hextrove also makes free offline apps, and takes on custom and student projects.
 | :-: | --- | --- | --- | --- |
 | 🟡 | **Hexnote** | Notes that link themselves. Mention a note's title and it becomes a link; a map shows how everything connects. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexnote/releases/latest)** · [source](https://github.com/Sambit1110/hexnote) |
 | 🟢 | **Hexflow** | Focus timer and daily planner. Plan the day in two minutes, then work in calm, timed blocks. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexflow/releases/latest)** · [source](https://github.com/Sambit1110/hexflow) |
-| 🟣 | **Hexvault** | Private files, everywhere. End-to-end encrypted storage for documents and photos, synced across your devices. | Mac · Windows · Linux · iOS · Android · Web | In development |
+| 🟣 | **Hexvault** | Private files, everywhere. End-to-end encrypted storage for documents and photos, synced across your devices. | Mac · Windows · Linux | In development |
 
 Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextrove.pages.dev/more/#apps) as each app is released.
 

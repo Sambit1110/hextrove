@@ -1,9 +1,9 @@
-export type Glyph = 'browser' | 'phone' | 'network' | 'plug' | 'server' | 'pen'
+export type Glyph = 'browser' | 'network' | 'plug' | 'server' | 'pen'
 
 /** What Hextrove makes, shown with the animated line drawings. */
 export const MAKES: { name: string; glyph: Glyph; note: string }[] = [
-  { name: 'Mobile', glyph: 'phone', note: 'iPhone and Android apps' },
   { name: 'Desktop', glyph: 'browser', note: 'Mac, Windows and Linux' },
+  { name: 'Web', glyph: 'server', note: 'Sites and web apps' },
   { name: 'Intelligent', glyph: 'network', note: 'AI that does real work' },
   { name: 'Crafted', glyph: 'pen', note: 'Designed down to the pixel' },
 ]
@@ -16,9 +16,9 @@ export const PROCESS: { name: string; time: string; text: string }[] = [
   { name: 'It’s yours', time: '30 days of fixes', text: 'You own the source and the app. If something breaks in the first 30 days, we fix it at no cost.' },
 ]
 
-export type PlatformId = 'ios' | 'android' | 'mac' | 'windows' | 'linux' | 'web'
+export type PlatformId = 'mac' | 'windows' | 'linux' | 'web'
 export const PLATFORM_LABEL: Record<PlatformId, string> = {
-  ios: 'App Store', android: 'Google Play', mac: 'macOS', windows: 'Windows', linux: 'Linux', web: 'Open in browser',
+  mac: 'macOS', windows: 'Windows', linux: 'Linux', web: 'Open in browser',
 }
 
 export interface Product {
@@ -55,7 +55,7 @@ export const PRODUCTS: Product[] = [
       mac: `${HEXNOTE_RELEASE}/Hexnote-mac.dmg`,
       windows: `${HEXNOTE_RELEASE}/Hexnote-windows-setup.exe`,
       linux: `${HEXNOTE_RELEASE}/Hexnote-linux.AppImage`,
-      ios: '', android: '', web: '',
+      web: '',
     },
     beta: true,
   },
@@ -67,7 +67,6 @@ export const PRODUCTS: Product[] = [
       mac: `${HEXFLOW_RELEASE}/Hexflow-mac.dmg`,
       windows: `${HEXFLOW_RELEASE}/Hexflow-windows-setup.exe`,
       linux: `${HEXFLOW_RELEASE}/Hexflow-linux.AppImage`,
-      ios: '', android: '',
     },
     beta: true,
   },
@@ -92,7 +91,7 @@ export const PRODUCTS: Product[] = [
  */
 export const COMMISSION_FORM_KEY = '8f933c13-20f3-42f9-ba41-a6b523daeae3'
 
-export type TierId = 'tool' | 'desktop' | 'everywhere'
+export type TierId = 'tool' | 'desktop'
 
 export const TIERS: { id: TierId; name: string; from: number; text: string; examples: string }[] = [
   {
@@ -104,11 +103,6 @@ export const TIERS: { id: TierId; name: string; from: number; text: string; exam
     id: 'desktop', name: 'Desktop app', from: 2599,
     text: 'A complete app for Mac, Windows and Linux, built the way we build Hexflow.',
     examples: 'A coaching centre’s fee tracker, a booking manager, an offline CRM',
-  },
-  {
-    id: 'everywhere', name: 'App + mobile', from: 3999,
-    text: 'Desktop plus iPhone and Android, with your data in sync across them.',
-    examples: 'A client portal, a team planner, a membership app',
   },
 ]
 

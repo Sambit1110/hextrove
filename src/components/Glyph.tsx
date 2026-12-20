@@ -41,21 +41,6 @@ export function Glyph({ kind, className, animate = true, live = true, label }: {
           </>
         )}
 
-        {kind === 'phone' && (
-          <>
-            <motion.path {...draw} d="M86 26 H154 Q168 26 168 40 V200 Q168 214 154 214 H86 Q72 214 72 200 V40 Q72 26 86 26 Z" />
-            <motion.path {...draw} d="M108 36 H132" />
-            <defs><clipPath id="phone-screen"><rect x="80" y="52" width="80" height="132" /></clipPath></defs>
-            <g clipPath="url(#phone-screen)">
-              <g className={on('g-scroll')} style={at()}>
-                <motion.path {...draw} d="M84 58 H156 V100 H84 Z" />
-                <motion.path {...draw} d="M84 114 H156 M84 132 H140 M84 150 H156 M84 168 H128 M84 186 H150 M84 204 H136" />
-              </g>
-            </g>
-            <g className={on('g-pulse')} style={at(0.4)}><motion.circle {...draw} cx="120" cy="198" r="6" /></g>
-          </>
-        )}
-
         {kind === 'network' && (() => {
           const L1 = [[50, 70], [50, 120], [50, 170]]
           const L2 = [[120, 50], [120, 95], [120, 145], [120, 190]]

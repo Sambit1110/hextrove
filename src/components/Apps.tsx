@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
-import { Apple, Globe, Smartphone, Terminal } from 'lucide-react'
+import { Apple, Globe, Terminal } from 'lucide-react'
 import { PLATFORM_LABEL, PRODUCTS, isStoreLink, type PlatformId, type Product } from '@/data/site'
 import { cn } from '@/lib/utils'
 import { Drawer } from './ui/drawer'
@@ -9,19 +9,18 @@ import { WindowsHelp, announceWindowsDownload } from './WindowsHelp'
 function detectOS(): PlatformId | null {
   if (typeof navigator === 'undefined') return null
   const ua = navigator.userAgent
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios'
-  if (/Android/i.test(ua)) return 'android'
+  // phones mention Mac or Linux in their name, but the apps don't run on them
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return null
   if (/Mac/i.test(ua)) return 'mac'
   if (/Win/i.test(ua)) return 'windows'
   if (/Linux/i.test(ua)) return 'linux'
   return null
 }
 
-const ORDER: PlatformId[] = ['ios', 'android', 'mac', 'windows', 'linux', 'web']
+const ORDER: PlatformId[] = ['mac', 'windows', 'linux', 'web']
 
 function PlatformIcon({ id, className = 'size-4' }: { id: PlatformId; className?: string }) {
-  if (id === 'ios' || id === 'mac') return <Apple className={className} aria-hidden />
-  if (id === 'android') return <Smartphone className={className} aria-hidden />
+  if (id === 'mac') return <Apple className={className} aria-hidden />
   if (id === 'linux') return <Terminal className={className} aria-hidden />
   if (id === 'web') return <Globe className={className} aria-hidden />
   return (
@@ -114,7 +113,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
           <div className="ui grid grid-cols-2 text-graphite md:grid-cols-4">
             <span className="tnum">01</span>
             <span className="hidden md:block">Apps</span>
-            <span className="hidden text-right text-ash md:block">Phone, desktop, web</span>
+            <span className="hidden text-right text-ash md:block">Mac, Windows, Linux</span>
             <span className="text-right text-ash">Free to download</span>
           </div>
         </div>
@@ -188,8 +187,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
                     <span aria-hidden
                       className={cn('absolute inset-0 block transform-gpu overflow-hidden bg-paper shadow-[0_40px_80px_-40px_rgba(21,20,19,.5)] transition-[transform,filter] duration-700 ease-out will-change-transform group-hover/card:-translate-y-2',
                         i === active ? 'grayscale-0' : 'grayscale')}>
-                      <span className="absolute left-[7%] top-[14%] block w-[70%]"><Laptop><Screen kind={x.screen} accent={x.accent} wide /></Laptop></span>
-                      <span className="absolute bottom-[7%] right-[7%] block w-[23%]"><Phone><Screen kind={x.screen} accent={x.accent} /></Phone></span>
+                      <span className="absolute left-[12%] top-[15%] block w-[76%]"><Laptop><Screen kind={x.screen} accent={x.accent} /></Laptop></span>
                       <span className="ui absolute left-3 top-3 text-ash">{x.name}</span>
                       <span className="ui absolute right-3 top-3 text-ash tnum">0{i + 1}</span>
                     </span>
@@ -233,8 +231,7 @@ function AppDrawer({ product, os, onClose }: { product: Product | null; os: Plat
         <div className="space-y-8 py-4">
           <div className="aspect-[5/4] overflow-hidden bg-paper">
             <div className="relative size-full">
-              <div className="absolute left-[8%] top-[16%] w-[72%]"><Laptop><Screen kind={p.screen} accent={p.accent} wide /></Laptop></div>
-              <div className="absolute bottom-[8%] right-[8%] w-[24%]"><Phone><Screen kind={p.screen} accent={p.accent} /></Phone></div>
+              <div className="absolute left-[12%] top-[16%] w-[76%]"><Laptop><Screen kind={p.screen} accent={p.accent} /></Laptop></div>
             </div>
           </div>
           <p className="text-lg font-light leading-relaxed text-graphite">{p.detail}</p>
@@ -339,86 +336,43 @@ function Laptop({ children }: { children: ReactNode }) {
   )
 }
 
-function Phone({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-[18%/9%] border border-graphite/70 bg-soot p-[5%] shadow-[0_30px_50px_-30px_rgba(0,0,0,.5)]">
-      <div className="aspect-[9/19] overflow-hidden rounded-[14%/6.5%] bg-paper">{children}</div>
-    </div>
-  )
-}
-
 /* ---------- app screens (drawn, so they stay crisp) ---------- */
 
-function Screen({ kind, accent, wide }: { kind: Product['screen']; accent: string; wide?: boolean }) {
+function Screen({ kind, accent }: { kind: Product['screen']; accent: string }) {
   if (kind === 'notes') {
     return (
-      <svg viewBox={wide ? '0 0 320 200' : '0 0 90 190'} className="size-full" aria-hidden>
-        {wide ? (
-          <>
-            <rect width="70" height="200" fill="#efeee9" />
-            {[24, 40, 56, 72, 88].map((y, i) => <rect key={y} x="12" y={y} width={i === 1 ? 46 : 38} height="5" rx="2" fill={i === 1 ? accent : '#c8c6c0'} />)}
-            {[[150, 60], [220, 50], [260, 120], [180, 140], [120, 120]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 0 ? 9 : 6} fill={i === 0 ? accent : '#34332f'} />)}
-            <path d="M150 60 L220 50 M150 60 L180 140 M150 60 L120 120 M220 50 L260 120 M180 140 L260 120" stroke="#9a9893" strokeWidth="1" />
-            <rect x="86" y="18" width="90" height="7" rx="3" fill="#34332f" />
-          </>
-        ) : (
-          <>
-            <rect x="10" y="20" width="50" height="6" rx="3" fill="#34332f" />
-            {[40, 70, 100, 130].map((y, i) => (
-              <g key={y}>
-                <rect x="10" y={y} width="70" height="22" rx="4" fill={i === 0 ? accent : '#efeee9'} opacity={i === 0 ? 0.9 : 1} />
-                <rect x="16" y={y + 7} width="40" height="3" rx="1.5" fill="#34332f" opacity=".7" />
-              </g>
-            ))}
-          </>
-        )}
+      <svg viewBox="0 0 320 200" className="size-full" aria-hidden>
+        <rect width="70" height="200" fill="#efeee9" />
+        {[24, 40, 56, 72, 88].map((y, i) => <rect key={y} x="12" y={y} width={i === 1 ? 46 : 38} height="5" rx="2" fill={i === 1 ? accent : '#c8c6c0'} />)}
+        {[[150, 60], [220, 50], [260, 120], [180, 140], [120, 120]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 0 ? 9 : 6} fill={i === 0 ? accent : '#34332f'} />)}
+        <path d="M150 60 L220 50 M150 60 L180 140 M150 60 L120 120 M220 50 L260 120 M180 140 L260 120" stroke="#9a9893" strokeWidth="1" />
+        <rect x="86" y="18" width="90" height="7" rx="3" fill="#34332f" />
       </svg>
     )
   }
   if (kind === 'focus') {
     return (
-      <svg viewBox={wide ? '0 0 320 200' : '0 0 90 190'} className="size-full" aria-hidden>
-        {wide ? (
-          <>
-            <circle cx="110" cy="100" r="54" fill="none" stroke="#dedcd6" strokeWidth="10" />
-            <circle cx="110" cy="100" r="54" fill="none" stroke={accent} strokeWidth="10" strokeDasharray="339" strokeDashoffset="110" transform="rotate(-90 110 100)" strokeLinecap="round" />
-            <text x="110" y="107" textAnchor="middle" fill="#34332f" style={{ font: '400 22px var(--font-display)' }}>18:42</text>
-            {[50, 78, 106, 134].map((y, i) => <rect key={y} x="200" y={y} width={i === 0 ? 90 : 76 - i * 8} height="16" rx="3" fill={i === 0 ? accent : '#efeee9'} />)}
-          </>
-        ) : (
-          <>
-            <circle cx="45" cy="70" r="28" fill="none" stroke="#dedcd6" strokeWidth="6" />
-            <circle cx="45" cy="70" r="28" fill="none" stroke={accent} strokeWidth="6" strokeDasharray="176" strokeDashoffset="60" transform="rotate(-90 45 70)" strokeLinecap="round" />
-            <text x="45" y="74" textAnchor="middle" fill="#34332f" style={{ font: '400 11px var(--font-display)' }}>18:42</text>
-            {[120, 138, 156].map((y, i) => <rect key={y} x="12" y={y} width="66" height="12" rx="3" fill={i === 0 ? accent : '#efeee9'} />)}
-          </>
-        )}
+      <svg viewBox="0 0 320 200" className="size-full" aria-hidden>
+        <circle cx="110" cy="100" r="54" fill="none" stroke="#dedcd6" strokeWidth="10" />
+        <circle cx="110" cy="100" r="54" fill="none" stroke={accent} strokeWidth="10" strokeDasharray="339" strokeDashoffset="110" transform="rotate(-90 110 100)" strokeLinecap="round" />
+        <text x="110" y="107" textAnchor="middle" fill="#34332f" style={{ font: '400 22px var(--font-display)' }}>18:42</text>
+        {[50, 78, 106, 134].map((y, i) => <rect key={y} x="200" y={y} width={i === 0 ? 90 : 76 - i * 8} height="16" rx="3" fill={i === 0 ? accent : '#efeee9'} />)}
       </svg>
     )
   }
   return (
-    <svg viewBox={wide ? '0 0 320 200' : '0 0 90 190'} className="size-full" aria-hidden>
+    <svg viewBox="0 0 320 200" className="size-full" aria-hidden>
       {/* Hexdrop: a file dropped into the dashed area, and the actions it suggests */}
-      {wide ? (
-        <>
-          <rect x="20" y="24" width="130" height="152" rx="8" fill="none" stroke="#9a9893" strokeWidth="1.5" strokeDasharray="5 4" />
-          <path d="M70 72 h22 l12 12 v34 h-34 z" fill="#efeee9" stroke="#34332f" strokeWidth="1.2" />
-          <path d="M92 72 v12 h12" fill="none" stroke="#34332f" strokeWidth="1.2" />
-          <rect x="66" y="132" width="42" height="5" rx="2.5" fill="#9a9893" />
-          {[34, 70, 106, 142].map((y, i) => (
-            <g key={y}>
-              <rect x="168" y={y} width="132" height="26" rx="4" fill={i === 0 ? accent : '#efeee9'} />
-              <rect x="178" y={y + 10} width={i === 0 ? 70 : 54 - i * 4} height="5" rx="2.5" fill="#34332f" opacity={i === 0 ? 0.85 : 0.55} />
-            </g>
-          ))}
-        </>
-      ) : (
-        <>
-          <rect x="12" y="24" width="66" height="70" rx="6" fill="none" stroke="#9a9893" strokeWidth="1.2" strokeDasharray="4 3" />
-          <path d="M36 42 h12 l7 7 v22 h-19 z" fill="#efeee9" stroke="#34332f" strokeWidth="1" />
-          {[108, 128, 148, 168].map((y, i) => <rect key={y} x="12" y={y} width="66" height="14" rx="3" fill={i === 0 ? accent : '#efeee9'} />)}
-        </>
-      )}
+      <rect x="20" y="24" width="130" height="152" rx="8" fill="none" stroke="#9a9893" strokeWidth="1.5" strokeDasharray="5 4" />
+      <path d="M70 72 h22 l12 12 v34 h-34 z" fill="#efeee9" stroke="#34332f" strokeWidth="1.2" />
+      <path d="M92 72 v12 h12" fill="none" stroke="#34332f" strokeWidth="1.2" />
+      <rect x="66" y="132" width="42" height="5" rx="2.5" fill="#9a9893" />
+      {[34, 70, 106, 142].map((y, i) => (
+        <g key={y}>
+          <rect x="168" y={y} width="132" height="26" rx="4" fill={i === 0 ? accent : '#efeee9'} />
+          <rect x="178" y={y + 10} width={i === 0 ? 70 : 54 - i * 4} height="5" rx="2.5" fill="#34332f" opacity={i === 0 ? 0.85 : 0.55} />
+        </g>
+      ))}
     </svg>
   )
 }

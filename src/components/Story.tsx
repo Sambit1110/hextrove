@@ -203,7 +203,7 @@ export function SectionRow({ n, a, b, c, dark }: { n: string; a: string; b: stri
 export function Disciplines() {
   return (
     <section id="disciplines" data-title="What we make" className="bg-bone">
-      <SectionRow n="02" a="What we make" b="Every device" c="One standard" />
+      <SectionRow n="02" a="What we make" b="Desktop and web" c="One standard" />
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 pt-20 text-[#6f6d68] md:grid-cols-4 md:gap-10 md:pt-28">
         {MAKES.map((d, i) => (
           <Reveal key={d.name} delay={i * 0.12} y={50}>

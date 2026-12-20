@@ -12,9 +12,9 @@ const EASE = [0.2, 0.7, 0.2, 1] as const
 const BUDGETS = ['₹1,499 to ₹2,599', '₹2,599 to ₹3,999', '₹3,999 or more', 'not sure yet'] as const
 const TIMING = ['as soon as possible', 'within a month', 'within three months', 'whenever it’s ready'] as const
 /** How each size reads inside the sentence: "We need a ___ that…" */
-const IN_SENTENCE: Record<TierId, string> = { tool: 'small tool', desktop: 'desktop app', everywhere: 'desktop and mobile app' }
+const IN_SENTENCE: Record<TierId, string> = { tool: 'small tool', desktop: 'desktop app' }
 const BUDGET_FOR: Record<TierId, (typeof BUDGETS)[number]> = {
-  tool: '₹1,499 to ₹2,599', desktop: '₹2,599 to ₹3,999', everywhere: '₹3,999 or more',
+  tool: '₹1,499 to ₹2,599', desktop: '₹2,599 to ₹3,999',
 }
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -68,7 +68,7 @@ export function Commission() {
         <Reveal y={12}>
           <p className="ui flex justify-between text-ash"><span>Pick a size</span><span>Starting prices, fixed after we talk</span></p>
         </Reveal>
-        <div role="radiogroup" aria-label="Project size" className="mt-4 grid border-t border-graphite/70 md:grid-cols-3">
+        <div role="radiogroup" aria-label="Project size" className="mt-4 grid border-t border-graphite/70 md:grid-cols-2">
           {TIERS.map((t, i) => (
             <Tier key={t.id} t={t} i={i} selected={tier === t.id} onPick={() => pick(t.id)} />
           ))}
