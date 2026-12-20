@@ -207,5 +207,5 @@ The website's code is released under the [MIT License](LICENSE). Fonts and icons
     </picture>
   </a>
   <br>
-  <sub>Software, built well.</sub>
+  <sub>Win it with your team</sub>
 </p>
