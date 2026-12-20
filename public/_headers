@@ -4,10 +4,7 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Photos and the front-page scene: cache for a week in browsers, a month at the edge
-/media/*
-  Cache-Control: public, max-age=604800, s-maxage=2592000
-
+# The front-page scene: cache for a week in browsers, a month at the edge
 /scene/*
   Cache-Control: public, max-age=604800, s-maxage=2592000
 

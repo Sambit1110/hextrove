@@ -7,7 +7,7 @@ import { Relay } from '@/home/Relay'
 import { Connect, Morning, Status, Trouble } from '@/home/Sections'
 
 const ROOM = { href: '/team/', label: 'Start a team room' }
-const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }, { href: '/more/', label: 'Other work' }]
+const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }]
 
 export default function App() {
   useLinkedSection()
@@ -24,10 +24,7 @@ export default function App() {
         <Status />
         <Morning />
       </main>
-      <Footer links={[
-        { href: '/more/#apps', label: 'Apps' }, { href: '/more/#commission', label: 'Custom apps' }, { href: '/more/#students', label: 'Student projects' },
-        { href: '/privacy/', label: 'Privacy' },
-      ]} />
+      <Footer links={[{ href: '/more/', label: 'Hexdrop, our free app' }, { href: '/privacy/', label: 'Privacy' }]} />
     </MotionConfig>
   )
 }

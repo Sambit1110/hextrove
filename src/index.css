@@ -27,20 +27,6 @@
   }
 }
 
-/* small interface labels */
-@utility ui {
-  font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-@utility serif-giant {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.015em;
-}
-
 @utility tnum { font-variant-numeric: tabular-nums; }
 
 
@@ -56,34 +42,3 @@
   .still img { --w: max(100cqw, 56.25cqh); height: calc(var(--w) * 1.77778); top: calc(50cqh - var(--w) * .88889); left: calc(50cqw - var(--w) * .5); }
 }
 
-/* ---------- living line drawings ---------- */
-.g-live * { transform-box: fill-box; }
-.g-type { transform-origin: left center; animation: g-type 4.2s cubic-bezier(.6,0,.2,1) infinite both; }
-.g-blink { animation: g-blink 1.05s steps(1) infinite both; }
-.g-pulse { transform-origin: center; animation: g-pulse 2.8s ease-in-out infinite both; }
-.g-float { animation: g-float 4s ease-in-out infinite both; }
-.g-bob { transform-origin: 50% 100%; animation: g-bob 3.6s ease-in-out infinite both; }
-.g-led { animation: g-led 1.6s steps(1) infinite both; }
-.g-flow { animation: g-flow 1.8s linear infinite both; stroke-dasharray: .14 .86; }
-.g-ink { animation: g-flow 3.2s linear infinite both; stroke-dasharray: .22 .78; }
-.g-plug-l { animation: g-plug-l 3.4s cubic-bezier(.7,0,.3,1) infinite both; }
-.g-plug-r { animation: g-plug-r 3.4s cubic-bezier(.7,0,.3,1) infinite both; }
-.g-scroll { animation: g-scroll 3.6s cubic-bezier(.7,0,.3,1) infinite both; }
-
-@keyframes g-type { 0% { transform: scaleX(0); opacity: 1 } 35%, 78% { transform: scaleX(1); opacity: 1 } 92%, 100% { transform: scaleX(1); opacity: 0 } }
-@keyframes g-blink { 0% { opacity: 1 } 50% { opacity: 0 } }
-@keyframes g-pulse { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.18); opacity: .55 } }
-@keyframes g-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
-@keyframes g-bob { 0%, 100% { transform: translateY(0) rotate(0deg) } 30% { transform: translateY(-5px) rotate(-3deg) } 65% { transform: translateY(2px) rotate(2.5deg) } }
-@keyframes g-led { 0% { opacity: 1 } 50% { opacity: .12 } }
-@keyframes g-flow { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes g-plug-l { 0%, 15% { transform: translateX(-10px) } 45%, 80% { transform: translateX(0) } 100% { transform: translateX(-10px) } }
-@keyframes g-plug-r { 0%, 15% { transform: translateX(10px) } 45%, 80% { transform: translateX(0) } 100% { transform: translateX(10px) } }
-@keyframes g-scroll { 0%, 20% { transform: translateY(0) } 50%, 70% { transform: translateY(-18px) } 100% { transform: translateY(0) } }
-
-@media (prefers-reduced-motion: reduce) {
-  .g-live, .g-live * { animation: none !important; }
-  .g-live .g-flow, .g-live .g-ink, .g-live .g-blink { opacity: 0; }
-}
-
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
