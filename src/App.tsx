@@ -4,10 +4,10 @@ import { useLinkedSection } from '@/components/useLinkedSection'
 import { Hero } from '@/home/Hero'
 import { Night } from '@/home/Night'
 import { Relay } from '@/home/Relay'
-import { Connect, Morning, Status, Trouble } from '@/home/Sections'
+import { Connect, Morning, OurApp, Status, Trouble } from '@/home/Sections'
 
 const ROOM = { href: '/team/', label: 'Start a team room' }
-const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }]
+const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }, { href: '#apps', label: 'Our app' }]
 
 export default function App() {
   useLinkedSection()
@@ -23,8 +23,9 @@ export default function App() {
         <Connect />
         <Status />
         <Morning />
+        <OurApp />
       </main>
-      <Footer links={[{ href: '/more/', label: 'Hexdrop, our free app' }, { href: '/privacy/', label: 'Privacy' }]} />
+      <Footer links={[{ href: '/more/', label: 'Hexdrop' }, { href: '/privacy/', label: 'Privacy' }]} />
     </MotionConfig>
   )
 }

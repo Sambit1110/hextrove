@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
+import { HexdropWindow } from '@/components/HexdropWindow'
 import { Scene } from '@/scene/Scene'
 import { AGENTS, setup, type Agent } from '@/team/agents'
 import { cn } from '@/lib/utils'
@@ -146,6 +147,23 @@ export function Morning() {
           <h2 className="font-display text-[clamp(2.8rem,6vw,6.2rem)] leading-[.96] tracking-[-.015em]">Have something to show by morning</h2>
           <a href="/team/" className="mt-9 inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
         </motion.div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ our app, apart from team rooms */
+
+export function OurApp() {
+  return (
+    <section id="apps" className="bg-paper px-5 py-24 text-graphite md:px-8 md:py-32">
+      <div className="mx-auto grid max-w-[84rem] items-center gap-x-20 gap-y-12 lg:grid-cols-2">
+        <div>
+          <h2 className="font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[1.02] tracking-[-.01em] text-soot">We also make an app</h2>
+          <p className="mt-6 max-w-lg text-[19px] leading-relaxed"><strong className="font-medium text-soot">Hexdrop</strong> is separate from team rooms. Drop in a file and it suggests what to do with it: a clean PDF, the right size for an exam form, passport photos. It’s free and works offline.</p>
+          <a href="/more/" className="mt-8 inline-flex min-h-13 items-center rounded-full bg-soot px-7 text-[17px] text-bone transition-[background-color,transform] duration-200 hover:bg-graphite active:scale-[.97]">Get Hexdrop</a>
+        </div>
+        <HexdropWindow />
       </div>
     </section>
   )
