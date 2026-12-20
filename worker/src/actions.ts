@@ -1,5 +1,5 @@
 import * as z from 'zod/v4'
-import { LIMITS, MEMORY_KINDS, STATUSES, type Action } from './model'
+import { LIMITS, MEMORY_KINDS, MESSAGE_KINDS, STATUSES, type Action } from './model'
 
 /**
  * What the outside world can send. This checks shapes only; lengths and rules are in model.ts,
@@ -44,6 +44,9 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('deleteTask'), taskId }),
   z.object({ type: z.literal('remember'), kind: z.enum(MEMORY_KINDS), text: z.string(), taskId: taskId.nullish() }),
   z.object({ type: z.literal('forget'), memoryId: z.string().max(20) }),
+  z.object({ type: z.literal('say'), kind: z.enum(MESSAGE_KINDS), text: z.string(), to: memberId.nullish(), taskId: taskId.nullish() }),
+  z.object({ type: z.literal('reply'), messageId: z.string().max(20), text: z.string(), settled: z.boolean().optional() }),
+  z.object({ type: z.literal('settle'), messageId: z.string().max(20), settled: z.boolean() }),
   z.object({ type: z.literal('setAgreement'), items: planSchema.shape.agreement }),
   z.object({ type: z.literal('proposePlan'), plan: planSchema }),
   z.object({ type: z.literal('acceptPlan'), at: z.number() }),

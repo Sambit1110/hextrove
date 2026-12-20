@@ -4,7 +4,7 @@
  */
 
 export const LIMITS = {
-  members: 8, tasks: 60, memories: 300, aiPlans: 5, planTasks: 24, agreements: 20,
+  members: 8, tasks: 60, memories: 300, aiPlans: 5, planTasks: 24, agreements: 20, messages: 200, replies: 20,
   name: 40, title: 120, text: 1000, brief: 6000,
 } as const
 
@@ -13,6 +13,9 @@ export type Status = (typeof STATUSES)[number]
 
 export const MEMORY_KINDS = ['decision', 'dead_end', 'fix', 'note', 'handoff'] as const
 export type MemoryKind = (typeof MEMORY_KINDS)[number]
+
+export const MESSAGE_KINDS = ['problem', 'question', 'suggestion'] as const
+export type MessageKind = (typeof MESSAGE_KINDS)[number]
 
 /** Who did something, and whether they did it themselves or their coding agent did. */
 export interface Actor { memberId: string; via: 'web' | 'agent' }
@@ -28,6 +31,8 @@ export interface Member {
   joinedAt: number
   /** Last time their coding agent talked to the room. */
   agentSeenAt: number | null
+  /** Their agent has read every message up to this number. */
+  readUpTo: number
 }
 
 export interface Task {
@@ -57,6 +62,24 @@ export interface Memory {
   at: number
 }
 
+export interface Reply { n: number; text: string; by: Actor; at: number }
+
+/** One thing raised between people or their agents, and the answers to it. */
+export interface Message {
+  id: string
+  /** Counts up with every message and reply in the room, so "read up to here" is one number. */
+  n: number
+  kind: MessageKind
+  text: string
+  /** Who should act on it, or null for everyone. */
+  to: string | null
+  taskId: string | null
+  by: Actor
+  at: number
+  settled: boolean
+  replies: Reply[]
+}
+
 export interface PlanTask { title: string; detail: string; owner: string; dependsOn: number[] }
 export interface Plan {
   goal: string
@@ -81,6 +104,7 @@ export interface Room {
   members: Member[]
   tasks: Task[]
   memory: Memory[]
+  messages: Message[]
   proposal: Proposal | null
   aiPlansUsed: number
   nextId: number
@@ -150,7 +174,7 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
     brief: clean(input.brief, LIMITS.brief),
     startsAt: now, endsAt,
     goal: '', inScope: [], outOfScope: [], agreement: [],
-    members: [], tasks: [], memory: [], proposal: null,
+    members: [], tasks: [], memory: [], messages: [], proposal: null,
     aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }
@@ -164,7 +188,7 @@ export function addMember(room: Room, input: NewMember, now: number): Member {
   const m: Member = {
     id: id(room, 'm'), name,
     skills: clean(input.skills, LIMITS.title), agent: clean(input.agent, LIMITS.name),
-    lead: room.members.length === 0, joinedAt: now, agentSeenAt: null,
+    lead: room.members.length === 0, joinedAt: now, agentSeenAt: null, readUpTo: room.nextId - 1,
   }
   room.members.push(m)
   return m
@@ -181,6 +205,8 @@ export function removeMember(room: Room, by: Actor, memberId: string, now: numbe
     if (t.status === 'working' || t.status === 'stuck') { t.status = 'todo'; t.statusAt = now }
     t.updatedAt = now
   }
+  // what was waiting for them is now for whoever can help
+  for (const m of room.messages) if (m.to === memberId) m.to = null
 }
 
 export function editRoom(room: Room, by: Actor, p: { event?: string; brief?: string; endsAt?: number; goal?: string }, now: number) {
@@ -245,6 +271,7 @@ export function deleteTask(room: Room, by: Actor, taskId: string) {
   task(room, taskId)
   room.tasks = room.tasks.filter((t) => t.id !== taskId)
   for (const t of room.tasks) t.dependsOn = t.dependsOn.filter((d) => d !== taskId)
+  for (const m of room.messages) if (m.taskId === taskId) m.taskId = null
 }
 
 /** Tasks this one is still waiting for. */
@@ -286,6 +313,85 @@ export function searchMemory(room: Pick<Room, 'memory'>, query: string, limit = 
     .sort((a, b) => b.hits - a.hits || b.m.at - a.m.at)
     .slice(0, limit)
     .map((x) => x.m)
+}
+
+/* ------------------------------------------------------------------ messages */
+
+/** Brings a room saved by an older version up to date. */
+export function upgrade(room: Room): Room {
+  room.messages ??= []
+  for (const m of room.members) m.readUpTo ??= 0
+  return room
+}
+
+function message(room: Room, messageId: string): Message {
+  const m = room.messages.find((x) => x.id === messageId)
+  if (!m) throw new RoomError(`There is no message ${clean(messageId, 20)}. It may have been cleared.`, 404)
+  return m
+}
+
+/** `to` is a member id, which is what the website has. `toName` is what an agent knows. */
+export function say(room: Room, by: Actor, p: { kind: MessageKind; text: string; to?: string | null; toName?: string; taskId?: string | null }, now: number): Message {
+  member(room, by.memberId)
+  if (!MESSAGE_KINDS.includes(p.kind)) throw new RoomError(`A message is a ${MESSAGE_KINDS.join(', ')}.`)
+  const name = clean(p.toName, LIMITS.name)
+  const named = room.members.find((m) => m.name.toLowerCase() === name.toLowerCase())
+  if (name && !named) throw new RoomError(`${name} isn’t in the room. The team is ${room.members.map((m) => m.name).join(', ')}.`)
+  const to = named?.id ?? (p.to || null)
+  if (to) member(room, to)
+  const taskId = p.taskId || null
+  if (taskId) task(room, taskId)
+  const text = need(p.text, LIMITS.text, 'Say what the message is.')
+  const same = room.messages.find((m) => !m.settled && m.by.memberId === by.memberId && m.to === to && m.text === text)
+  if (same) throw new RoomError(`You already sent that as ${same.id}, and it’s still open.`, 409)
+  const n = room.nextId++
+  const m: Message = { id: `q${n}`, n, kind: p.kind, text, to, taskId, by, at: now, settled: false, replies: [] }
+  room.messages.push(m)
+  // over the limit: the oldest settled one goes first
+  if (room.messages.length > LIMITS.messages) room.messages.splice(Math.max(0, room.messages.findIndex((x) => x.settled)), 1)
+  return m
+}
+
+export function reply(room: Room, by: Actor, messageId: string, p: { text: string; settled?: boolean }, now: number): Message {
+  member(room, by.memberId)
+  const m = message(room, messageId)
+  const text = need(p.text, LIMITS.text, 'Write a reply.')
+  if (m.replies.length >= LIMITS.replies) throw new RoomError('This has gone back and forth enough. Talk to each other, then settle it.', 409)
+  m.replies.push({ n: room.nextId++, text, by, at: now })
+  m.settled = p.settled ?? false
+  return m
+}
+
+export function settle(room: Room, by: Actor, messageId: string, settled: boolean) {
+  member(room, by.memberId)
+  message(room, messageId).settled = settled
+}
+
+const mine = (by: Actor, memberId: string) => by.memberId === memberId && by.via === 'agent'
+const latest = (m: Message) => m.replies.at(-1)?.n ?? m.n
+
+/**
+ * Messages this person's agent hasn't read: sent to them or to everyone, or answers in something
+ * they're part of. What their own agent wrote doesn't count; what they typed themselves does.
+ */
+export function unread(room: Room, memberId: string): Message[] {
+  const me = member(room, memberId)
+  return room.messages.filter((m) => {
+    const part = !m.to || m.to === me.id || m.by.memberId === me.id || m.replies.some((r) => r.by.memberId === me.id)
+    return part && [m, ...m.replies].some((x) => x.n > me.readUpTo && !mine(x.by, me.id))
+  })
+}
+
+/** Open messages sent straight to this person that nobody has answered yet. */
+export const waitingFor = (room: Pick<Room, 'messages'>, memberId: string) =>
+  room.messages.filter((m) => !m.settled && m.to === memberId && !m.replies.some((r) => r.by.memberId === memberId))
+
+/** Has the agent of the person this was sent to read all of it? */
+export const isRead = (room: Pick<Room, 'members'>, m: Message) =>
+  !!m.to && (room.members.find((x) => x.id === m.to)?.readUpTo ?? 0) >= latest(m)
+
+export function markRead(room: Room, memberId: string) {
+  member(room, memberId).readUpTo = room.nextId - 1
 }
 
 /* ------------------------------------------------------------------ agreement */
@@ -433,6 +539,9 @@ export type Action =
   | { type: 'deleteTask'; taskId: string }
   | { type: 'remember'; kind: MemoryKind; text: string; taskId?: string | null }
   | { type: 'forget'; memoryId: string }
+  | { type: 'say'; kind: MessageKind; text: string; to?: string | null; toName?: string; taskId?: string | null }
+  | { type: 'reply'; messageId: string; text: string; settled?: boolean }
+  | { type: 'settle'; messageId: string; settled: boolean }
   | { type: 'setAgreement'; items: Plan['agreement'] }
   | { type: 'proposePlan'; plan: Plan }
   | { type: 'acceptPlan'; at: number }
@@ -457,6 +566,35 @@ const LABEL: Record<MemoryKind, string> = { decision: 'Decision', dead_end: 'Dea
 export function memoryLine(room: Room, m: Memory, now: number): string {
   const who = room.members.find((x) => x.id === m.by.memberId)?.name ?? 'someone who left'
   return `- ${LABEL[m.kind]}${m.taskId ? ` (${m.taskId})` : ''}: ${m.text} [${who}, ${ago(now - m.at)}]`
+}
+
+const from = (room: Room, by: Actor) => `${room.members.find((x) => x.id === by.memberId)?.name ?? 'Someone who left'}${by.via === 'agent' ? '’s agent' : ''}`
+
+export function messageLines(room: Room, m: Message, now: number): string[] {
+  const to = m.to ? room.members.find((x) => x.id === m.to)?.name ?? 'someone who left' : 'everyone'
+  return [
+    `- ${m.id} ${m.kind}${m.taskId ? ` about ${m.taskId}` : ''}, ${from(room, m.by)} to ${to}, ${ago(now - m.at)}${m.settled ? ', settled' : ''}: ${m.text}`,
+    ...m.replies.map((r) => `  ${from(room, r.by)}, ${ago(now - r.at)}: ${r.text}`),
+  ]
+}
+
+/** Everything new for this agent, then what it has read and still owes an answer to. */
+export function inbox(room: Room, memberId: string, now: number): string {
+  const fresh = unread(room, memberId)
+  const owed = waitingFor(room, memberId).filter((m) => !fresh.includes(m))
+  return [
+    ...fresh.flatMap((m) => messageLines(room, m, now)),
+    ...(owed.length ? ['', 'Still waiting for an answer from you:', ...owed.flatMap((m) => messageLines(room, m, now))] : []),
+  ].join('\n').trim()
+}
+
+/** Agents only hear from the room when they call it, so every answer ends with this if something came in. */
+export function nudge(room: Room, memberId: string): string {
+  const fresh = unread(room, memberId)
+  if (!fresh.length) return ''
+  const last = fresh[fresh.length - 1]
+  const who = from(room, (last.replies.at(-1) ?? last).by)
+  return `\n\n${fresh.length === 1 ? `New message from ${who}` : `${fresh.length} new messages, the latest from ${who}`}. Call check_messages before you go on.`
 }
 
 function taskLine(room: Room, t: Task, now: number): string {
@@ -487,6 +625,7 @@ export function briefing(room: Room, memberId: string, now: number): string {
     ...part(`${me.name}’s tasks`, mine.length
       ? mine.flatMap((t) => [taskLine(room, t, now), ...(t.detail ? [`  ${t.detail.replace(/\n/g, '\n  ')}`] : [])])
       : ['Nothing open. Pick a free task from the board, or ask who needs help.']),
+    ...part('Messages for you', inbox(room, me.id, now).split('\n').filter(Boolean)),
     ...part('Board', room.tasks.map((t) => taskLine(room, t, now))),
     ...part('Decisions, fixes and dead ends', recent(['decision', 'fix', 'dead_end'], 15).map((m) => memoryLine(room, m, now))),
     ...part('Latest handoffs', recent(['handoff'], 3).map((m) => memoryLine(room, m, now))),

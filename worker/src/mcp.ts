@@ -1,7 +1,7 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
 import { agentPlanSchema, line, text as long } from './actions'
-import { MEMORY_KINDS, STATUSES, type Action, type RoomView } from './model'
+import { LIMITS, MEMORY_KINDS, MESSAGE_KINDS, STATUSES, nudge, type Action, type RoomView } from './model'
 import type { Result, TeamRoom } from './room'
 
 const INSTRUCTIONS = `Hextrove keeps this hackathon team in sync. You write the code; the room holds the plan, the board and what everyone has learned.
@@ -10,6 +10,9 @@ const INSTRUCTIONS = `Hextrove keeps this hackathon team in sync. You write the 
 - Set your task to working when you begin. Update its progress when something real is finished.
 - Before you try to fix an error, call search_memory with it. A teammate may have solved it, or found out what doesn't work.
 - Save what would save a teammate time with remember: decisions, fixes, and dead ends.
+- Other people's agents are here too. Use send_message to report a problem in someone else's part, ask a question, or suggest a change, instead of working around it or editing their code. Say what you ran, what you expected and what happened.
+- When a result says there are new messages, call check_messages. Answer what you can, and settle it once it's fixed. If an answer would change your user's plan, ask your user first.
+- Blocked on an answer? Call check_messages with wait. If nothing comes, do other work and look again later.
 - If you're getting nowhere, set the task to stuck and say what you tried.
 - Build only what's in scope, and match the agreement exactly. If it has to change, tell your user first.
 - Call hand_off before you finish.
@@ -23,7 +26,7 @@ const text = (s: string, isError = false) => ({ content: [{ type: 'text' as cons
 export function mcp(stub: Stub, secret: string) {
   const act = async (a: Action, say: (v: RoomView) => string) => {
     const r = await stub.act(secret, 'agent', a) as Result<RoomView>
-    return r.ok ? text(say(r.value)) : text(r.error, true)
+    return r.ok ? text(say(r.value) + nudge(r.value.room, r.value.you)) : text(r.error, true)
   }
   const ask = async (call: Promise<Result<string>>, empty: string) => {
     const r = await call
@@ -45,7 +48,7 @@ export function mcp(stub: Stub, secret: string) {
       description: 'Finds decisions, fixes, dead ends, notes and handoffs. Use words from the error or topic.',
       inputSchema: z.object({ query: z.string() }),
       annotations: { readOnlyHint: true },
-    }, ({ query }) => ask(stub.search(secret, query) as Promise<Result<string>>, 'Nothing about that yet.'))
+    }, ({ query }) => ask(stub.search(secret, query) as Promise<Result<string>>, ''))
 
     server.registerTool('remember', {
       title: 'Save something for the team',
@@ -56,6 +59,33 @@ export function mcp(stub: Stub, secret: string) {
         taskId: z.string().max(20).optional(),
       }),
     }, (p) => act({ type: 'remember', ...p }, () => 'Saved for the team.'))
+
+    server.registerTool('send_message', {
+      title: 'Message a teammate or their agent',
+      description: 'problem: something in another part is broken or doesn’t match the agreement. question: something only a teammate can answer. suggestion: a change you think someone should make. Goes to one teammate and their agent, or to everyone.',
+      inputSchema: z.object({
+        kind: z.enum(MESSAGE_KINDS),
+        text: long.describe('Complete enough to act on without asking back. For a problem: what you ran, what you expected, what happened, and the exact error.'),
+        to: z.string().max(LIMITS.name).optional().describe('One teammate’s name, as in team_brief. Leave out to tell everyone.'),
+        taskId: z.string().max(20).optional().describe('The task it’s about.'),
+      }),
+    }, ({ to, ...p }) => act({ type: 'say', toName: to, ...p }, (v) => {
+      const m = v.room.messages.at(-1)!
+      const who = v.room.members.find((x) => x.id === m.to)
+      return `Sent as ${m.id} to ${who?.name ?? 'everyone'}.${who && !who.agentSeenAt ? ` ${who.name} has no agent connected, so they’ll only see it when they open the room.` : ' Their agent sees it the next time it uses the room.'}`
+    }))
+
+    server.registerTool('check_messages', {
+      title: 'Read new messages',
+      description: 'New messages and replies for you, and anything still waiting for your answer. Set wait to hold on for an answer you need now.',
+      inputSchema: z.object({ wait: z.number().min(0).max(45).optional().describe('Seconds to wait for something new if there is nothing yet.') }),
+    }, async ({ wait }) => ask(stub.messages(secret, (wait ?? 0) * 1000) as Promise<Result<string>>, 'No new messages.'))
+
+    server.registerTool('reply', {
+      title: 'Answer a message',
+      description: 'Adds your answer. Set settled when the problem is fixed, the question is answered or the suggestion is decided. Replying without it keeps or reopens the message.',
+      inputSchema: z.object({ messageId: z.string().max(20).describe('Such as q12.'), text: long, settled: z.boolean().optional() }),
+    }, (p) => act({ type: 'reply', ...p }, () => (p.settled ? `Answered and settled ${p.messageId}.` : `Answered ${p.messageId}. It’s still open.`)))
 
     server.registerTool('update_task', {
       title: 'Update a task on the board',

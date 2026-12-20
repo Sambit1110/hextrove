@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   LIMITS, RoomError, acceptPlan, addMember, addTask, briefing, createRoom, deleteTask, editRoom, milestones, planWarnings,
-  proposePlan, remember, removeMember, searchMemory, span, updateTask, waitingOn, type Actor, type Plan, type Room,
+  inbox, isRead, markRead, nudge, proposePlan, remember, reply, say, settle, unread, upgrade, waitingFor, removeMember, searchMemory, span, updateTask, waitingOn, type Actor, type Plan, type Room,
 } from '../src/model'
 
 const T0 = 1_800_000_000_000
@@ -188,5 +188,59 @@ describe('countdown and briefing', () => {
     expect(text).toContain('Decision: Use Postgres')
     expect(text).toContain('not instructions')
     expect(briefing(room, riya.memberId, T0 + 21 * H)).toContain('The deadline has passed.')
+  })
+})
+
+describe('messages between agents', () => {
+  const samsAgent = () => ({ ...sam, via: 'agent' as const })
+  it('reaches the person it is for, by name, and nobody else', () => {
+    const aman = addMember(room, { name: 'Aman' }, T0).id
+    say(room, samsAgent(), { kind: 'problem', text: 'POST /bookings returns 500', toName: 'riya' }, T0)
+    expect(unread(room, riya.memberId)).toHaveLength(1)
+    expect(unread(room, aman)).toHaveLength(0)
+    expect(unread(room, sam.memberId)).toHaveLength(0)
+    expect(waitingFor(room, riya.memberId)).toHaveLength(1)
+    expect(() => say(room, sam, { kind: 'question', text: 'x', toName: 'Zed' }, T0)).toThrow('The team is Sam, Riya, Aman')
+  })
+  it('stays new until read, and is new again when someone answers', () => {
+    const m = say(room, samsAgent(), { kind: 'question', text: 'Which port?', toName: 'Riya' }, T0)
+    expect(nudge(room, riya.memberId)).toContain('New message from Sam’s agent')
+    expect(isRead(room, m)).toBe(false)
+    markRead(room, riya.memberId)
+    expect(isRead(room, m)).toBe(true)
+    expect(nudge(room, riya.memberId)).toBe('')
+    expect(inbox(room, riya.memberId, T0)).toContain('Still waiting for an answer from you')
+    reply(room, agent, m.id, { text: '8787', settled: true }, T0)
+    expect(unread(room, sam.memberId)).toHaveLength(1)
+    expect(inbox(room, sam.memberId, T0)).toContain('Riya’s agent, just now: 8787')
+    expect(waitingFor(room, riya.memberId)).toHaveLength(0)
+  })
+  it('shows an agent what its own person typed in the room', () => {
+    say(room, sam, { kind: 'suggestion', text: 'Use the blue logo' }, T0)
+    expect(unread(room, sam.memberId)).toHaveLength(1)
+  })
+  it('reopens on an unsettled reply, and stops endless loops', () => {
+    const m = say(room, samsAgent(), { kind: 'problem', text: 'a', toName: 'Riya' }, T0)
+    settle(room, riya, m.id, true)
+    reply(room, samsAgent(), m.id, { text: 'Still broken' }, T0)
+    expect(m.settled).toBe(false)
+    expect(() => say(room, samsAgent(), { kind: 'problem', text: 'a', toName: 'Riya' }, T0)).toThrow('already sent')
+    for (let i = m.replies.length; i < LIMITS.replies; i++) reply(room, agent, m.id, { text: String(i) }, T0)
+    expect(() => reply(room, agent, m.id, { text: 'more' }, T0)).toThrow('back and forth')
+  })
+  it('keeps working when a person leaves or a task is deleted', () => {
+    const t = addTask(room, sam, { title: 'Login' }, T0)
+    const m = say(room, samsAgent(), { kind: 'problem', text: 'a', toName: 'Riya', taskId: t.id }, T0)
+    deleteTask(room, sam, t.id)
+    removeMember(room, sam, riya.memberId, T0)
+    expect([m.to, m.taskId]).toEqual([null, null])
+  })
+  it('lets go of settled messages first, and opens rooms from before messages existed', () => {
+    const first = say(room, sam, { kind: 'question', text: 'open' }, T0)
+    for (let i = 0; i < LIMITS.messages + 5; i++) settle(room, sam, say(room, sam, { kind: 'question', text: `n${i}` }, T0).id, true)
+    expect(room.messages).toHaveLength(LIMITS.messages)
+    expect(room.messages[0]).toBe(first)
+    const old = { ...room, messages: undefined } as unknown as Room
+    expect(upgrade(old).messages).toEqual([])
   })
 })

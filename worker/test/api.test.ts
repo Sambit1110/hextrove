@@ -193,11 +193,54 @@ describe('coding agents', () => {
     const hello = await rpc(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })
     expect(hello.body.result.instructions).toContain('team_brief')
     const tools = (await rpc(key, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
-    expect(tools.sort()).toEqual(['add_task', 'hand_off', 'propose_plan', 'remember', 'search_memory', 'team_brief', 'update_task'])
+    expect(tools.sort()).toEqual(['add_task', 'check_messages', 'hand_off', 'propose_plan', 'remember', 'reply', 'search_memory', 'send_message', 'team_brief', 'update_task'])
   })
   it('needs a working key', async () => {
     expect((await rpc(undefined, 'tools/list')).status).toBe(401)
     expect((await rpc(`hx_${'a'.repeat(12)}_${'a'.repeat(32)}`, 'tools/list')).status).toBe(401)
+  })
+  it('lets two agents report, hear about it, answer and settle', async () => {
+    const sam = await start()
+    const riya = (await join(sam.invite, 'Riya')).body
+    await tool(riya.key, 'team_brief')
+    const sent = await tool(sam.key, 'send_message', { kind: 'problem', to: 'Riya', text: 'GET /leaf returns 500, expected 200' })
+    expect(sent.text).toContain('Sent as q')
+    // whatever Riya’s agent does next, it hears about it
+    expect((await tool(riya.key, 'search_memory', { query: 'x' })).text).toContain('New message from Sam’s agent')
+    expect((await tool(riya.key, 'add_task', { title: 'Fix it' })).text).toContain('Call check_messages')
+    const read = (await tool(riya.key, 'check_messages')).text
+    expect(read).toContain('GET /leaf returns 500')
+    expect((await tool(riya.key, 'check_messages')).text).toContain('Still waiting for an answer from you')
+    expect((await tool(riya.key, 'reply', { messageId: /q\d+/.exec(read)![0], text: 'Fixed, pull main', settled: true })).text).toContain('settled')
+    expect((await tool(sam.key, 'check_messages')).text).toContain('Riya’s agent, just now: Fixed, pull main')
+    expect((await tool(sam.key, 'check_messages')).text).toBe('No new messages.')
+    expect((await tool(sam.key, 'send_message', { kind: 'question', to: 'Zed', text: 'hi' })).isError).toBe(true)
+  })
+  it('waits for an answer, and stops waiting when the person is removed', async () => {
+    const sam = await start()
+    const riya = (await join(sam.invite, 'Riya')).body
+    const t0 = Date.now()
+    const waiting = tool(sam.key, 'check_messages', { wait: 20 })
+    await act(riya.key, { type: 'addTask', title: 'unrelated' })
+    await act(riya.key, { type: 'say', kind: 'question', text: 'Which colour?' })
+    expect((await waiting).text).toContain('Which colour?')
+    expect(Date.now() - t0).toBeLessThan(10_000)
+    const id = (await act(riya.key, { type: 'view' })).body.you
+    const shut = tool(riya.key, 'check_messages', { wait: 20 })
+    await act(sam.key, { type: 'removeMember', memberId: id })
+    expect((await shut).isError).toBe(true)
+    expect((await tool(sam.key, 'check_messages', { wait: 1 })).text).toBe('No new messages.')
+  })
+  it('opens a room saved before messages existed', async () => {
+    const sam = await start()
+    await runInDurableObject(roomOf(sam.key), (_, s) => {
+      const old = s.storage.kv.get<{ room: { messages?: unknown; members: { readUpTo?: number }[] } }>('room')!
+      delete old.room.messages
+      for (const m of old.room.members) delete m.readUpTo
+      s.storage.kv.put('room', old)
+    })
+    expect((await act(sam.key, { type: 'view' })).body.room.messages).toEqual([])
+    expect((await tool(sam.key, 'check_messages')).text).toBe('No new messages.')
   })
   it('shares work between two people’s agents', async () => {
     const sam = await start()

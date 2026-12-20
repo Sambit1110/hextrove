@@ -1,8 +1,8 @@
 import { DurableObject } from 'cloudflare:workers'
 import { hash, makeInvite, makeKey, newInvite, newSecret } from './keys'
 import {
-  DAY, LIMITS, RoomError, acceptPlan, addMember, addTask, briefing, createRoom, deleteTask, dismissPlan, editRoom, forget, member,
-  memoryLine, proposePlan, remember, removeMember, searchMemory, setAgreement, updateTask, view,
+  DAY, LIMITS, RoomError, acceptPlan, addMember, addTask, briefing, createRoom, deleteTask, dismissPlan, editRoom, forget, inbox, markRead, member,
+  memoryLine, nudge, proposePlan, remember, removeMember, reply, say, searchMemory, setAgreement, settle, unread, updateTask, upgrade, view,
   type Action, type Actor, type NewMember, type NewRoom, type Plan, type Proposal, type Room, type RoomView,
 } from './model'
 
@@ -19,6 +19,8 @@ interface Stored {
 export interface Joined { key: string; invite: string }
 
 const KEEP_FOR = 30 * DAY
+/** Shorter than the minute after which some agents give up on a tool. */
+const LONGEST_WAIT = 45_000
 export const CLOSE_REMOVED = 4001
 export const CLOSE_DELETED = 4004
 
@@ -76,6 +78,9 @@ export class TeamRoom extends DurableObject<Env> {
         case 'deleteTask': deleteTask(room, by, a.taskId); break
         case 'remember': remember(room, by, a, now); break
         case 'forget': forget(room, by, a.memoryId); break
+        case 'say': say(room, by, a, now); break
+        case 'reply': reply(room, by, a.messageId, a, now); break
+        case 'settle': settle(room, by, a.messageId, a.settled); break
         case 'setAgreement': setAgreement(room, by, a.items); break
         case 'proposePlan': proposePlan(room, by, a.plan, 'agent', now); break
         case 'acceptPlan': acceptPlan(room, by, a.at, now); break
@@ -111,16 +116,36 @@ export class TeamRoom extends DurableObject<Env> {
   async brief(secret: string): Promise<Result<string>> {
     return this.attempt(async () => {
       const { s, by } = await this.enter(secret, 'agent')
+      const text = briefing(s.room, by.memberId, Date.now())
+      markRead(s.room, by.memberId)
       this.save(s)
-      return briefing(s.room, by.memberId, Date.now())
+      return text
     })
   }
 
   async search(secret: string, query: string): Promise<Result<string>> {
     return this.attempt(async () => {
-      const { s } = await this.enter(secret, 'agent')
+      const { s, by } = await this.enter(secret, 'agent')
       const now = Date.now()
-      return searchMemory(s.room, query).map((m) => memoryLine(s.room, m, now)).join('\n')
+      const found = searchMemory(s.room, query).map((m) => memoryLine(s.room, m, now)).join('\n')
+      return (found || 'Nothing about that yet.') + nudge(s.room, by.memberId)
+    })
+  }
+
+  /** What's new for this agent. With `wait`, holds on for up to that many milliseconds until something is. */
+  async messages(secret: string, wait: number): Promise<Result<string>> {
+    return this.attempt(async () => {
+      const until = Date.now() + Math.min(Math.max(0, wait), LONGEST_WAIT)
+      for (;;) {
+        // look the key up again each time: the person may have been removed while we waited
+        const { s, by } = await this.enter(secret, 'agent')
+        const left = until - Date.now()
+        if (!unread(s.room, by.memberId).length && left > 0) { await this.nextChange(left); continue }
+        const text = inbox(s.room, by.memberId, Date.now())
+        markRead(s.room, by.memberId)
+        this.save(s)
+        return text
+      }
     })
   }
 
@@ -163,8 +188,20 @@ export class TeamRoom extends DurableObject<Env> {
 
   /* -------------------------------------------------- inside */
 
+  private waiting = new Set<() => void>()
+
+  private nextChange(ms: number) {
+    return new Promise<void>((done) => {
+      const wake = () => { clearTimeout(timer); this.waiting.delete(wake); done() }
+      const timer = setTimeout(wake, ms)
+      this.waiting.add(wake)
+    })
+  }
+
   private read(): Stored | undefined {
-    return this.ctx.storage.kv.get<Stored>('room')
+    const s = this.ctx.storage.kv.get<Stored>('room')
+    if (s) upgrade(s.room)
+    return s
   }
 
   private save(s: Stored) {
@@ -178,6 +215,7 @@ export class TeamRoom extends DurableObject<Env> {
         else end(ws, CLOSE_REMOVED)
       } catch { /* it closed while we were sending */ }
     }
+    for (const wake of [...this.waiting]) wake()
   }
 
   private show(s: Stored, memberId: string): RoomView {
@@ -218,6 +256,7 @@ export class TeamRoom extends DurableObject<Env> {
     }
     await this.ctx.storage.deleteAlarm()
     await this.ctx.storage.deleteAll()
+    for (const wake of [...this.waiting]) wake()
   }
 }
 
