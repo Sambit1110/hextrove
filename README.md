@@ -195,9 +195,8 @@ It prints an address such as `https://hextrove-team.<you>.workers.dev`. If the s
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Node version | `22` (from [`.node-version`](.node-version)) |
-| Environment variable `VITE_TEAM_API` | The address from step 1 |
 
-Until `VITE_TEAM_API` is set, the room page says rooms open soon.
+The address from step 1 goes in [`.env.production`](.env.production) as `VITE_TEAM_API`. Without it, the room page says rooms open soon.
 
 **3. AI plans (optional).** Without this, plans come from the team’s own agents. With it, the room has a “Draft a plan with AI” button that uses Claude and is billed to your Anthropic account:
 
