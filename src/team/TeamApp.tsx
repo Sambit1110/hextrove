@@ -4,10 +4,10 @@ import { Enter } from './Enter'
 import { RoomPage } from './RoomPage'
 import { ROOMS_OPEN, roomIdOf, saveRoom, savedRooms } from './api'
 
-type Place = { at: 'room'; key: string } | { at: 'enter'; invite: string | null }
+type Place = { at: 'room'; key: string } | { at: 'enter'; invite: string | null; joining?: boolean }
 
 /**
- * The address decides what opens: #join=<invite>, #key=<key> from your other device, #new,
+ * The address decides what opens: #join=<invite>, #join to paste an invite, #key=<key> from your other device, #new,
  * #room=<id>, or the room you used last. Keys are saved and taken out of the address straight away,
  * so they don't end up in a screenshot or the browser's history.
  */
@@ -23,6 +23,7 @@ function readPlace(): Place {
     const key = known(roomIdOf(value))
     return key ? { at: 'room', key } : { at: 'enter', invite: value }
   }
+  if (name === 'join') return { at: 'enter', invite: null, joining: true }
   if (name === 'new') return { at: 'enter', invite: null }
   const key = name === 'room' ? known(value) : rooms[0]?.key
   return key ? { at: 'room', key } : { at: 'enter', invite: null }
@@ -40,10 +41,11 @@ export default function TeamApp() {
     if (place.at === 'room') history.replaceState(null, '', `#room=${roomIdOf(place.key)}`)
   }, [place])
 
-  const start = () => {
-    history.replaceState(null, '', '#new')
-    setPlace({ at: 'enter', invite: null })
+  const enter = (joining: boolean) => {
+    history.replaceState(null, '', joining ? '#join' : '#new')
+    setPlace({ at: 'enter', invite: null, joining })
   }
+  const start = () => enter(false)
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-soot text-bone">
@@ -59,7 +61,7 @@ export default function TeamApp() {
           </div>
         ) : place.at === 'room'
           ? <RoomPage key={place.key} myKey={place.key} onLeave={start} />
-          : <Enter key={place.invite ?? 'new'} invite={place.invite} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
+          : <Enter key={place.invite ?? 'new'} invite={place.invite} joining={!!place.joining} onJoining={enter} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
       </main>
       <footer className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8">
         <a href="/privacy/#rooms" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
