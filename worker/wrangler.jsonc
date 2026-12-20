@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hextrove-team",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "TeamRoom" },
+      { "name": "METER", "class_name": "Meter" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TeamRoom", "Meter"] }],
+  // Creating and joining rooms, per network address.
+  "ratelimits": [{ "name": "ENTRY_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } }],
+  "vars": {
+    "SITE_ORIGINS": "https://hextrove.pages.dev",
+    "AI_PLANS_PER_DAY": "50"
+  }
+  // Optional: npx wrangler secret put ANTHROPIC_API_KEY
+}

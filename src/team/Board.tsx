@@ -1,0 +1,153 @@
+import { useState, type FormEvent } from 'react'
+import { LIMITS, span, waitingOn, type Member, type Room, type Status, type Task } from '../../worker/src/model'
+import { cn } from '@/lib/utils'
+import type { Act } from './api'
+import { Area, Button, Choice, Field, Input } from './ui'
+
+const WORD: Record<Status, string> = { todo: 'Not started', working: 'Working', stuck: 'Stuck', done: 'Done' }
+const AGENT_LIVE = 10 * 60_000
+
+/** One lane per person: the question a team asks is "what is everyone doing?". */
+export function Board({ room, you, now, act }: { room: Room; you: string; now: number; act?: Act }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const people = [...room.members].sort((a, b) => Number(b.id === you) - Number(a.id === you))
+  const free = room.tasks.filter((t) => !t.ownerId)
+  const tasks = (xs: Task[]) => xs.map((t) => (
+    <TaskRow key={t.id} t={t} room={room} you={you} now={now} act={act} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} />
+  ))
+  return (
+    <div className="divide-y divide-bone/12 border-y border-bone/12">
+      {people.map((m) => {
+        const mine = order(room.tasks.filter((t) => t.ownerId === m.id))
+        return (
+          <div key={m.id} className="grid grid-cols-1 gap-x-6 gap-y-2 py-4 md:grid-cols-[10.5rem_minmax(0,1fr)]">
+            <Person m={m} you={you} now={now} />
+            {mine.length ? <ul className="space-y-1.5">{tasks(mine)}</ul> : <p className="py-2 text-bone/50">Nothing to do yet.</p>}
+          </div>
+        )
+      })}
+      {free.length > 0 && (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-2 py-4 md:grid-cols-[10.5rem_minmax(0,1fr)]">
+          <p className="pt-2 text-[17px] text-bone/70">Free to take</p>
+          <ul className="space-y-1.5">{tasks(order(free))}</ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const RANK: Record<Status, number> = { stuck: 0, working: 1, todo: 2, done: 3 }
+const order = (xs: Task[]) => [...xs].sort((a, b) => RANK[a.status] - RANK[b.status])
+
+function Person({ m, you, now }: { m: Member; you: string; now: number }) {
+  const live = m.agentSeenAt !== null && now - m.agentSeenAt < AGENT_LIVE
+  return (
+    <div className="pt-1.5">
+      <p className="truncate text-[17px]" title={m.name}>{m.name}{m.id === you && <span className="text-bone/50"> (you)</span>}</p>
+      {m.agent && (
+        <p className="flex items-center gap-1.5 text-sm text-bone/60">
+          <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', live ? 'bg-[#4fb6a6]' : 'border border-bone/50')} />
+          {m.agent}{m.agentSeenAt === null ? ', not connected' : live ? '' : `, seen ${span(now - m.agentSeenAt)} ago`}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function TaskRow({ t, room, you, now, act, open, onToggle }: { t: Task; room: Room; you: string; now: number; act?: Act; open: boolean; onToggle(): void }) {
+  const waits = waitingOn(room, t)
+  const stuck = t.status === 'stuck'
+  const body = (
+    <>
+      <span className="flex items-baseline justify-between gap-4">
+        <span className={cn('min-w-0 break-words text-[16px] leading-snug', t.status === 'done' && 'text-bone/50 line-through decoration-bone/30')}>{t.title}</span>
+        <span className={cn('shrink-0 text-sm tnum', stuck ? 'font-medium text-[#e8b04a]' : t.status === 'working' ? 'text-[#7fd0c3]' : 'text-bone/55')}>
+          {WORD[t.status]}{t.status === 'working' && ` ${t.progress}%`}{stuck && ` ${span(now - t.statusAt)}`}
+        </span>
+      </span>
+      {t.note && t.status !== 'done' && <span className={cn('mt-1 block break-words text-[15px] leading-snug', stuck ? 'text-[#f1cf8f]' : 'text-bone/65')}>{t.note}</span>}
+      {waits.length > 0 && t.status !== 'done' && <span className="mt-1 block text-sm text-bone/55">Waits for {waits.map((w) => w.title).join(', ')}</span>}
+      {t.status === 'working' && (
+        <span aria-hidden className="mt-2 block h-0.5 overflow-hidden rounded bg-bone/12"><span className="block h-full bg-[#4fb6a6] transition-[width] duration-500" style={{ width: `${t.progress}%` }} /></span>
+      )}
+    </>
+  )
+  const cls = cn('block w-full rounded-lg px-3.5 py-2.5 text-left', stuck ? 'bg-[#e8b04a]/12' : t.status === 'working' ? 'bg-bone/[.07]' : 'bg-bone/[.03]')
+  if (!act) return <li className={cls}>{body}</li>
+  return (
+    <li className={cn('rounded-lg', open && 'ring-1 ring-bone/30')}>
+      <button type="button" aria-expanded={open} onClick={onToggle} className={cn(cls, 'transition-colors hover:bg-bone/12', open && 'rounded-b-none')}>{body}</button>
+      {open && <TaskEditor t={t} room={room} you={you} act={act} />}
+    </li>
+  )
+}
+
+function TaskEditor({ t, room, you, act }: { t: Task; room: Room; you: string; act: Act }) {
+  const [note, setNote] = useState(t.note)
+  const [progress, setProgress] = useState(t.progress)
+  const [asking, setAsking] = useState(false)
+  const [sure, setSure] = useState(false)
+  const set = (p: { status?: Status; note?: string; progress?: number; ownerId?: string | null }) => act({ type: 'updateTask', taskId: t.id, ...p })
+  const by = room.members.find((m) => m.id === t.updatedBy.memberId)
+  return (
+    <div className="space-y-4 rounded-b-lg bg-black/25 p-3.5">
+      {t.detail && <p className="max-w-prose whitespace-pre-wrap text-[15px] leading-relaxed text-bone/80">{t.detail}</p>}
+
+      {asking ? (
+        <form onSubmit={async (e) => { e.preventDefault(); if (await set({ status: 'stuck', note })) setAsking(false) }} className="space-y-3">
+          <Field label="What are you stuck on, and what have you tried?">{(id) => <Area id={id} rows={3} maxLength={LIMITS.text} value={note} onChange={(e) => setNote(e.target.value)} autoFocus />}</Field>
+          <div className="flex flex-wrap gap-2"><Button type="submit" kind="main" disabled={!note.trim()}>Ask the team</Button><Button kind="quiet" onClick={() => setAsking(false)}>Cancel</Button></div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {t.status === 'todo' && <Button kind="main" onClick={() => void set({ status: 'working', ...(!t.ownerId && { ownerId: you }) })}>{t.ownerId ? 'Start' : 'Take it and start'}</Button>}
+          {t.status === 'stuck' && <Button kind="main" onClick={() => void set({ status: 'working', note: '' })}>Unstuck</Button>}
+          {(t.status === 'working' || t.status === 'stuck') && <Button onClick={() => void set({ status: 'done' })}>Done</Button>}
+          {t.status !== 'stuck' && t.status !== 'done' && <Button onClick={() => { setNote(''); setAsking(true) }}>I’m stuck</Button>}
+          {t.status === 'done' && <Button onClick={() => void set({ status: 'working' })}>Reopen</Button>}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Who">{(id) => (
+          <Choice id={id} value={t.ownerId ?? ''} onChange={(e) => void set({ ownerId: e.target.value || null })}>
+            <option value="">Nobody yet</option>
+            {room.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </Choice>
+        )}</Field>
+        {t.status === 'working' && (
+          <Field label={`How far along: ${progress}%`}>{(id) => (
+            <input id={id} type="range" min={0} max={100} step={5} value={progress} className="h-11 w-full accent-[#4fb6a6]"
+              onChange={(e) => setProgress(Number(e.target.value))} onPointerUp={() => void set({ progress })} onKeyUp={() => void set({ progress })} />
+          )}</Field>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/50">
+        <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}</span>
+        {sure
+          ? <span>Delete it? <Button kind="quiet" onClick={() => void act({ type: 'deleteTask', taskId: t.id })}>Delete</Button><Button kind="quiet" onClick={() => setSure(false)}>Keep</Button></span>
+          : <Button kind="quiet" onClick={() => setSure(true)}>Delete task</Button>}
+      </div>
+    </div>
+  )
+}
+
+export function AddTask({ room, you, act }: { room: Room; you: string; act: Act }) {
+  const [title, setTitle] = useState('')
+  const [owner, setOwner] = useState('')
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (title.trim() && await act({ type: 'addTask', title, ownerId: owner || null })) setTitle('')
+  }
+  return (
+    <form onSubmit={(e) => void submit(e)} className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_auto]">
+      <Input aria-label="New task" placeholder="Add a task" maxLength={LIMITS.title} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <Choice aria-label="Who does it" value={owner} onChange={(e) => setOwner(e.target.value)}>
+        <option value="">Free to take</option>
+        {room.members.map((m) => <option key={m.id} value={m.id}>{m.id === you ? 'Me' : m.name}</option>)}
+      </Choice>
+      <Button type="submit" disabled={!title.trim()}>Add task</Button>
+    </form>
+  )
+}

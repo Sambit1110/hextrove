@@ -1,0 +1,148 @@
+import type * as z from 'zod/v4'
+import { actionSchema, createSchema, joinSchema } from './actions'
+import { newRoomId, readInvite, readKey } from './keys'
+import { mcp } from './mcp'
+import type { Room, RoomView } from './model'
+import { PlannerError, draftPlan } from './planner'
+import type { Result } from './room'
+
+export { Meter, TeamRoom } from './room'
+
+const MAX_BODY = 64 * 1024
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+const fail = (error: string, status: number) => json({ error }, status)
+const send = <T>(r: Result<T>) => (r.ok ? json(r.value) : fail(r.error, r.status))
+
+export default {
+  async fetch(request, env, ctx): Promise<Response> {
+    const cors = corsFor(request, env)
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+    let res: Response
+    try {
+      res = await route(request, env, ctx)
+    } catch (e) {
+      console.error(e instanceof Error ? e.stack : e)
+      res = fail('Something went wrong on our side. Please try again.', 500)
+    }
+    if (res.status === 101) return res
+    const out = new Response(res.body, res)
+    for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
+    return out
+  },
+} satisfies ExportedHandler<Env>
+
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { pathname } = new URL(request.url)
+  const at = `${request.method} ${pathname}`
+
+  if (at === 'GET /') return new Response('Hextrove team rooms. Start one at https://hextrove.pages.dev/team/\n')
+
+  if (pathname === '/mcp') {
+    const key = bearer(request)
+    if (!key) return fail('Connect with the command from your team room, so it includes your key.', 401)
+    // check the key before anything else, so a removed person's agent can't even list the tools
+    const known = await room(env, key.roomId).act(key.secret, 'agent', { type: 'view' })
+    if (!known.ok) return fail(known.error, known.status)
+    return mcp(room(env, key.roomId), key.secret).fetch(request)
+  }
+
+  if (at === 'POST /api/rooms') {
+    if (!await allowed(request, env)) return fail('Too many rooms from this network right now. Wait a minute and try again.', 429)
+    const b = await body(request, createSchema)
+    if (b instanceof Response) return b
+    const id = newRoomId()
+    return send(await room(env, id).create(id, b.room, b.me))
+  }
+
+  if (at === 'POST /api/join') {
+    if (!await allowed(request, env)) return fail('Too many people joining from this network right now. Wait a minute and try again.', 429)
+    const b = await body(request, joinSchema)
+    if (b instanceof Response) return b
+    const invite = readInvite(b.invite)
+    if (!invite) return fail('This invite link looks incomplete. Copy it again from your team.', 400)
+    return send(await room(env, invite.roomId).join(invite.secret, b.me))
+  }
+
+  if (at === 'GET /api/live') {
+    if (request.headers.get('Upgrade') !== 'websocket') return fail('This address is for live updates.', 426)
+    // browsers can't set headers on a WebSocket, so the key arrives as the second subprotocol
+    const key = readKey(request.headers.get('Sec-WebSocket-Protocol')?.split(',')[1])
+    if (!key) return fail('This needs a room key.', 401)
+    return room(env, key.roomId).fetch('https://room/live', { headers: { Upgrade: 'websocket', 'x-room-secret': key.secret } })
+  }
+
+  const key = bearer(request)
+  if (!key) return pathname.startsWith('/api/') ? fail('Open the room with your own link first.', 401) : fail('Not found.', 404)
+  const stub = room(env, key.roomId)
+
+  if (at === 'POST /api/act') {
+    const b = await body(request, actionSchema)
+    if (b instanceof Response) return b
+    return send(await stub.act(key.secret, 'web', b) as Result<RoomView>)
+  }
+
+  if (at === 'POST /api/plan') {
+    const work = aiPlan(env, stub, key.secret)
+    // finish and save the plan even if the person closes the tab
+    ctx.waitUntil(work.catch(() => {}))
+    return work
+  }
+
+  if (at === 'DELETE /api/room') {
+    const r = await stub.destroy(key.secret)
+    return r.ok ? json({ deleted: true }) : fail(r.error, r.status)
+  }
+
+  return fail('Not found.', 404)
+}
+
+async function aiPlan(env: Env, stub: ReturnType<typeof room>, secret: string): Promise<Response> {
+  if (!env.ANTHROPIC_API_KEY) return fail('AI planning isn’t switched on here. Ask a connected coding agent to suggest a plan.', 503)
+  const reserved = await stub.reserveAiPlan(secret) as Result<RoomView>
+  if (!reserved.ok) return fail(reserved.error, reserved.status)
+  if (!await env.METER.getByName('plans').take(Number(env.AI_PLANS_PER_DAY) || 0)) {
+    await stub.refundAiPlan(secret)
+    return fail('The AI planner has reached today’s limit. Ask a connected coding agent to suggest a plan.', 429)
+  }
+  try {
+    const plan = await draftPlan(env.ANTHROPIC_API_KEY, reserved.value.room as Room, Date.now())
+    return send(await stub.propose(secret, plan, 'hextrove') as Result<RoomView>)
+  } catch (e) {
+    if (!(e instanceof PlannerError)) throw e
+    if (!e.spent) await stub.refundAiPlan(secret)
+    return fail(e.message, e.status)
+  }
+}
+
+/* ------------------------------------------------------------------ plumbing */
+
+const room = (env: Env, id: string) => env.ROOMS.getByName(id)
+
+const bearer = (request: Request) => readKey(/^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1])
+
+/** Generous, because a whole hackathon can share one Wi-Fi address. */
+async function allowed(request: Request, env: Env) {
+  const { success } = await env.ENTRY_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })
+  return success
+}
+
+async function body<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S> | Response> {
+  const raw = await request.text()
+  if (raw.length > MAX_BODY) return fail('That’s too long.', 413)
+  let data: unknown
+  try { data = JSON.parse(raw) } catch { return fail('That request couldn’t be read.', 400) }
+  const r = schema.safeParse(data)
+  return r.success ? r.data : fail('Some details are missing or in the wrong form.', 400)
+}
+
+function corsFor(request: Request, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin') ?? ''
+  if (!env.SITE_ORIGINS.split(',').includes(origin)) return { Vary: 'Origin' }
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  }
+}

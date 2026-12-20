@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 const EASE = [0.2, 0.7, 0.2, 1] as const
@@ -48,12 +48,6 @@ export function GiantTitle({ text, className, as: Tag = 'h2' }: { text: string; 
       </motion.div>
     </div>
   )
-}
-
-/** One word whose ink darkens as scroll progress passes its slot. */
-export function ScrubWord({ p, at, span = 0.06, children, from = '#c4c2bc', to = '#34332f' }: { p: MotionValue<number>; at: number; span?: number; children: ReactNode; from?: string; to?: string }) {
-  const color = useTransform(p, [at, at + span], [from, to])
-  return <motion.span style={{ color }}>{children}</motion.span>
 }
 
 /**

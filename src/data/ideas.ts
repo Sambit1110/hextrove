@@ -33,17 +33,6 @@ export interface IdeasBackend {
 }
 
 const DAY = 86_400_000
-const now = Date.now()
-const SEED: Idea[] = [
-  { id: 's1', title: 'Split bills without the awkward maths', pitch: 'Snap the receipt, tap who had what, everyone gets a payment link. Done before the waiter comes back.', category: 'Money', author: 'Priya', votes: 214, builders: 9, status: 'building', createdAt: now - 21 * DAY },
-  { id: 's2', title: 'A habit tracker that forgives you', pitch: 'Miss a day and it adjusts the plan instead of breaking your streak. Built for real life, not perfect people.', category: 'Health', author: 'Marcus', votes: 187, builders: 14, status: 'reviewing', createdAt: now - 16 * DAY },
-  { id: 's3', title: 'Language practice with your own photos', pitch: 'Point it at your kitchen, your street, your desk. It teaches you the words for what you actually see every day.', category: 'Learning', author: 'Léa', votes: 162, builders: 6, status: 'open', createdAt: now - 12 * DAY },
-  { id: 's4', title: 'Shared grocery list that knows the aisle', pitch: 'Household list that sorts itself by the layout of your usual store, so nobody walks back for the milk.', category: 'Productivity', author: 'Tomás', votes: 141, builders: 11, status: 'open', createdAt: now - 9 * DAY },
-  { id: 's5', title: 'Plant care from one photo', pitch: 'Take a photo, get the species, a watering schedule and a warning before the leaves go yellow.', category: 'Fun', author: 'Aiko', votes: 118, builders: 21, status: 'shipped', createdAt: now - 40 * DAY },
-  { id: 's6', title: 'Group plans without the 200-message chat', pitch: 'Propose a time and place, friends tap yes or suggest another. The app picks the winner and books it.', category: 'Social', author: 'Dev', votes: 96, builders: 4, status: 'open', createdAt: now - 4 * DAY },
-  { id: 's7', title: 'Subscription radar', pitch: 'Finds every subscription in your bank feed and reminds you three days before each one renews.', category: 'Money', author: 'Hannah', votes: 88, builders: 17, status: 'open', createdAt: now - 2 * DAY },
-  { id: 's8', title: 'Wind-down mode for your whole phone', pitch: 'At 10pm everything goes greyscale, notifications batch until morning and the alarm is already set.', category: 'Health', author: 'Sam', votes: 63, builders: 3, status: 'open', createdAt: now - 1 * DAY },
-]
 
 const KEY = 'hx-ideas-v1'
 const VOTED = 'hx-voted-v1'
@@ -61,18 +50,21 @@ function writeJSON(k: string, v: unknown) {
   try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* storage unavailable */ }
 }
 
+/** Earlier versions came with example ideas (ids s1 to s8). Drop any copies a browser still has. */
+const saved = () => readJSON<Idea[]>(KEY, []).filter((i) => !/^s\d$/.test(i.id))
+
 /** Browser-only backend used by the preview. */
 export const localBackend: IdeasBackend = {
-  async load() { return readJSON<Idea[]>(KEY, SEED) },
-  async add(idea) { writeJSON(KEY, [idea, ...readJSON<Idea[]>(KEY, SEED)]) },
-  async vote(id, d) { writeJSON(KEY, readJSON<Idea[]>(KEY, SEED).map((i) => (i.id === id ? { ...i, votes: i.votes + d } : i))) },
-  async build(id, d) { writeJSON(KEY, readJSON<Idea[]>(KEY, SEED).map((i) => (i.id === id ? { ...i, builders: Math.max(0, i.builders + d) } : i))) },
+  async load() { return saved() },
+  async add(idea) { writeJSON(KEY, [idea, ...saved()]) },
+  async vote(id, d) { writeJSON(KEY, saved().map((i) => (i.id === id ? { ...i, votes: i.votes + d } : i))) },
+  async build(id, d) { writeJSON(KEY, saved().map((i) => (i.id === id ? { ...i, builders: Math.max(0, i.builders + d) } : i))) },
 }
 
 export type SortMode = 'top' | 'new' | 'building'
 
 export function useIdeas(backend: IdeasBackend = localBackend) {
-  const [ideas, setIdeas] = useState<Idea[]>(SEED)
+  const [ideas, setIdeas] = useState<Idea[]>([])
   const [voted, setVoted] = useState<string[]>(() => readJSON<string[]>(VOTED, []))
   const [building, setBuilding] = useState<string[]>(() => readJSON<string[]>(BUILDING, []))
 

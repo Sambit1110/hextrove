@@ -8,12 +8,6 @@ export const MAKES: { name: string; glyph: Glyph; note: string }[] = [
   { name: 'Crafted', glyph: 'pen', note: 'Designed down to the pixel' },
 ]
 
-export const INDEX: { label: string; href: string; items: string[] }[] = [
-  { label: 'Apps', href: '#apps', items: ['Hexnote', 'Hexflow', 'Hexdrop'] },
-  { label: 'Ideas', href: '#ideas', items: ['Top ideas', 'Suggest one', 'Building now'] },
-  { label: 'Download', href: '#apps', items: ['iPhone & Android', 'Mac & Windows', 'Web'] },
-]
-
 export const PROCESS: { name: string; time: string; text: string }[] = [
   { name: 'You suggest', time: 'Any time', text: 'Drop an idea in the board. One sentence is enough to start.' },
   { name: 'Everyone votes', time: 'Ongoing', text: 'The ideas people want most rise to the top, in the open.' },

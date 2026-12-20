@@ -25,6 +25,8 @@ function preloadFonts(): Plugin {
 
 /** Inline the (small) stylesheet into index.html so it no longer blocks the first render with an extra request. */
 function inlineCss(): Plugin {
+  // pages share stylesheets, so remember each one after taking it out of the bundle
+  const taken = new Map<string, string>()
   return {
     name: 'inline-css',
     apply: 'build',
@@ -35,16 +37,25 @@ function inlineCss(): Plugin {
         const bundle = ctx.bundle ?? {}
         return html.replace(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g, (tag, file: string) => {
           const asset = bundle[file]
-          if (!asset || asset.type !== 'asset') return tag
-          delete bundle[file]
-          return `<style>${String(asset.source)}</style>`
+          if (asset?.type === 'asset') {
+            taken.set(file, String(asset.source))
+            delete bundle[file]
+          }
+          const css = taken.get(file)
+          return css === undefined ? tag : `<style>${css}</style>`
         })
       },
     },
   }
 }
 
+const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+/** The team room backend, when it runs on this computer (cd worker && npm run dev). */
+const rooms = { target: 'http://localhost:8787', ws: true }
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), preloadFonts(), inlineCss()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: { alias: { '@': at('./src') } },
+  server: { proxy: { '/api': rooms, '/mcp': rooms } },
+  build: { rolldownOptions: { input: [at('./index.html'), at('./team/index.html'), at('./more/index.html')] } },
 })

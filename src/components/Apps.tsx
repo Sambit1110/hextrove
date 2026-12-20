@@ -112,7 +112,7 @@ function AppsOrbit({ os, onOpen }: { os: PlatformId | null; onOpen: (p: Product)
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="px-5 pt-20">
           <div className="ui grid grid-cols-2 text-graphite md:grid-cols-4">
-            <span className="tnum">02</span>
+            <span className="tnum">01</span>
             <span className="hidden md:block">Apps</span>
             <span className="hidden text-right text-ash md:block">Phone, desktop, web</span>
             <span className="text-right text-ash">Free to download</span>

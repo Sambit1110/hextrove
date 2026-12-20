@@ -52,6 +52,7 @@ export function Ideas() {
           Got an app you wish existed? Post it here. Vote for the ones you want. We build the favourites, and every idea on this board is free for anyone to take and build themselves.
         </Reveal>
 
+        {ideas.length > 0 && <>
         <Ticker ideas={ideas} />
 
         <div className="mx-auto mt-4 grid max-w-6xl grid-cols-3 gap-4 px-5">
@@ -59,6 +60,7 @@ export function Ideas() {
           <Stat label="Votes cast" value={stats.votes} />
           <Stat label="People building" value={stats.builders} />
         </div>
+        </>}
 
         <div className="mx-auto mt-16 grid max-w-7xl gap-10 px-5 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-14">
           <div className="lg:sticky lg:top-24 lg:self-start">
@@ -92,7 +94,7 @@ export function Ideas() {
               {list.length === 0 && (
                 <motion.div layout className="border border-dashed border-bone/20 px-6 py-14 text-center">
                   <p className="serif-giant text-3xl">Nothing here yet</p>
-                  <p className="mt-3 font-light text-bone/60">Be the first: post an idea in this category.</p>
+                  <p className="mt-3 font-light text-bone/60">{ideas.length ? 'Post an idea in this category.' : 'Post the first idea.'}</p>
                   <button type="button" onClick={focusIdeaForm} className="ui mt-6 border-b border-bone pb-0.5">Post an idea</button>
                 </motion.div>
               )}

@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <strong>Software, built well.</strong><br>
-  Apps for your phone, your desktop and the web. Many of them start as ideas from people like you.
+  <strong>Finish the hackathon.</strong><br>
+  One plan, one live board, and a shared memory for everyone’s coding agent.
 </p>
 
 <p align="center">
@@ -24,32 +24,39 @@
 
 <p align="center">
   <a href="https://hextrove.pages.dev"><b>Website</b></a> &nbsp;·&nbsp;
-  <a href="#our-apps"><b>Apps</b></a> &nbsp;·&nbsp;
-  <a href="#ideas-from-you"><b>Ideas board</b></a> &nbsp;·&nbsp;
-  <a href="#roadmap"><b>Roadmap</b></a> &nbsp;·&nbsp;
+  <a href="#team-rooms"><b>Team rooms</b></a> &nbsp;·&nbsp;
+  <a href="#putting-it-online"><b>Put it online</b></a> &nbsp;·&nbsp;
+  <a href="#other-work"><b>Other work</b></a> &nbsp;·&nbsp;
   <a href="#getting-started"><b>Run it locally</b></a>
 </p>
 
 <p align="center">
-  <a href="https://hextrove.pages.dev"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a black and white video of hands typing, under the headline Software, built well" width="100%"></a>
+  <a href="https://hextrove.pages.dev"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a black and white video of hands typing, under the headline Finish the hackathon" width="100%"></a>
 </p>
 
 ---
 
-## About Hextrove
+## Team rooms
 
-Hextrove is a small studio that makes consumer apps for **iPhone, Android, Mac, Windows and the web**.
+A team room keeps a hackathon team working on the same project. Your own coding agents write the code; the room does the rest.
 
-We build in the open. Anyone can suggest an app on our [ideas board](https://hextrove.pages.dev/#ideas), the community votes, and we build the favourites. Every idea on the board is free for anyone to take and build themselves.
+- **A plan you accept together.** One goal, what’s in, what’s out, and work split by what people are good at. It warns you if the split is uneven or someone can’t start.
+- **A live board.** Everyone sees who is doing what, how far along it is, and who is stuck.
+- **A shared memory.** Decisions, fixes and dead ends that every teammate’s agent can search.
+- **An agreement.** Exactly what each part sends and receives, settled before anyone builds.
+- **A countdown** that says when to merge, when to stop adding features and when to rehearse.
 
-**Our principles**
+There are no accounts. A room holds up to 8 people and is deleted 30 days after its deadline.
 
-- **Useful first.** Every app solves one clear problem, well.
-- **No clutter, no dark patterns.** Calm interfaces that respect your time and attention.
-- **Your data is yours.** Private by default, encrypted where it matters.
-- **Shaped by our users.** The roadmap comes from what people actually ask for.
+Coding agents connect over [MCP](https://modelcontextprotocol.io). The room gives each person the setup for Claude Code, Codex, Cursor, OpenCode, or any other agent that supports remote MCP servers.
 
-## Our apps
+**Coming next:** progress from GitHub commits, warnings when two people change the same files, a check for passwords and keys before you push, and help with the submission and judges’ questions.
+
+## Other work
+
+Hextrove also makes free offline apps, and takes on custom and student projects. They live at [hextrove.pages.dev/more](https://hextrove.pages.dev/more/).
+
+### Our apps
 
 | | App | What it does | Platforms | Status |
 | :-: | --- | --- | --- | --- |
@@ -57,31 +64,27 @@ We build in the open. Anyone can suggest an app on our [ideas board](https://hex
 | 🟢 | **Hexflow** | Focus timer and daily planner. Plan the day in two minutes, then work in calm, timed blocks. Works offline. | Mac · Windows · Linux | **Beta, [download](https://github.com/Sambit1110/hexflow/releases/latest)** · [source](https://github.com/Sambit1110/hexflow) |
 | 🟣 | **Hexvault** | Private files, everywhere. End-to-end encrypted storage for documents and photos, synced across your devices. | Mac · Windows · Linux · iOS · Android · Web | In development |
 
-Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextrove.pages.dev/#apps) as each app is released.
+Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextrove.pages.dev/more/#apps) as each app is released.
 
 <p align="center">
   <img src=".github/assets/apps.jpg" alt="The Get the apps section: a 3D orbit of app cards with Hexflow in focus and Mac and Windows download buttons" width="100%">
 </p>
 
-## Ideas (from you)
+### Ideas (from you)
 
-Got an app you wish existed? Post it on the board at **[hextrove.pages.dev/#ideas](https://hextrove.pages.dev/#ideas)**.
+Got an app you wish existed? Post it on the board at **[hextrove.pages.dev/more/#ideas](https://hextrove.pages.dev/more/#ideas)**.
 
 - **Suggest** an idea in a sentence or two.
 - **Vote** for the ideas you want most. The best rise to the top.
 - **Take any idea** and build it yourself. Every idea comes with a starter brief and is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), so no permission or credit is needed.
 - **Follow along** as ideas move from *Open* to *Under review* to *Hextrove is building* to *Shipped*.
 
-<p align="center">
-  <img src=".github/assets/ideas.jpg" alt="The ideas board: a form to suggest an app beside a ranked list of community ideas with vote buttons" width="100%">
-</p>
-
 ## The website
 
 This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev).
 
 - **Black and white hero video** that reveals colour under the cursor.
-- **Scroll-driven story** showing how an idea becomes an app, from sketch to code to release.
+- **An example night** you can drag through, drawn with the same components as a real room.
 - **3D apps orbit** with one card per app, colour on the app in focus, and download buttons that match the visitor's computer.
 - **Community ideas board** with posting, voting, sorting, filters and a "take this idea" panel.
 - **Motion with restraint:** every animation respects the system's *reduce motion* setting.
@@ -97,6 +100,7 @@ This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev
 | Animation | [Motion](https://motion.dev) and canvas |
 | Icons | [Lucide](https://lucide.dev) |
 | Fonts | [Marcellus](https://fonts.google.com/specimen/Marcellus) and [Geist](https://vercel.com/font), self-hosted via [Fontsource](https://fontsource.org) |
+| Team rooms | [Cloudflare Workers](https://workers.cloudflare.com) and Durable Objects, in [`worker/`](worker) |
 | Hosting | [Cloudflare Pages](https://pages.cloudflare.com), deployed on every push to `main` |
 
 ## Getting started
@@ -110,7 +114,13 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. To use team rooms as well, start their backend in a second terminal:
+
+```bash
+cd worker
+npm install
+npm run dev
+```
 
 | Command | What it does |
 | --- | --- |
@@ -118,31 +128,29 @@ Open http://localhost:5173.
 | `npm run build` | Type-check and build the production site into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint the code with oxlint |
+| `cd worker && npm test` | Test the team room backend |
 
 ## Project structure
 
 ```text
 hextrove/
-├── public/
-│   ├── media/            # hero video, poster and gallery photos
-│   ├── _headers          # Cloudflare caching and security headers
-│   └── favicon.svg
+├── index.html            # home page
+├── team/index.html       # team rooms
+├── more/index.html       # apps, ideas, custom and student projects
+├── public/               # media, privacy policy, headers, short links
 ├── src/
-│   ├── components/
-│   │   ├── Story.tsx     # header, hero, about, process and footer sections
-│   │   ├── Statement.tsx # pinned "idea to app" scroll story
-│   │   ├── Apps.tsx      # 3D apps orbit and download buttons
-│   │   ├── Ideas.tsx     # community ideas board
-│   │   ├── IdeaField.tsx # animated constellation background
-│   │   ├── Glyph.tsx     # animated line drawings
-│   │   ├── Motion.tsx    # shared animation building blocks
-│   │   └── ui/drawer.tsx # slide-out panel
-│   ├── data/
-│   │   ├── site.ts       # apps, download links and page copy
-│   │   └── ideas.ts      # ideas board data and storage
-│   ├── App.tsx
+│   ├── home/             # home page sections and the example night
+│   ├── team/             # the team room
+│   ├── more/             # the other-work page
+│   ├── components/       # header, hero, footer and the older sections
+│   ├── data/             # app links, prices and the ideas board
 │   └── index.css         # design tokens and global styles
-└── vite.config.ts        # build config, font preloading and CSS inlining
+├── worker/
+│   ├── src/model.ts      # every rule of a room, as plain functions
+│   ├── src/room.ts       # stores one room and sends live updates
+│   ├── src/mcp.ts        # the tools coding agents get
+│   └── src/planner.ts    # optional AI plans
+└── vite.config.ts
 ```
 
 ## Configuration
@@ -165,21 +173,49 @@ The visitor's own platform is shown first automatically. Set `beta: true` on a p
 
 Ideas and votes are currently saved in each visitor's browser. To share them between everyone, implement the `IdeasBackend` interface in [`src/data/ideas.ts`](src/data/ideas.ts) against a database such as [Supabase](https://supabase.com) and pass it to `useIdeas`.
 
-## Deployment
+## Putting it online
 
-The site is hosted on **Cloudflare Pages** and deploys automatically on every push to `main`.
+The site and the team rooms are deployed separately. Do the rooms first.
+
+**1. Team rooms** run on Cloudflare Workers:
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npm run deploy
+```
+
+It prints an address such as `https://hextrove-team.<you>.workers.dev`. If the site isn’t at `https://hextrove.pages.dev`, add its address to `SITE_ORIGINS` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc) first.
+
+**2. The site** is on Cloudflare Pages and deploys on every push to `main`.
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Node version | `22` (from [`.node-version`](.node-version)) |
+| Environment variable `VITE_TEAM_API` | The address from step 1 |
+
+Until `VITE_TEAM_API` is set, the room page says rooms open soon.
+
+**3. AI plans (optional).** Without this, plans come from the team’s own agents. With it, the room has a “Draft a plan with AI” button that uses Claude and is billed to your Anthropic account:
+
+```bash
+cd worker
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+
+Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` limits all rooms together.
 
 ## Roadmap
 
 - [x] Launch the Hextrove website
 - [x] Community ideas board
 - [x] Performance pass (Lighthouse 98 desktop, 95 mobile)
+- [x] Team rooms for hackathons: plan, board, memory, agreement, countdown
+- [ ] GitHub progress, clash warnings and a key check before pushing
+- [ ] Submission help and practice with judges’ questions
 - [ ] Custom domain: hextrove.com
 - [ ] Shared ideas board backed by a database
 - [x] Hexnote desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexnote/releases/latest))
@@ -189,7 +225,7 @@ The site is hosted on **Cloudflare Pages** and deploys automatically on every pu
 
 ## Contributing
 
-- **Have an app idea?** Post it on the [ideas board](https://hextrove.pages.dev/#ideas).
+- **Have an app idea?** Post it on the [ideas board](https://hextrove.pages.dev/more/#ideas).
 - **Found a bug on the website?** [Open an issue](https://github.com/Sambit1110/hextrove/issues) with steps to reproduce it.
 
 ## Credits
