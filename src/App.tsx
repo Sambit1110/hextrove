@@ -25,7 +25,7 @@ export default function App() {
       </main>
       <Footer title={<>Hackathon<br />coming up?</>} cta={ROOM} links={[
         { href: '/more/#apps', label: 'Apps' }, { href: '/more/#commission', label: 'Custom apps' }, { href: '/more/#students', label: 'Student projects' },
-        { href: '/more/#ideas', label: 'Ideas board' }, { href: '/privacy/', label: 'Privacy' },
+        { href: '/privacy/', label: 'Privacy' },
       ]} />
     </MotionConfig>
   )

@@ -1,14 +1,13 @@
 import { MotionConfig } from 'motion/react'
 import { Apps } from '@/components/Apps'
 import { Commission } from '@/components/Commission'
-import { Ideas } from '@/components/Ideas'
 import { Chrome, Disciplines, Footer, Process, useSectionTitle } from '@/components/Story'
 import { Students } from '@/components/Students'
 import { useLinkedSection } from '@/components/useLinkedSection'
 
 const ROOM = { href: '/team/', label: 'Start a team room' }
 const SECTIONS = [
-  { href: '#apps', label: 'Apps' }, { href: '#ideas', label: 'Ideas' }, { href: '#commission', label: 'Custom apps' }, { href: '#students', label: 'Student projects' },
+  { href: '#apps', label: 'Apps' }, { href: '#commission', label: 'Custom apps' }, { href: '#students', label: 'Student projects' },
 ]
 
 /** Everything Hextrove does besides team rooms. */
@@ -25,7 +24,6 @@ export default function More() {
         </div>
         <Apps />
         <Disciplines />
-        <Ideas />
         <Process />
         <Commission />
         <Students />

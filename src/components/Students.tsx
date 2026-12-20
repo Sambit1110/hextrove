@@ -24,7 +24,7 @@ export function Students() {
   const [tier, setTier] = useState<StudentTierId>('full')
   return (
     <section id="students" data-title="Students" className="relative border-t border-line bg-paper pb-24 md:pb-36">
-      <SectionRow n="06" a="Students" b="Portfolio projects" c="Walkthrough included" />
+      <SectionRow n="05" a="Students" b="Portfolio projects" c="Walkthrough included" />
       <GiantTitle text="For students" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       <div className="mx-auto mt-14 grid max-w-7xl gap-14 px-5 md:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">

@@ -70,15 +70,6 @@ Downloads for Mac and Windows will appear on [hextrove.pages.dev](https://hextro
   <img src=".github/assets/apps.jpg" alt="The Get the apps section: a 3D orbit of app cards with Hexflow in focus and Mac and Windows download buttons" width="100%">
 </p>
 
-### Ideas (from you)
-
-Got an app you wish existed? Post it on the board at **[hextrove.pages.dev/more/#ideas](https://hextrove.pages.dev/more/#ideas)**.
-
-- **Suggest** an idea in a sentence or two.
-- **Vote** for the ideas you want most. The best rise to the top.
-- **Take any idea** and build it yourself. Every idea comes with a starter brief and is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), so no permission or credit is needed.
-- **Follow along** as ideas move from *Open* to *Under review* to *Hextrove is building* to *Shipped*.
-
 ## The website
 
 This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev).
@@ -86,7 +77,6 @@ This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev
 - **Black and white hero video** that reveals colour under the cursor.
 - **An example night** you can drag through, drawn with the same components as a real room.
 - **3D apps orbit** with one card per app, colour on the app in focus, and download buttons that match the visitor's computer.
-- **Community ideas board** with posting, voting, sorting, filters and a "take this idea" panel.
 - **Motion with restraint:** every animation respects the system's *reduce motion* setting.
 - **Fast:** Lighthouse performance **98 on desktop and 95 on mobile**. Fonts are self-hosted, CSS is inlined, images are WebP and nothing below the fold loads early.
 
@@ -136,14 +126,14 @@ npm run dev
 hextrove/
 ├── index.html            # home page
 ├── team/index.html       # team rooms
-├── more/index.html       # apps, ideas, custom and student projects
+├── more/index.html       # apps, custom and student projects
 ├── public/               # media, privacy policy, headers, short links
 ├── src/
 │   ├── home/             # home page sections and the example night
 │   ├── team/             # the team room
 │   ├── more/             # the other-work page
 │   ├── components/       # header, hero, footer and the older sections
-│   ├── data/             # app links, prices and the ideas board
+│   ├── data/             # app links and prices
 │   └── index.css         # design tokens and global styles
 ├── worker/
 │   ├── src/model.ts      # every rule of a room, as plain functions
@@ -168,10 +158,6 @@ links: {
 ```
 
 The visitor's own platform is shown first automatically. Set `beta: true` on a product to show a Beta tag and the one-time "first launch" help for unsigned builds.
-
-### Ideas board storage
-
-Ideas and votes are currently saved in each visitor's browser. To share them between everyone, implement the `IdeasBackend` interface in [`src/data/ideas.ts`](src/data/ideas.ts) against a database such as [Supabase](https://supabase.com) and pass it to `useIdeas`.
 
 ## Putting it online
 
@@ -210,13 +196,11 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 ## Roadmap
 
 - [x] Launch the Hextrove website
-- [x] Community ideas board
 - [x] Performance pass (Lighthouse 98 desktop, 95 mobile)
 - [x] Team rooms for hackathons: plan, board, memory, agreement, countdown
 - [ ] GitHub progress, clash warnings and a key check before pushing
 - [ ] Submission help and practice with judges’ questions
 - [ ] Custom domain: hextrove.com
-- [ ] Shared ideas board backed by a database
 - [x] Hexnote desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexnote/releases/latest))
 - [x] Hexflow desktop beta for Mac, Windows and Linux ([latest release](https://github.com/Sambit1110/hexflow/releases/latest))
 - [ ] Hexvault beta with end-to-end encryption
@@ -224,7 +208,6 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 
 ## Contributing
 
-- **Have an app idea?** Post it on the [ideas board](https://hextrove.pages.dev/more/#ideas).
 - **Found a bug on the website?** [Open an issue](https://github.com/Sambit1110/hextrove/issues) with steps to reproduce it.
 
 ## Credits
@@ -237,8 +220,6 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 ## License
 
 The website's code is released under the [MIT License](LICENSE). Photos, video, fonts and icons keep their own licences, listed under [Credits](#credits). The Hextrove name and logo are not covered by the MIT License.
-
-Ideas posted on the Hextrove ideas board are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and are free for anyone to use.
 
 <p align="center">
   <br>

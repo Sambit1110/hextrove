@@ -8,11 +8,12 @@ export const MAKES: { name: string; glyph: Glyph; note: string }[] = [
   { name: 'Crafted', glyph: 'pen', note: 'Designed down to the pixel' },
 ]
 
+/** How a custom app gets made. Keep in step with PROMISES and the quote time in Commission. */
 export const PROCESS: { name: string; time: string; text: string }[] = [
-  { name: 'You suggest', time: 'Any time', text: 'Drop an idea in the board. One sentence is enough to start.' },
-  { name: 'Everyone votes', time: 'Ongoing', text: 'The ideas people want most rise to the top, in the open.' },
-  { name: 'We build', time: 'In public', text: 'We pick from the top, share progress and invite early testers.' },
-  { name: 'You download', time: 'Free to try', text: 'It ships to your phone and desktop, and we keep improving it.' },
+  { name: 'You ask', time: 'A few minutes', text: 'Tell us what the app should do and who it’s for. Plain words are enough.' },
+  { name: 'We quote', time: 'Within 48 hours', text: 'You get a fixed price before any work starts. Pay 30% to begin.' },
+  { name: 'You try it', time: 'Before you pay the rest', text: 'Use the app and check it does what we agreed. Then pay the balance.' },
+  { name: 'It’s yours', time: '30 days of fixes', text: 'You own the source and the app. If something breaks in the first 30 days, we fix it at no cost.' },
 ]
 
 export type PlatformId = 'ios' | 'android' | 'mac' | 'windows' | 'linux' | 'web'

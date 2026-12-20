@@ -83,10 +83,4 @@
   .g-live .g-flow, .g-live .g-ink, .g-live .g-blink { opacity: 0; }
 }
 
-/* ---------- ideas board ---------- */
-@keyframes hx-marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-@media (prefers-reduced-motion: reduce) {
-  .hx-marquee > div { animation: none !important; }
-}
-
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

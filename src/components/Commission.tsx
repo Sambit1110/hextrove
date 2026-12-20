@@ -36,14 +36,14 @@ export function Commission() {
 
   return (
     <section id="commission" data-title="Commission" className="relative border-t border-line bg-bone pb-24 md:pb-36">
-      <SectionRow n="05" a="Commission" b="Pay after you try it" c="Quote in 48 hours" />
+      <SectionRow n="04" a="Commission" b="Pay after you try it" c="Quote in 48 hours" />
       <GiantTitle text="Made to order" className="mt-12 px-4 text-[clamp(3rem,11vw,11rem)] text-graphite" />
 
       {/* intro + promises */}
       <div className="mx-auto mt-14 grid max-w-7xl gap-14 px-5 md:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
         <Reveal>
           <p className="max-w-[30rem] text-[clamp(1.25rem,2vw,1.6rem)] font-light leading-[1.45] text-graphite">
-            The ideas board is free and public. When you need something built now, for your team or your business,
+            When you need an app for your team or your business,
             we build it with our AI and you own the result: the app, the code and your data. Pay 30% to start
             and the rest after you’ve tried it.
           </p>

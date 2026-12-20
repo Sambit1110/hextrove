@@ -235,7 +235,7 @@ export function Process() {
   return (
     <section id="process" ref={ref} data-title="Process" className="relative bg-soot text-bone lg:h-[320vh]">
       <div className="lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:overflow-hidden">
-        <SectionRow n="04" a="How it works" b="From your idea" c="To your phone" dark />
+        <SectionRow n="03" a="How it works" b="From your idea" c="To your own app" dark />
         <GiantTitle text="Idea to app" className="mt-12 px-4 text-[clamp(3rem,10vw,10rem)] lg:mt-6" />
         <div className="mt-14 flex-1 overflow-hidden pb-24 lg:mt-10 lg:pb-0">
           <motion.ol style={{ x }} className="hidden h-full items-center gap-6 pb-10 pl-[8vw] lg:flex">
