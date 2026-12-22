@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { quietFor, span, type Room, type Task } from '../../worker/src/model'
 import type { Act } from './api'
+import { branchUrl } from './TeamCode'
 import { carryOn } from './prompts'
 import { Button, CopyBlock, Dialog } from './ui'
 
@@ -35,12 +36,14 @@ export function TakeOver({ t, room, you, act, onClose }: { t: Task; room: Room; 
   return (
     <Dialog title={from ? `“${t.title}” is yours now` : `Carry on with “${t.title}”`} onClose={onClose}>
       <div className="space-y-4 text-[16px] leading-relaxed">
-        <p>{from
+        <p>{from && room.repo && t.branch
+          ? <>First check that {from}’s latest code is on <a href={branchUrl(room, t.branch)} target="_blank" rel="noreferrer" className="underline decoration-bone/30 underline-offset-4 hover:decoration-bone">{t.branch}</a>. If GitHub can’t find it, ask {from} to push. The room passes on the notes, not the code.</>
+          : from
           ? `First make sure ${from}’s code is pushed to where your team shares it. The room passes on the notes, not the code.`
           : 'If your agent is out of tokens, push your code first. Then connect another agent the same way as before, or ask a teammate to press Take over on this task.'}</p>
         <div>
           <p className="mb-2">{from ? 'Then give your agent this:' : 'Give the next agent this:'}</p>
-          <CopyBlock text={carryOn(t, from)} label="Message for your coding agent" />
+          <CopyBlock text={carryOn(t, room, from)} label="Message for your coding agent" />
         </div>
       </div>
     </Dialog>

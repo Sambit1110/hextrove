@@ -48,6 +48,8 @@ export interface Task {
   /** Latest word on it: what's happening, or what they're stuck on. */
   note: string
   dependsOn: string[]
+  /** The git branch its code is on, once the team shares a repository. */
+  branch?: string
   statusAt: number
   updatedAt: number
   updatedBy: Actor
@@ -113,6 +115,9 @@ export interface Feature { id: string; text: string; by: Actor; at: number; vote
 export interface Round { by: Actor; at: number; questions: Question[]; features: Feature[]; finishedAt: number | null }
 export interface NewQuestion { text: string; why?: string; many?: boolean; options: { label: string; note?: string }[] }
 
+/** Where the team's code lives. `setup` is the task that puts a starter project in it: null until there is one, '' once the team deleted it. */
+export interface Repo { url: string; by: Actor; at: number; setup: string | null }
+
 export interface Room {
   id: string
   name: string
@@ -130,6 +135,7 @@ export interface Room {
   messages: Message[]
   proposal: Proposal | null
   round: Round | null
+  repo: Repo | null
   aiPlansUsed: number
   nextId: number
   version: number
@@ -208,7 +214,7 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
     brief: clean(input.brief, LIMITS.brief),
     startsAt: now, endsAt,
     goal: '', inScope: [], outOfScope: [], agreement: [],
-    members: [], tasks: [], memory: [], messages: [], proposal: null, round: null,
+    members: [], tasks: [], memory: [], messages: [], proposal: null, round: null, repo: null,
     aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }
@@ -260,6 +266,73 @@ export function editRoom(room: Room, by: Actor, p: { event?: string; brief?: str
   if (p.goal !== undefined) room.goal = clean(p.goal, LIMITS.text)
 }
 
+/* ------------------------------------------------------------------ the team's code */
+
+/** One spelling for every way people copy a GitHub address. Only GitHub, because every teammate's agent will clone it and push to it. */
+export function repoUrl(input: string): string {
+  const s = cleanLine(input, 300)
+  if (/^https?:\/\/[^/]*@/i.test(s)) throw new RoomError('That link has a password or token in it. Paste the plain link, such as https://github.com/your-name/your-project.')
+  const [, owner, name] = /^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/|(?:ssh:\/\/)?git@github\.com[:/])([a-z\d][a-z\d-]{0,38})\/([\w.-]{1,100})(?:[/?#].*)?$/i.exec(s) ?? []
+  const repo = name?.replace(/\.git$/i, '')
+  if (!owner || !repo || /^\.+$/.test(repo)) throw new RoomError('That isn’t a link to a GitHub repository. It looks like https://github.com/your-name/your-project.')
+  return `https://github.com/${owner}/${repo}`
+}
+
+const coders = (room: Pick<Room, 'members'>) => room.members.filter((m) => m.agent)
+export const setupTask = (room: Pick<Room, 'repo' | 'tasks'>) => room.tasks.find((t) => t.id === room.repo?.setup)
+
+/** Agents can't do this: everyone's code goes wherever this points. An empty link takes it away. */
+export function setRepo(room: Room, by: Actor, url: string, now: number) {
+  const me = member(room, by.memberId)
+  if (by.via !== 'web') throw new RoomError('A person has to add the repository, in the room under Team code.', 403)
+  if (room.repo && room.repo.by.memberId !== me.id && !me.lead) throw new RoomError('Only the person who added the link or started the room can change it.', 403)
+  const next = cleanLine(url, 300) && repoUrl(url)
+  if (next === (room.repo?.url ?? '')) return
+  const old = setupTask(room)
+  if (old?.status === 'todo') deleteTask(room, by, old.id)
+  room.repo = next ? { url: next, by, at: now, setup: old && old.status !== 'todo' && old.status !== 'done' ? old.id : null } : null
+  if (!next) return
+  addSetup(room, by, now)
+  // agents already at work read the brief before there was a link
+  if (!room.tasks.some((t) => t.status !== 'todo')) return
+  const text = `Our code now lives in ${next}. If you have code for a task, bring it in there. The team brief says how.`
+  if (!room.messages.some((m) => !m.settled && m.text === text)) say(room, by, { kind: 'suggestion', text }, now)
+}
+
+/** With two or more people building, one of them puts in the starter project before the rest begin, or each makes their own. */
+function addSetup(room: Room, by: Actor, now: number) {
+  const build = coders(room)
+  if (!room.repo || room.repo.setup === '' || build.length < 2 || !room.tasks.length) return
+  let first = setupTask(room)
+  if (!first) {
+    if (room.tasks.length >= LIMITS.tasks) return
+    // whoever added the link can surely push to it
+    const owner = build.find((m) => m.id === room.repo!.by.memberId) ?? build.find((m) => m.lead) ?? build[0]
+    first = addTask(room, by, {
+      title: 'Set up the shared project', ownerId: owner.id,
+      detail: 'Put a starter project in the team’s repository, on main: a folder for each part in the plan, the smallest app that starts, a README that says how to run it, and a .gitignore that keeps out .env files, keys and installed packages. If someone already has working code, start from that. Everyone else is waiting, so keep it under 30 minutes.',
+    }, now)
+    first.branch = 'main'
+    room.repo.setup = first.id
+    room.tasks = [first, ...room.tasks.filter((t) => t !== first)]
+  }
+  if (first.status === 'done') return
+  for (const t of room.tasks) {
+    if (t === first || t.status !== 'todo' || t.dependsOn.includes(first.id)) continue
+    if (!t.ownerId || build.some((m) => m.id === t.ownerId)) t.dependsOn.push(first.id)
+  }
+}
+
+/** "t3-queue-page", or just "t3" when the title has no plain letters. */
+const branchFor = (t: Task) => [t.id, t.title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-/, '').slice(0, 32).replace(/-$/, '')].filter(Boolean).join('-')
+
+/** Agents put this in git commands, so only plain names get through. */
+function branchName(s: string): string {
+  const b = cleanLine(s, 101)
+  if (b && (!/^[a-z\d][\w./-]{0,99}$/i.test(b) || /\.\.|\/\/|[./]$|\.lock$/.test(b))) throw new RoomError('That isn’t a branch name we can use. Stick to letters, numbers, dashes and slashes.')
+  return b
+}
+
 /* ------------------------------------------------------------------ board */
 
 export function addTask(room: Room, by: Actor, p: { title: string; detail?: string; ownerId?: string | null }, now: number): Task {
@@ -275,7 +348,7 @@ export function addTask(room: Room, by: Actor, p: { title: string; detail?: stri
   return t
 }
 
-export interface TaskPatch { title?: string; detail?: string; ownerId?: string | null; status?: Status; progress?: number; note?: string }
+export interface TaskPatch { title?: string; detail?: string; ownerId?: string | null; status?: Status; progress?: number; note?: string; branch?: string }
 
 export function updateTask(room: Room, by: Actor, taskId: string, p: TaskPatch, now: number): Task {
   member(room, by.memberId)
@@ -285,9 +358,11 @@ export function updateTask(room: Room, by: Actor, taskId: string, p: TaskPatch, 
   if (p.ownerId) member(room, p.ownerId)
   const title = p.title === undefined ? t.title : need(p.title, LIMITS.title, 'Say what the task is.', cleanLine)
   const note = p.note === undefined ? undefined : clean(p.note, LIMITS.text)
+  const branch = p.branch === undefined ? t.branch : branchName(p.branch)
   if (p.status === 'stuck' && !(note ?? t.note)) throw new RoomError('Say what you’re stuck on, so someone can help.')
 
   t.title = title
+  t.branch = branch || undefined
   if (p.detail !== undefined) t.detail = clean(p.detail, LIMITS.text)
   if (p.ownerId !== undefined) t.ownerId = p.ownerId || null
   if (note !== undefined) t.note = note
@@ -300,6 +375,7 @@ export function updateTask(room: Room, by: Actor, taskId: string, p: TaskPatch, 
     // whoever picks up a free task owns it
     if (p.status === 'working' && !t.ownerId) t.ownerId = by.memberId
   }
+  if (room.repo && !t.branch && t.status === 'working' && coders(room).some((m) => m.id === t.ownerId)) t.branch = branchFor(t)
   t.updatedAt = now
   t.updatedBy = by
   return t
@@ -321,10 +397,10 @@ export function takeOver(room: Room, by: Actor, taskId: string, now: number): Ta
   if (t.status === 'done') throw new RoomError('That task is already done.', 409)
   if (t.ownerId === me.id) throw new RoomError('That task is already yours.', 409)
   const from = room.members.find((m) => m.id === t.ownerId)
-  const left = `${t.progress}% done${t.note ? `. Last note: ${t.note}` : ', with no notes'}`
+  const left = `${t.progress}% done${t.branch ? `, on branch ${t.branch}` : ''}${t.note ? `. Last note: ${t.note}` : ', with no notes'}`
   remember(room, by, { kind: 'handoff', taskId: t.id, text: `${me.name} took over “${t.title}”${from ? ` from ${from.name}` : ''} at ${left}` }, now)
   if (from) {
-    const text = `I’ve taken over “${t.title}” (${t.id}). Please push the code you have for it and don’t carry on with it.`
+    const text = `I’ve taken over “${t.title}” (${t.id}). Please push the code you have for it${t.branch ? ` to ${t.branch}` : ''} and don’t carry on with it.`
     if (!room.messages.some((m) => !m.settled && m.text === text && m.to === from.id)) say(room, by, { kind: 'suggestion', text, to: from.id, taskId: t.id }, now)
   }
   t.ownerId = me.id
@@ -338,6 +414,8 @@ export function deleteTask(room: Room, by: Actor, taskId: string) {
   member(room, by.memberId)
   task(room, taskId)
   room.tasks = room.tasks.filter((t) => t.id !== taskId)
+  // they don't want one, so don't bring it back with the next plan
+  if (room.repo?.setup === taskId) room.repo.setup = ''
   for (const t of room.tasks) t.dependsOn = t.dependsOn.filter((d) => d !== taskId)
   for (const m of room.messages) if (m.taskId === taskId) m.taskId = null
 }
@@ -389,6 +467,7 @@ export function searchMemory(room: Pick<Room, 'memory'>, query: string, limit = 
 export function upgrade(room: Room): Room {
   room.messages ??= []
   room.round ??= null
+  room.repo ??= null
   for (const m of room.members) m.readUpTo ??= 0
   return room
 }
@@ -664,6 +743,13 @@ function hasLoop(tasks: PlanTask[]): boolean {
   return tasks.some((_, i) => visit(i))
 }
 
+/** Everyone whose work is in this task or in what it waits for. */
+function ownersUpTo(tasks: PlanTask[], i: number, seen = new Set<number>()): Set<string> {
+  if (seen.has(i)) return new Set()
+  seen.add(i)
+  return new Set([tasks[i].owner, ...tasks[i].dependsOn.flatMap((d) => [...ownersUpTo(tasks, d, seen)])])
+}
+
 /** What to look at before accepting a plan. Empty means it passes every check. */
 export function planWarnings(plan: Plan, members: Pick<Member, 'name' | 'agent'>[]): string[] {
   const out: string[] = []
@@ -679,6 +765,9 @@ export function planWarnings(plan: Plan, members: Pick<Member, 'name' | 'agent'>
   const free = plan.tasks.filter((t) => !t.owner).length
   if (free) out.push(free === 1 ? '1 task has no owner.' : `${free} tasks have no owner.`)
   if (!plan.agreement.length && members.filter((m) => m.agent).length > 1) out.push('There is no agreement on how the parts fit together.')
+  // two people building apart need a moment where it all runs as one
+  const building = members.filter((m) => m.agent && count(m.name)).map((m) => m.name)
+  if (building.length > 1 && !plan.tasks.some((_, i) => { const names = ownersUpTo(plan.tasks, i); return building.every((n) => names.has(n)) })) out.push('No task puts everyone’s parts together and runs the whole thing.')
   return out
 }
 
@@ -718,6 +807,7 @@ export function acceptPlan(room: Room, by: Actor, proposedAt: number, now: numbe
   room.outOfScope = plan.outOfScope
   if (plan.agreement.length) room.agreement = plan.agreement.map((a) => ({ id: id(room, 'a'), ...a }))
   room.proposal = null
+  addSetup(room, by, now)
 }
 
 export function dismissPlan(room: Room, by: Actor) {
@@ -768,6 +858,7 @@ export type Action =
   | { type: 'acceptPlan'; at: number }
   | { type: 'dismissPlan' }
   | { type: 'takeOver'; taskId: string }
+  | { type: 'setRepo'; url: string }
   | { type: 'askTeam'; questions: NewQuestion[] }
   | { type: 'vote'; questionId: string; options: number[] }
   | { type: 'addOption'; questionId: string; label: string }
@@ -843,7 +934,28 @@ function taskLine(room: Room, t: Task, now: number): string {
   const who = room.members.find((m) => m.id === t.ownerId)?.name ?? 'nobody yet'
   const waits = waitingOn(room, t)
   return `- ${t.id} ${t.title} | ${who} | ${t.status}${t.status === 'working' ? ` ${t.progress}%` : ''}${t.status === 'stuck' ? ` for ${span(now - t.statusAt)}` : ''}`
-    + (t.note ? ` | ${inside(t.note)}` : '') + (waits.length ? ` | waiting for ${waits.map((w) => w.id).join(', ')}` : '')
+    + (room.repo && t.branch ? ` | branch ${t.branch}` : '') + (t.note ? ` | ${inside(t.note)}` : '') + (waits.length ? ` | waiting for ${waits.map((w) => w.id).join(', ')}` : '')
+}
+
+/** Where the code goes, and how several agents share it without undoing each other's work. */
+function codeLines(room: Room, me: Member): string[] {
+  if (!room.repo) return coders(room).length > 1 ? ['There is no shared repository yet, so each person’s code is only on their own computer. Ask your user to add a GitHub link in the room, under Team code.'] : []
+  const { url } = room.repo
+  const first = setupTask(room)
+  const waiting = first && first.status !== 'done'
+  return [
+    `The team shares one repository: ${url}. main is the version everyone builds on, so it always has to run.`,
+    ...(!waiting ? [] : first.ownerId === me.id
+      ? [`- ${first.id} comes first, and it’s ${me.name}’s. The others can’t start until it’s on main, so do only that, push it, and set it to done.`]
+      : [`- ${room.members.find((m) => m.id === first.ownerId)?.name ?? 'Nobody yet'} has ${first.id}, the starter project. Until it’s done, don’t create a project of your own.`]),
+    '- Work in a clone of it. If your user already has code for this project somewhere else, bring it in instead of starting again.',
+    '- Give each task its own branch, made from the latest main. update_task tells you its name when you set the task to working. Commit and push to that branch after every step that changes code, even if it’s unfinished, and always before you stop or ask your user something. If you run out of tokens, only what’s pushed can be carried on.',
+    '- When a piece works, and at least every two hours, share it: fetch, merge origin/main into your branch, run the app, then push that to main. If main has moved again, repeat.',
+    '- If a merge conflicts, keep what both sides were for. If it’s in a teammate’s part and you can’t tell, ask them with send_message before you push.',
+    '- Never force-push, and never delete or rewrite someone else’s work. Never commit .env files, keys or passwords.',
+    '- A task is done when it’s on main and the app still runs.',
+    `- If GitHub refuses you, stop and tell your user. They may need to accept the invitation at ${url}/invitations, or sign in to GitHub on this computer.`,
+  ]
 }
 
 /** The briefing an agent reads before it starts. Plain text, most useful things first. */
@@ -866,6 +978,7 @@ export function briefing(room: Room, memberId: string, now: number): string {
     ...part('In scope', room.inScope.map((s) => `- ${s}`)),
     ...part('Out of scope: do not build', room.outOfScope.map((s) => `- ${s}`)),
     ...part('Agreement: how the parts fit', room.agreement.map((a) => `- ${a.name}${a.from || a.to ? ` (${a.from || '?'} to ${a.to || '?'})` : ''}: ${inside(a.shape)}`)),
+    ...part('Team code', codeLines(room, me)),
     ...part(`${me.name}’s tasks`, mine.length
       ? mine.flatMap((t) => [taskLine(room, t, now), ...(t.detail ? [`  ${inside(t.detail)}`] : [])])
       : ['Nothing open. Pick a free task from the board, or ask who needs help.']),

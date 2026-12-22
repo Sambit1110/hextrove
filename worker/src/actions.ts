@@ -52,7 +52,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('addTask'), title: z.string(), detail: z.string().optional(), ownerId: memberId.nullish() }),
   z.object({
     type: z.literal('updateTask'), taskId, title: z.string().optional(), detail: z.string().optional(), ownerId: memberId.nullish(),
-    status: z.enum(STATUSES).optional(), progress: z.number().optional(), note: z.string().optional(),
+    status: z.enum(STATUSES).optional(), progress: z.number().optional(), note: z.string().optional(), branch: z.string().optional(),
   }),
   z.object({ type: z.literal('deleteTask'), taskId }),
   z.object({ type: z.literal('remember'), kind: z.enum(MEMORY_KINDS), text: z.string(), taskId: taskId.nullish() }),
@@ -65,6 +65,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('acceptPlan'), at: z.number() }),
   z.object({ type: z.literal('dismissPlan') }),
   z.object({ type: z.literal('takeOver'), taskId }),
+  z.object({ type: z.literal('setRepo'), url: z.string() }),
   z.object({ type: z.literal('askTeam'), questions: z.array(z.object({
     text: z.string(), why: z.string().optional(), many: z.boolean().optional(), options: z.array(z.object({ label: z.string(), note: z.string().optional() })),
   })) }),

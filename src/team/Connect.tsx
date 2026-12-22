@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { span, type RoomView } from '../../worker/src/model'
 import { AGENTS, setup, type Agent } from './agents'
-import { START } from './prompts'
+import { start } from './prompts'
 import { Choice, CopyBlock, Dialog, Field } from './ui'
 
 /** Gives your coding agent the room. The command holds your own key, so it acts as you. */
@@ -23,7 +23,7 @@ export function Connect({ view, myKey, now, onClose }: { view: RoomView; myKey: 
         </div>
         <div>
           <p className="mb-2">Then tell your agent:</p>
-          <CopyBlock text={START} label="First message for your agent" />
+          <CopyBlock text={start(view.room)} label="First message for your agent" />
         </div>
         <p role="status" className="flex items-center gap-2.5 border-t border-bone/12 pt-5">
           <span aria-hidden className={`size-2 rounded-full ${me.agentSeenAt ? 'bg-[#4fb6a6]' : 'border border-bone/60'}`} />

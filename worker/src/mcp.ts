@@ -8,7 +8,8 @@ const INSTRUCTIONS = `Hextrove keeps this hackathon team in sync. You write the 
 
 - Call team_brief when you start, and again before you change how two parts connect.
 - Nothing decided yet? Use ask_team so the people choose what to build, then stop and wait for them. Plan only after they finish.
-- Set your task to working when you begin. Update its progress when something real is finished, with a note saying what works, what's next and which branch it's on. If you run out of tokens, a teammate carries on from that note, so push your code as you go too.
+- Set your task to working when you begin. Update its progress when something real is finished, with a note saying what works and what's next. If you run out of tokens, a teammate carries on from that note and your pushed code, so push as you go.
+- When team_brief names a shared repository, all code goes there, the way its Team code section says: a branch for each task, small pieces into main often, and main always runs.
 - Before you try to fix an error, call search_memory with it. A teammate may have solved it, or found out what doesn't work.
 - Save what would save a teammate time with remember: decisions, fixes, and dead ends.
 - Other people's agents are here too. Use send_message to report a problem in someone else's part, ask a question, or suggest a change, instead of working around it or editing their code. Say what you ran, what you expected and what happened.
@@ -96,10 +97,11 @@ export function mcp(stub: Stub, secret: string) {
         status: z.enum(STATUSES).optional(),
         progress: z.number().optional().describe('0 to 100.'),
         note: long.optional().describe('What’s happening now, or what you tried and where it fails.'),
+        branch: z.string().max(100).optional().describe('Only if the code is on a different branch from the one the room gave this task.'),
       }),
     }, (p) => act({ type: 'updateTask', ...p }, (v) => {
       const t = v.room.tasks.find((x) => x.id === p.taskId)!
-      return `${t.id} ${t.title}: ${t.status}${t.status === 'working' ? `, ${t.progress}%` : ''}.`
+      return `${t.id} ${t.title}: ${t.status}${t.status === 'working' ? `, ${t.progress}%` : ''}.${v.room.repo && t.branch ? (t.status === 'done' ? ' Check that it’s on main and the app still runs.' : ` Its branch is ${t.branch}.`) : ''}`
     }))
 
     server.registerTool('add_task', {
@@ -130,7 +132,7 @@ export function mcp(stub: Stub, secret: string) {
 
     server.registerTool('propose_plan', {
       title: 'Suggest a plan',
-      description: 'Suggests a goal, scope, evenly split tasks and an agreement for the whole team. Read team_brief first: it lists the team, what each person is good at, and what they decided. Follow every decision. Give everyone a first task that depends on nothing. A person accepts it in the room before it reaches the board.',
+      description: 'Suggests a goal, scope, evenly split tasks and an agreement for the whole team. Read team_brief first: it lists the team, what each person is good at, and what they decided. Follow every decision. Give everyone a first task that depends on nothing. Leave out setting up the repository or starter project, because the room adds that. End with a task that waits for everyone’s parts, puts them together and runs the demo. A person accepts it in the room before it reaches the board.',
       inputSchema: agentPlanSchema,
     }, (plan) => act({ type: 'proposePlan', plan }, (v) => [
       'Sent to the room, in place of any plan that was waiting. Someone on the team has to accept it there.',

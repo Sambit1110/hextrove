@@ -7,7 +7,7 @@ export const visitSchema = z.object({
 })
 export const feedbackSchema = z.object({ text: z.string().trim().min(1).max(2000), replyTo: z.string().trim().max(120).default('') })
 
-export type Count = 'room_started' | 'room_has_team' | 'joined' | 'agent_connected' | 'plan_accepted' | 'questions_finished' | 'task_taken_over' | 'used_near_deadline' | `visit_${z.infer<typeof visitSchema>['page']}` | `from_${string}`
+export type Count = 'room_started' | 'room_has_team' | 'joined' | 'agent_connected' | 'plan_accepted' | 'questions_finished' | 'task_taken_over' | 'repo_added' | 'used_near_deadline' | `visit_${z.infer<typeof visitSchema>['page']}` | `from_${string}`
 
 const LINKS_A_DAY = 50
 const FEEDBACK_A_DAY = 200

@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { hash, makeInvite, makeKey, newInvite, newSecret } from './keys'
 import {
   DAY, LIMITS, RoomError, acceptPlan, addFeature, addMember, addOption, addTask, askTeam, briefing, clearRound, createRoom, deleteTask, dismissPlan, editRoom, finishRound, forget, inbox, markRead, member,
-  memoryLine, nudge, proposePlan, remember, removeFeature, removeMember, reply, say, searchMemory, setAgreement, settle, takeOver, unread, updateTask, upgrade, view, vote, voteFeature,
+  memoryLine, nudge, proposePlan, remember, removeFeature, removeMember, reply, say, searchMemory, setAgreement, setRepo, settle, takeOver, unread, updateTask, upgrade, view, vote, voteFeature,
   type Action, type Actor, type NewMember, type NewRoom, type Plan, type Proposal, type Room, type RoomView,
 } from './model'
 import { count, type Count } from './numbers'
@@ -97,6 +97,7 @@ export class TeamRoom extends DurableObject<Env> {
         case 'acceptPlan': acceptPlan(room, by, a.at, now); break
         case 'dismissPlan': dismissPlan(room, by); break
         case 'takeOver': takeOver(room, by, a.taskId, now); break
+        case 'setRepo': setRepo(room, by, a.url, now); break
         case 'askTeam': askTeam(room, by, a.questions, now); break
         case 'vote': vote(room, by, a.questionId, a.options); break
         case 'addOption': addOption(room, by, a.questionId, a.label); break
@@ -119,6 +120,7 @@ export class TeamRoom extends DurableObject<Env> {
     })
     const counted = ({ acceptPlan: 'plan_accepted', finishRound: 'questions_finished', takeOver: 'task_taken_over' } as const)[a.type as string]
     if (r.ok && counted) this.count(counted)
+    if (r.ok && a.type === 'setRepo' && a.url.trim()) this.count('repo_added')
     return r
   }
 

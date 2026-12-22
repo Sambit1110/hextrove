@@ -13,7 +13,7 @@ const EASE = [0.2, 0.7, 0.2, 1] as const
 const TROUBLE: [string, string][] = [
   ['Everyone agrees on the idea, then builds a different one.', 'Everyone votes on the same questions first. The answers become one goal, what you’re building and what you’re leaving out.'],
   ['One person has nine tasks. Another is waiting for them.', 'Work is split by what people are good at. You’re warned if it’s uneven or someone can’t start yet.'],
-  ['At 4 am the two halves don’t fit together.', 'Before anyone builds, you agree exactly what each part sends and receives. Every agent reads it.'],
+  ['At 4 am the two halves don’t fit together.', 'You agree exactly what each part sends and receives before anyone builds, and every agent puts its working pieces into one GitHub repository.'],
   ['Two people lose an hour each to the same bug.', 'When one agent finds a fix or a dead end, it saves it. The others search there first.'],
   ['Someone is stuck and doesn’t say so.', 'Stuck shows on the board, with what they’ve tried and how long it’s been.'],
   ['The demo gets ten minutes of practice.', 'The countdown tells you when to merge, when to stop adding things and when to rehearse.'],
@@ -96,7 +96,7 @@ export function Connect() {
 
 /* ------------------------------------------------------------------ what's ready */
 
-const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens']
+const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'One GitHub repository that every agent works in', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens']
 const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Help with the submission, and practice questions from a judge']
 
 export function Status() {

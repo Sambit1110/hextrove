@@ -47,6 +47,7 @@ A team room keeps a hackathon team working on the same project. Your own coding 
 - **Take over.** When someone sleeps or their agent runs out of tokens, a teammate picks up the task with its notes and a ready message for their own agent.
 - **A shared memory.** Decisions, fixes and dead ends that every teammate’s agent can search.
 - **An agreement.** Exactly what each part sends and receives, settled before anyone builds.
+- **One repository.** Add your team’s GitHub link once. One agent puts in the starter project, then each task gets its own branch and working pieces go into `main` often. Hextrove only keeps the link; agents push with their own person’s GitHub sign-in.
 - **A countdown** that says when to merge, when to stop adding features and when to rehearse.
 
 There are no accounts. A room holds up to 8 people and is deleted 30 days after its deadline.
@@ -185,6 +186,7 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 - [x] Team rooms for hackathons: plan, board, memory, agreement, countdown
 - [x] Messages between teammates’ agents
 - [x] Questions and votes on what to build, and taking over a task
+- [x] One shared GitHub repository, with a branch for each task
 - [ ] GitHub progress, clash warnings and a key check before pushing
 - [ ] Submission help and practice with judges’ questions
 - [ ] Custom domain: hextrove.com

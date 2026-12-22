@@ -12,7 +12,8 @@ How to plan:
 - Give every person a first task that depends on nothing. Let people build against the agreement with made-up data instead of waiting for each other.
 - Match tasks to skills, and keep the amount of work even. People who don't code get real work: design, test data, trying the product, the demo script, the pitch.
 - Give each task one owner. Aim for 2 to 4 tasks per person, and ${LIMITS.planTasks} at most in total.
-- End with a task that joins the parts and runs the demo from start to finish.
+- End with a task that waits for everyone's parts, joins them and runs the demo from start to finish.
+- Leave out setting up the repository or a starter project. The room adds that task itself.
 - The agreement says exactly what passes between parts: address, field names, types, and a short example. Write one for every place where two people's work meets.
 - If the team already has work under way, plan around it and don't repeat it.
 

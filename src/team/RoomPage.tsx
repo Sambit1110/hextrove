@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { waitingOn, type Room } from '../../worker/src/model'
+import { setupTask, waitingOn, type Room } from '../../worker/src/model'
 import { AddTask, Board } from './Board'
 import { Connect } from './Connect'
 import { Decide, DecideStart, Decided } from './Decide'
@@ -8,6 +8,7 @@ import { Messages } from './Messages'
 import { NightLine, skyAt } from './NightLine'
 import { People } from './People'
 import { Agreement, PlanMaker, PlanReview, PlanSummary } from './Plan'
+import { TeamCode, TeamCodeSetup } from './TeamCode'
 import { useAlerts } from './alerts'
 import { TOO_MANY, dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
 import { Problem } from './problem'
@@ -19,7 +20,7 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
   const { view, gone, act } = live
   const now = useNow()
   const { copied, copy } = useCopy()
-  const [dialog, setDialog] = useState<'decide' | 'plan' | 'connect' | 'people' | null>(null)
+  const [dialog, setDialog] = useState<'decide' | 'plan' | 'connect' | 'people' | 'code' | null>(null)
   const { clearError } = live
   const close = () => { clearError(); setDialog(null) }
   const name = view?.room.name
@@ -96,6 +97,9 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
       {round?.finishedAt && !room.goal && !room.proposal && <div className="mt-8"><Decided room={room} round={round} /></div>}
       {room.proposal && <div className="mt-8"><PlanReview key={room.proposal.at} proposal={room.proposal} room={room} warnings={warnings} act={act} /></div>}
 
+      {!room.repo && !!room.goal && room.tasks.length > 0 && room.members.filter((m) => m.agent).length > 1 && (
+        <Strip title="Next for the team: one place for your code" text="Add a GitHub repository before anyone builds, so every agent works on the same project."><Button kind="main" onClick={() => setDialog('code')}>Add GitHub link</Button></Strip>
+      )}
       <NextUp room={room} you={you} />
 
       <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
@@ -108,6 +112,7 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
         </div>
         <div className="space-y-12">
           <PlanSummary room={room} onPlan={() => setDialog('plan')} onDecide={() => setDialog('decide')} />
+          <TeamCode room={room} onAdd={() => setDialog('code')} />
           <div id="messages"><Messages room={room} you={you} now={now} act={act} alerts={alerts} /></div>
           <MemoryPanel room={room} now={now} act={act} />
         </div>
@@ -116,6 +121,7 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
       {shown === 'decide' && <DecideStart view={view} act={act} onConnect={() => setDialog('connect')} onClose={close} />}
       {shown === 'plan' && <PlanMaker view={view} act={act} draftPlan={live.draftPlan} onClose={close} />}
       {shown === 'connect' && <Connect view={view} myKey={myKey} now={now} onClose={close} />}
+      {shown === 'code' && <TeamCodeSetup room={room} you={you} act={act} onClose={close} />}
       {shown === 'people' && <People view={view} myKey={myKey} act={act} onNewKey={onNewKey} onClose={close} />}
     </div>
     </Problem.Provider>
@@ -128,11 +134,25 @@ function NextUp({ room, you }: { room: Room; you: string }) {
   const me = room.members.find((m) => m.id === you)
   const mine = room.tasks.filter((t) => t.ownerId === you)
   const next = mine.find((t) => t.status === 'todo' && !waitingOn(room, t).length)
-  if (!me?.agent || !me.agentSeenAt || !next || mine.some((t) => t.status === 'working' || t.status === 'stuck')) return null
+  if (!me?.agent || !me.agentSeenAt || mine.some((t) => t.status === 'working' || t.status === 'stuck')) return null
+  const first = setupTask(room)
+  if (!next && first && first.status !== 'done' && mine.some((t) => t.status === 'todo')) {
+    const who = room.members.find((m) => m.id === first.ownerId)?.name
+    return <Strip title={`${who ? `${who} is` : 'Someone needs to be'} setting up the shared project`} text="Your first task opens as soon as it’s in. It should take under 30 minutes." />
+  }
+  if (!next) return null
+  return (
+    <Strip title={`Next for you: ${next.title}`} text={next.id === first?.id ? 'The others are waiting for this one. Paste this message to your agent and it starts.' : 'Paste this message to your agent and it starts.'}>
+      <Button kind="main" onClick={() => void copy(startTask(next, room))}><span aria-live="polite">{copied ? 'Copied' : 'Copy message for my agent'}</span></Button>
+    </Strip>
+  )
+}
+
+function Strip({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-bone/[.07] p-5">
-      <p className="min-w-0 flex-1 basis-64 text-[17px] leading-snug">Next for you: {next.title}<span className="mt-1 block text-[15px] text-bone/65">Paste this message to your agent and it starts.</span></p>
-      <Button kind="main" onClick={() => void copy(startTask(next))}><span aria-live="polite">{copied ? 'Copied' : 'Copy message for my agent'}</span></Button>
+      <p className="min-w-0 flex-1 basis-64 text-[17px] leading-snug">{title}<span className="mt-1 block text-[15px] text-bone/65">{text}</span></p>
+      {children}
     </div>
   )
 }

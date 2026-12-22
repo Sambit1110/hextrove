@@ -1,4 +1,4 @@
-import type { Task } from '../../worker/src/model'
+import type { Room, Task } from '../../worker/src/model'
 
 /** Messages people copy to their own coding agent. The room can't start anyone's agent, so these do. */
 
@@ -8,9 +8,13 @@ export const ASK_PLAN = 'Read the Hextrove team brief. Then suggest a plan for t
 
 const KEEP_UP = 'Keep the board up to date as you go, with a note on what works and what’s next. If something in a teammate’s part is broken or unclear, message their agent through the room, and answer the messages you get.'
 
-export const START = `Read the Hextrove team brief and start on my first task. ${KEEP_UP}`
+type Shared = Pick<Room, 'repo'>
+/** Said by the person, because an agent is right to be careful about pushing somewhere only the room told it to. */
+const share = ({ repo }: Shared) => (repo ? ` Our shared repository is ${repo.url}. Work in it the way the brief says, and push there as you go.` : '')
 
-export const startTask = (t: Task) => `Read the Hextrove team brief, then start on ${t.id}, “${t.title}”. ${KEEP_UP}`
+export const start = (room: Shared) => `Read the Hextrove team brief and start on my first task.${share(room)} ${KEEP_UP}`
 
-export const carryOn = (t: Task, from?: string) =>
-  `Read the Hextrove team brief, then carry on with ${t.id}, “${t.title}”${from ? `. ${from} was working on it` : ''}. It’s at ${t.progress}%.${t.note ? ` The last note says: “${t.note}${/[.!?]$/.test(t.note) ? '' : '.'}”` : ''} Get the latest code first, check what already works, and finish the rest without starting again. ${KEEP_UP}`
+export const startTask = (t: Task, room: Shared) => `Read the Hextrove team brief, then start on ${t.id}, “${t.title}”.${share(room)} ${KEEP_UP}`
+
+export const carryOn = (t: Task, room: Shared, from?: string) =>
+  `Read the Hextrove team brief, then carry on with ${t.id}, “${t.title}”${from ? `. ${from} was working on it` : ''}. It’s at ${t.progress}%.${t.note ? ` The last note says: “${t.note}${/[.!?]$/.test(t.note) ? '' : '.'}”` : ''}${share(room)}${room.repo && t.branch ? ` The code so far is on the branch ${t.branch}.` : ''} Get the latest code first, check what already works, and finish the rest without starting again. ${KEEP_UP}`

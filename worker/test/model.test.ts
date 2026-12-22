@@ -144,7 +144,7 @@ describe('plan', () => {
     expect(planWarnings(plan({ tasks: [t('Sam'), t('Riya', [0])] }), room.members)).toContain('Riya can’t start until someone else finishes.')
     expect(planWarnings(plan({ tasks: [t('Sam'), t('Sam'), t('Sam'), t('Riya')] }), room.members)).toContain('Sam has 3 tasks and Riya has 1.')
     expect(planWarnings(plan({ agreement: [], tasks: [t('Sam'), t('Riya'), t('')] }), room.members))
-      .toEqual(['1 task has no owner.', 'There is no agreement on how the parts fit together.'])
+      .toEqual(['1 task has no owner.', 'There is no agreement on how the parts fit together.', 'No task puts everyone’s parts together and runs the whole thing.'])
   })
 })
 

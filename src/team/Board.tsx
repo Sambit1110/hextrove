@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useCopy, type Act } from './api'
 import { Compose } from './Messages'
 import { Quiet, TakeOver } from './TakeOver'
+import { branchUrl } from './TeamCode'
 import { carryOn, startTask } from './prompts'
 import { Area, Button, Choice, Field, Input } from './ui'
 
@@ -123,7 +124,7 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
           {t.ownerId && !mine && (t.status === 'working' || t.status === 'stuck') && <Button onClick={onTake}>Take over</Button>}
           {writing !== 'yes' && <Button onClick={() => setWriting('yes')}>Ask about this</Button>}
           {mine && agent && t.status !== 'done' && (
-            <Button onClick={() => void copy(t.status === 'todo' ? startTask(t) : carryOn(t))}><span aria-live="polite">{copied ? 'Copied. Paste it to your agent' : 'Copy message for my agent'}</span></Button>
+            <Button onClick={() => void copy(t.status === 'todo' ? startTask(t, room) : carryOn(t, room))}><span aria-live="polite">{copied ? 'Copied. Paste it to your agent' : 'Copy message for my agent'}</span></Button>
           )}
         </div>
       )}
@@ -146,7 +147,7 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/65">
-        <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}</span>
+        <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}{room.repo && t.branch && <>, on <a href={branchUrl(room, t.branch)} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 hover:text-bone">{t.branch}</a></>}</span>
         {sure
           ? <span>Delete it? <Button kind="quiet" onClick={() => void act({ type: 'deleteTask', taskId: t.id })}>Delete</Button><Button kind="quiet" onClick={() => setSure(false)}>Keep</Button></span>
           : <Button kind="quiet" onClick={() => setSure(true)}>Delete task</Button>}
