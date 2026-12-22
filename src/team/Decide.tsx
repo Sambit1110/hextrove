@@ -21,9 +21,17 @@ export function Decide({ room, round, you, act }: { room: Room; round: Round; yo
     // on a phone the next question would otherwise start above the screen
     if ((top.current?.getBoundingClientRect().top ?? 0) < 0) top.current?.scrollIntoView()
   }
+  // your choice shows at once, without waiting for the room to save it
+  const [saving, setSaving] = useState<Record<string, number[] | undefined>>({})
+  const mine = (x: Question) => saving[x.id] ?? x.votes[you] ?? []
+  const pick = async (x: Question, options: number[]) => {
+    setSaving((s) => ({ ...s, [x.id]: options }))
+    await act({ type: 'vote', questionId: x.id, options })
+    setSaving((s) => (s[x.id] === options ? { ...s, [x.id]: undefined } : s))
+  }
   const waiting = room.members.filter((m) => !hasAnswered(round, m.id))
   const q = round.questions[step]
-  const done = (i: number) => (i < last ? !!round.questions[i].votes[you] : round.features.some((f) => f.votes.includes(you)))
+  const done = (i: number) => (i < last ? mine(round.questions[i]).length > 0 : round.features.some((f) => f.votes.includes(you)))
   return (
     <section ref={top} aria-label="Decide what to build" className="scroll-mt-4 rounded-2xl bg-bone p-5 text-soot sm:p-8">
       <nav aria-label="Questions" className="flex gap-1.5">
@@ -36,12 +44,12 @@ export function Decide({ room, round, you, act }: { room: Room; round: Round; yo
       </nav>
 
       {q
-        ? <Ask key={q.id} q={q} at={step} of={last} room={room} you={you} act={act} />
+        ? <Ask key={q.id} q={q} mine={mine(q)} at={step} of={last} room={room} you={you} act={act} onPick={(options) => void pick(q, options)} />
         : <Features room={room} round={round} you={you} act={act} />}
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         {step > 0 && <button type="button" className={light} onClick={() => go(step - 1)}>Back</button>}
-        {q && <button type="button" className={dark} onClick={() => go(step + 1)}>{q.votes[you] ? (step + 1 === last ? 'Next: features' : 'Next question') : 'Skip for now'}</button>}
+        {q && <button type="button" className={dark} onClick={() => go(step + 1)}>{mine(q).length ? (step + 1 === last ? 'Next: features' : 'Next question') : 'Skip for now'}</button>}
         <p role="status" className="text-[15px] text-graphite">
           {waiting.length === 0 ? 'Everyone has answered.' : waiting.length === room.members.length ? '' : `Still answering: ${names(waiting.map((m) => (m.id === you ? 'you' : m.name)))}.`}
         </p>
@@ -52,17 +60,9 @@ export function Decide({ room, round, you, act }: { room: Room; round: Round; yo
   )
 }
 
-function Ask({ q, at, of, room, you, act }: { q: Question; at: number; of: number; room: Room; you: string; act: Act }) {
+function Ask({ q, mine, at, of, room, you, act, onPick }: { q: Question; mine: number[]; at: number; of: number; room: Room; you: string; act: Act; onPick(options: number[]): void }) {
   const [own, setOwn] = useState('')
-  // shows the choice at once instead of waiting for the room to answer
-  const [draft, setDraft] = useState<number[] | null>(null)
-  const mine = draft ?? q.votes[you] ?? []
-  const toggle = async (i: number) => {
-    const options = q.many ? (mine.includes(i) ? mine.filter((x) => x !== i) : [...mine, i]) : [i]
-    setDraft(options)
-    await act({ type: 'vote', questionId: q.id, options })
-    setDraft((d) => (d === options ? null : d))
-  }
+  const toggle = (i: number) => onPick(q.many ? (mine.includes(i) ? mine.filter((x) => x !== i) : [...mine, i]) : [i])
   const add = async (e: FormEvent) => {
     e.preventDefault()
     if (own.trim() && await act({ type: 'addOption', questionId: q.id, label: own })) setOwn('')
@@ -82,7 +82,7 @@ function Ask({ q, at, of, room, you, act }: { q: Question; at: number; of: numbe
             const voters = mine.length ? who(i) : []
             return (
               <label key={i} className={cn('flex cursor-pointer gap-3 rounded-xl border px-4 py-3.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-soot', on ? 'border-soot bg-soot text-bone' : 'border-graphite/25 hover:border-soot')}>
-                <input type={q.many ? 'checkbox' : 'radio'} name={q.id} checked={on} onChange={() => void toggle(i)} className={cn('mt-1 size-4 shrink-0', on ? 'accent-bone' : 'accent-soot')} />
+                <input type={q.many ? 'checkbox' : 'radio'} name={q.id} checked={on} onChange={() => toggle(i)} className={cn('mt-1 size-4 shrink-0', on ? 'accent-bone' : 'accent-soot')} />
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-[17px] leading-snug">{o.label}</span>
                   {o.note && <span className={cn('mt-1 block break-words text-[15px] leading-snug', on ? 'text-bone/80' : 'text-graphite')}>{o.note}</span>}
