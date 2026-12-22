@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 /**
- * Links like hextrove.pages.dev/#connect: the browser looks for the section before React has
+ * Links like hextrove.com/#connect: the browser looks for the section before React has
  * built it, finds nothing and stays at the top. Once the page and fonts are ready, go there
  * ourselves, then check once more after late layout shifts (images, the intro loader).
  */

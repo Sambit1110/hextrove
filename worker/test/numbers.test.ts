@@ -5,7 +5,7 @@ import type { RoomView } from '../src/model'
 import type { TeamRoom } from '../src/room'
 
 const H = 3_600_000
-const site = 'https://hextrove.pages.dev'
+const site = 'https://hextrove.com'
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
   exports.default.fetch(new Request(`https://api.test${path}`, { method: 'POST', body: JSON.stringify(body), headers }))
 const total = async (what: string) => (await env.NUMBERS.prepare('SELECT coalesce(sum(n), 0) AS n FROM counts WHERE what = ?').bind(what).first<{ n: number }>())!.n

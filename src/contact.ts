@@ -1,3 +1,4 @@
+import { moving } from './lib/moved'
 import '@fontsource/marcellus/latin-400.css'
 import '@fontsource-variable/geist/wght.css'
 import './index.css'
@@ -29,4 +30,4 @@ form.addEventListener('submit', async (e) => {
   button.textContent = 'Send'
 })
 
-countVisit('contact')
+if (!moving) countVisit('contact')

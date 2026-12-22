@@ -1,3 +1,4 @@
+import { moving } from '../lib/moved'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/marcellus/latin-400.css'
@@ -6,6 +7,6 @@ import '../index.css'
 import More from './More'
 import { countVisit } from '../lib/visit'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><More /></StrictMode>)
+if (!moving) createRoot(document.getElementById('root')!).render(<StrictMode><More /></StrictMode>)
 
-countVisit('hexdrop')
+if (!moving) countVisit('hexdrop')

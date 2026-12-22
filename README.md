@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://hextrove.pages.dev">
+  <a href="https://hextrove.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
       <img src=".github/assets/logo-light.png" alt="Hextrove" width="320">
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hextrove.pages.dev"><img alt="Live site" src="https://img.shields.io/badge/live-hextrove.pages.dev-151413?style=flat-square"></a>
+  <a href="https://hextrove.com"><img alt="Live site" src="https://img.shields.io/badge/live-hextrove.com-151413?style=flat-square"></a>
   <img alt="Lighthouse desktop 100" src="https://img.shields.io/badge/lighthouse-100%20desktop%20%C2%B7%2097%20mobile-151413?style=flat-square">
   <img alt="Cloudflare Pages" src="https://img.shields.io/badge/hosted%20on-Cloudflare%20Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hextrove.pages.dev"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://hextrove.com"><b>Website</b></a> &nbsp;·&nbsp;
   <a href="#team-rooms"><b>Team rooms</b></a> &nbsp;·&nbsp;
   <a href="#putting-it-online"><b>Put it online</b></a> &nbsp;·&nbsp;
   <a href="#hexdrop"><b>Hexdrop</b></a> &nbsp;·&nbsp;
@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hextrove.pages.dev"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a hackathon table at dusk with two agents passing a message, under the headline Finish the hackathon" width="100%"></a>
+  <a href="https://hextrove.com"><img src=".github/assets/hero.jpg" alt="The Hextrove website: a hackathon table at dusk with two agents passing a message, under the headline Finish the hackathon" width="100%"></a>
 </p>
 
 ---
@@ -70,11 +70,11 @@ An agent hears about new messages the next time it uses the room, because every 
 
 ## Hexdrop
 
-Hextrove also makes one free app. [Hexdrop](https://github.com/Sambit1110/hexdrop) turns files into what you need: exam form packs, clean PDFs, passport photos and more. It works offline on Mac, Windows and Linux. [Get it here](https://hextrove.pages.dev/more/).
+Hextrove also makes one free app. [Hexdrop](https://github.com/Sambit1110/hexdrop) turns files into what you need: exam form packs, clean PDFs, passport photos and more. It works offline on Mac, Windows and Linux. [Get it here](https://hextrove.com/more/).
 
 ## The website
 
-This repository is the source of [hextrove.pages.dev](https://hextrove.pages.dev).
+This repository is the source of [hextrove.com](https://hextrove.com).
 
 - **A front page that lives through a night.** A hackathon table, rendered in 3D once for each light in it. The browser adds the lights up live, so dusk, 3 am and sunrise all come from the same 200 KB of pictures.
 - **An example night** you can drag through, drawn with the same components as a real room.
@@ -158,7 +158,7 @@ npx wrangler login
 npm run deploy
 ```
 
-The first deploy also creates a small database for daily totals and messages from the contact page. It prints an address such as `https://hextrove-team.<you>.workers.dev`. If the site isn’t at `https://hextrove.pages.dev`, add its address to `SITE_ORIGINS` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc) first.
+The first deploy also creates a small database for daily totals and messages from the contact page. It prints an address such as `https://hextrove-team.<you>.workers.dev`. If you’re running your own copy, change three things first: put your site’s address in `SITE_ORIGINS` and remove `routes` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc), then set `HOME` and `OLD` in [`src/lib/moved.ts`](src/lib/moved.ts).
 
 **2. The site** is on Cloudflare Pages and deploys on every push to `main`.
 
@@ -208,7 +208,7 @@ The website's code is released under the [MIT License](LICENSE). Fonts and icons
 
 <p align="center">
   <br>
-  <a href="https://hextrove.pages.dev">
+  <a href="https://hextrove.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
       <img src=".github/assets/logo-light.png" alt="Hextrove" width="140">

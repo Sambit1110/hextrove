@@ -38,7 +38,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const { pathname } = new URL(request.url)
   const at = `${request.method} ${pathname}`
 
-  if (at === 'GET /') return new Response('Hextrove team rooms. Start one at https://hextrove.pages.dev/team/\n')
+  if (at === 'GET /') return new Response('Hextrove team rooms. Start one at https://hextrove.com/team/\n')
 
   if (pathname === '/mcp') {
     const key = bearer(request)

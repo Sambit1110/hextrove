@@ -5,7 +5,7 @@ import type { Plan, RoomView } from '../src/model'
 import type { TeamRoom } from '../src/room'
 
 const H = 3_600_000
-const site = 'https://hextrove.pages.dev'
+const site = 'https://hextrove.com'
 const call = (method: string, path: string, body?: unknown, key?: string, headers: Record<string, string> = {}) =>
   exports.default.fetch(new Request(`https://api.test${path}`, {
     method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),

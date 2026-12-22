@@ -3,6 +3,9 @@
   "name": "hextrove-team",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "rooms.hextrove.com", "custom_domain": true }],
+  // Agents connected before the move still use the old workers.dev address.
+  "workers_dev": true,
   // Errors only. Request logs would include the room key that opens a live connection.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "durable_objects": {
@@ -24,7 +27,7 @@
     { "name": "KEY_LIMIT", "namespace_id": "4105", "simple": { "limit": 300, "period": 60 } }
   ],
   "vars": {
-    "SITE_ORIGINS": "https://hextrove.pages.dev",
+    "SITE_ORIGINS": "https://hextrove.com,https://hextrove.pages.dev",
     "AI_PLANS_PER_DAY": "50"
   }
   // Optional: npx wrangler secret put ANTHROPIC_API_KEY
