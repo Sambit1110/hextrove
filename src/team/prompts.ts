@@ -18,3 +18,6 @@ export const startTask = (t: Task, room: Shared) => `Read the Hextrove team brie
 
 export const carryOn = (t: Task, room: Shared, from?: string) =>
   `Read the Hextrove team brief, then carry on with ${t.id}, “${t.title}”${from ? `. ${from} was working on it` : ''}. It’s at ${t.progress}%.${t.note ? ` The last note says: “${t.note}${/[.!?]$/.test(t.note) ? '' : '.'}”` : ''}${share(room)}${room.repo && t.branch ? ` The code so far is on the branch ${t.branch}.` : ''} Get the latest code first, check what already works, and finish the rest without starting again. ${KEEP_UP}`
+
+export const writeSubmission = ({ repo }: Shared) =>
+  `Write our hackathon submission. Read it with read_submission first, then get the latest code${repo ? ` from main in ${repo.url}` : ''} and run it, so you know what really works. Draft it with write_submission: the project description and a demo script, using only what works. Put what you couldn’t check in its check list for us, not in the write-up. Then bring the README up to date so a judge can understand the project and run it${repo ? ', and push that the way the team brief says' : ''}. Don’t change how the app works, and don’t hand anything in. We’ll do that.`

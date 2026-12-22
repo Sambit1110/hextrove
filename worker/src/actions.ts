@@ -1,4 +1,5 @@
 import * as z from 'zod/v4'
+import { DRAFTED, KIT, KIT_KEYS, type KitKey } from './kit'
 import { LIMITS, MEMORY_KINDS, MESSAGE_KINDS, STATUSES, type Action } from './model'
 
 /**
@@ -43,6 +44,12 @@ export const agentQuestionsSchema = z.object({
   })).min(3).max(LIMITS.questions).describe('6 to 8 questions, most important first. Cover: who exactly it’s for and in what moment; the one thing the demo shows; website, phone app or something else; the approach and tools, matched to the skills in the team list; what’s real and what’s made-up data; what makes it stand out to the judges; and what to leave out.'),
 })
 
+/** What an agent drafts for the submission. Too long is refused, because a cut-off sentence would be handed in. */
+export const agentKitSchema = z.object({
+  ...Object.fromEntries(DRAFTED.map((k) => [k, z.string().max(KIT[k].max).optional().describe(`${KIT[k].label}. ${KIT[k].hint}`)])) as Record<(typeof DRAFTED)[number], z.ZodOptional<z.ZodString>>,
+  check: z.array(z.string().max(300)).max(12).describe('What a person still has to do or confirm before handing this in, most important first, each in one short sentence that says what to do. Not a report of what you did. Include what you couldn’t run, claims you only have someone’s word for, numbers without a source, and anything the hackathon’s rules ask for that’s missing. Empty if nothing is left.'),
+})
+
 const memberId = z.string().max(20)
 const taskId = z.string().max(20)
 
@@ -66,6 +73,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('dismissPlan') }),
   z.object({ type: z.literal('takeOver'), taskId }),
   z.object({ type: z.literal('setRepo'), url: z.string() }),
+  z.object({ type: z.literal('writeKit'), parts: z.partialRecord(z.enum(KIT_KEYS as [KitKey, ...KitKey[]]), z.string()), doubts: z.array(z.string()).max(12).optional(), was: z.number().optional() }),
+  z.object({ type: z.literal('clearDoubt'), doubtId: z.string().max(20) }),
   z.object({ type: z.literal('askTeam'), questions: z.array(z.object({
     text: z.string(), why: z.string().optional(), many: z.boolean().optional(), options: z.array(z.object({ label: z.string(), note: z.string().optional() })),
   })) }),

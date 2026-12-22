@@ -193,7 +193,7 @@ describe('coding agents', () => {
     const hello = await rpc(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })
     expect(hello.body.result.instructions).toContain('team_brief')
     const tools = (await rpc(key, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
-    expect(tools.sort()).toEqual(['add_task', 'ask_team', 'check_messages', 'hand_off', 'propose_plan', 'remember', 'reply', 'search_memory', 'send_message', 'team_brief', 'update_task'])
+    expect(tools.sort()).toEqual(['add_task', 'ask_team', 'check_messages', 'hand_off', 'propose_plan', 'read_submission', 'remember', 'reply', 'search_memory', 'send_message', 'team_brief', 'update_task', 'write_submission'])
   })
   it('needs a working key', async () => {
     expect((await rpc(undefined, 'tools/list')).status).toBe(401)
@@ -215,6 +215,19 @@ describe('coding agents', () => {
     expect((await tool(sam.key, 'check_messages')).text).toContain('Riya’s agent, just now: Fixed, pull main')
     expect((await tool(sam.key, 'check_messages')).text).toBe('No new messages.')
     expect((await tool(sam.key, 'send_message', { kind: 'question', to: 'Zed', text: 'hi' })).isError).toBe(true)
+  })
+  it('drafts the submission for people to correct', async () => {
+    const { key } = await start()
+    expect((await tool(key, 'read_submission')).text).toContain('- pitch: empty')
+    expect((await tool(key, 'write_submission', { pitch: 'Draft', how: 'Draft', check: ['Is it live?'] })).text).toContain('Nothing has been handed in')
+    const { room } = (await act(key, { type: 'view' })).body
+    expect(room.kit!.doubts[0].text).toBe('Is it live?')
+    await act(key, { type: 'writeKit', parts: { pitch: 'Ours' }, was: room.kit!.parts.pitch!.at })
+    expect((await tool(key, 'write_submission', { pitch: 'Again', check: [] })).text).toContain('a person wrote it: pitch')
+    expect((await act(key, { type: 'view' })).body.room.kit!.parts.pitch!.text).toBe('Ours')
+    // a cut-off sentence would be handed in, so too long is refused
+    expect((await tool(key, 'write_submission', { pitch: 'x'.repeat(201), check: [] })).isError).toBe(true)
+    expect((await act(key, { type: 'writeKit', parts: { nope: 'x' } })).status).toBe(400)
   })
   it('waits for an answer, and stops waiting when the person is removed', async () => {
     const sam = await start()

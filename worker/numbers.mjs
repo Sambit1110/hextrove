@@ -23,6 +23,7 @@ line('Agents connected', of('agent_connected'))
 line('Question rounds finished', of('questions_finished'))
 line('Plans accepted', of('plan_accepted'))
 line('GitHub links added', of('repo_added'))
+line('Submissions drafted', of('submission_drafted'))
 line('Tasks taken over', of('task_taken_over'))
 line('Rooms still used near the deadline', of('used_near_deadline'))
 

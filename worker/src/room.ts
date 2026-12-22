@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
+import { clearDoubt, kitNotes, writeKit } from './kit'
 import { hash, makeInvite, makeKey, newInvite, newSecret } from './keys'
 import {
   DAY, LIMITS, RoomError, acceptPlan, addFeature, addMember, addOption, addTask, askTeam, briefing, clearRound, createRoom, deleteTask, dismissPlan, editRoom, finishRound, forget, inbox, markRead, member,
@@ -79,6 +80,7 @@ export class TeamRoom extends DurableObject<Env> {
   }
 
   async act(secret: string, via: Actor['via'], a: Action): Promise<Result<RoomView>> {
+    let drafted = false
     const r = await this.change(secret, via, (s, by, now) => {
       const { room } = s
       switch (a.type) {
@@ -98,6 +100,13 @@ export class TeamRoom extends DurableObject<Env> {
         case 'dismissPlan': dismissPlan(room, by); break
         case 'takeOver': takeOver(room, by, a.taskId, now); break
         case 'setRepo': setRepo(room, by, a.url, now); break
+        case 'writeKit': {
+          const had = !!room.kit
+          writeKit(room, by, a, now)
+          drafted = !had && !!room.kit
+          break
+        }
+        case 'clearDoubt': clearDoubt(room, by, a.doubtId); break
         case 'askTeam': askTeam(room, by, a.questions, now); break
         case 'vote': vote(room, by, a.questionId, a.options); break
         case 'addOption': addOption(room, by, a.questionId, a.label); break
@@ -121,6 +130,7 @@ export class TeamRoom extends DurableObject<Env> {
     const counted = ({ acceptPlan: 'plan_accepted', finishRound: 'questions_finished', takeOver: 'task_taken_over' } as const)[a.type as string]
     if (r.ok && counted) this.count(counted)
     if (r.ok && a.type === 'setRepo' && a.url.trim()) this.count('repo_added')
+    if (r.ok && drafted) this.count('submission_drafted')
     return r
   }
 
@@ -156,6 +166,13 @@ export class TeamRoom extends DurableObject<Env> {
       const now = Date.now()
       const found = searchMemory(s.room, query).map((m) => memoryLine(s.room, m, now)).join('\n')
       return (found || 'Nothing about that yet.') + nudge(s.room, by.memberId)
+    })
+  }
+
+  async notes(secret: string): Promise<Result<string>> {
+    return this.attempt(async () => {
+      const { s, by } = await this.enter(secret, 'agent')
+      return kitNotes(s.room, by.memberId, Date.now()) + nudge(s.room, by.memberId)
     })
   }
 

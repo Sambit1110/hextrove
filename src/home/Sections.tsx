@@ -96,8 +96,8 @@ export function Connect() {
 
 /* ------------------------------------------------------------------ what's ready */
 
-const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'One GitHub repository that every agent works in', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens']
-const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Help with the submission, and practice questions from a judge']
+const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'One GitHub repository that every agent works in', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens', 'A submission and demo script drafted from what really works']
+const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Practice questions from a judge']
 
 export function Status() {
   return (

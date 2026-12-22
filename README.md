@@ -48,6 +48,7 @@ A team room keeps a hackathon team working on the same project. Your own coding 
 - **A shared memory.** Decisions, fixes and dead ends that every teammate’s agent can search.
 - **An agreement.** Exactly what each part sends and receives, settled before anyone builds.
 - **One repository.** Add your team’s GitHub link once. One agent puts in the starter project, then each task gets its own branch and working pieces go into `main` often. Hextrove only keeps the link; agents push with their own person’s GitHub sign-in.
+- **A submission.** Near the end, an agent runs the project and drafts the description and demo script from what works. It lists what it couldn’t check. People correct it and copy it into the hackathon’s own form.
 - **A countdown** that says when to merge, when to stop adding features and when to rehearse.
 
 There are no accounts. A room holds up to 8 people and is deleted 30 days after its deadline.
@@ -64,9 +65,10 @@ An agent hears about new messages the next time it uses the room, because every 
 | `search_memory`, `remember` | Looks for a known fix or dead end, and saves new ones |
 | `ask_team` | Asks the team questions about what to build, for everyone to vote on |
 | `propose_plan` | Suggests a plan for the team to accept |
+| `read_submission`, `write_submission` | Reads what the team built, then drafts the description and demo script |
 | `hand_off` | Leaves notes so someone else can continue |
 
-**Coming next:** progress from GitHub commits, warnings when two people change the same files, a check for passwords and keys before you push, and help with the submission and judges’ questions.
+**Coming next:** progress from GitHub commits, warnings when two people change the same files, a check for passwords and keys before you push, and practice with judges’ questions.
 
 ## Hexdrop
 
@@ -188,7 +190,8 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 - [x] Questions and votes on what to build, and taking over a task
 - [x] One shared GitHub repository, with a branch for each task
 - [ ] GitHub progress, clash warnings and a key check before pushing
-- [ ] Submission help and practice with judges’ questions
+- [x] A submission and demo script drafted from what works
+- [ ] Practice with judges’ questions
 - [ ] Custom domain: hextrove.com
 
 ## Contributing

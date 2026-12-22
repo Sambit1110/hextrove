@@ -3,6 +3,8 @@
  * the Durable Object passes the time in and saves what comes back. The website imports this file too.
  */
 
+import type { Kit, KitKey } from './kit'
+
 export const LIMITS = {
   members: 8, tasks: 60, memories: 300, aiPlans: 5, planTasks: 24, agreements: 20, messages: 200, replies: 20,
   /** All message text together, so a room always stays small enough to save and send. */
@@ -136,6 +138,8 @@ export interface Room {
   proposal: Proposal | null
   round: Round | null
   repo: Repo | null
+  /** The write-up and demo script the team hands in. */
+  kit: Kit | null
   aiPlansUsed: number
   nextId: number
   version: number
@@ -153,7 +157,7 @@ export class RoomError extends Error {
 
 /* ------------------------------------------------------------------ helpers */
 
-const clean = (s: unknown, max: number) =>
+export const clean = (s: unknown, max: number) =>
   String(s ?? '')
     .replace(/[\u2028\u2029]/g, '\n')
     // characters nobody can see but an agent would read, or that reorder text. The joiners stay: Indian scripts and emoji need them
@@ -163,7 +167,7 @@ const clean = (s: unknown, max: number) =>
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ').trim().slice(0, max)
 
 /** Names and titles: one line, so they can't pass for a heading or a new entry when an agent reads them. */
-const cleanLine = (s: unknown, max: number) => clean(String(s ?? '').replace(/[\n\u2028\u2029]+/g, ' '), max)
+export const cleanLine = (s: unknown, max: number) => clean(String(s ?? '').replace(/[\n\u2028\u2029]+/g, ' '), max)
 
 /** What a name looks like to a person, for telling whether two are the same. */
 const looks = (name: string) => name.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
@@ -214,7 +218,7 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
     brief: clean(input.brief, LIMITS.brief),
     startsAt: now, endsAt,
     goal: '', inScope: [], outOfScope: [], agreement: [],
-    members: [], tasks: [], memory: [], messages: [], proposal: null, round: null, repo: null,
+    members: [], tasks: [], memory: [], messages: [], proposal: null, round: null, repo: null, kit: null,
     aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }
@@ -468,6 +472,7 @@ export function upgrade(room: Room): Room {
   room.messages ??= []
   room.round ??= null
   room.repo ??= null
+  room.kit ??= null
   for (const m of room.members) m.readUpTo ??= 0
   return room
 }
@@ -859,6 +864,8 @@ export type Action =
   | { type: 'dismissPlan' }
   | { type: 'takeOver'; taskId: string }
   | { type: 'setRepo'; url: string }
+  | { type: 'writeKit'; parts: Partial<Record<KitKey, string>>; doubts?: string[]; was?: number }
+  | { type: 'clearDoubt'; doubtId: string }
   | { type: 'askTeam'; questions: NewQuestion[] }
   | { type: 'vote'; questionId: string; options: number[] }
   | { type: 'addOption'; questionId: string; label: string }
@@ -893,7 +900,7 @@ export function view(room: Room, you: string, invite: string, aiPlanning: boolea
 
 const ago = (ms: number) => (ms < 60_000 ? 'just now' : `${span(ms)} ago`)
 /** Indents what people wrote, so a line inside it can't pass for a heading or someone else's message. */
-const inside = (s: string, by = '  ') => s.replace(/\n/g, `\n${by}`)
+export const inside = (s: string, by = '  ') => s.replace(/\n/g, `\n${by}`)
 const LABEL: Record<MemoryKind, string> = { decision: 'Decision', dead_end: 'Dead end', fix: 'Fix', note: 'Note', handoff: 'Handoff' }
 
 export function memoryLine(room: Room, m: Memory, now: number): string {
@@ -983,6 +990,9 @@ export function briefing(room: Room, memberId: string, now: number): string {
       ? mine.flatMap((t) => [taskLine(room, t, now), ...(t.detail ? [`  ${inside(t.detail)}`] : [])])
       : ['Nothing open. Pick a free task from the board, or ask who needs help.']),
     ...part('Messages for you', inbox(room, me.id, now).split('\n').filter(Boolean)),
+    ...part('Submission', room.kit
+      ? ['There is a draft. Use read_submission before you change it.']
+      : next?.id === 'rehearse' || next?.id === 'deadline' ? ['Nobody has drafted it yet. If your user asks you to, start with read_submission.'] : []),
     ...part('Board', room.tasks.map((t) => taskLine(room, t, now))),
     ...part('Decisions, fixes and dead ends', recent(['decision', 'fix', 'dead_end'], 15).map((m) => memoryLine(room, m, now))),
     ...part('Latest handoffs', recent(['handoff'], 3).map((m) => memoryLine(room, m, now))),

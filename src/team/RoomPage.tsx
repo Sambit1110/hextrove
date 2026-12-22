@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { kitStory } from '../../worker/src/kit'
 import { setupTask, waitingOn, type Room } from '../../worker/src/model'
 import { AddTask, Board } from './Board'
 import { Connect } from './Connect'
@@ -8,6 +9,7 @@ import { Messages } from './Messages'
 import { NightLine, skyAt } from './NightLine'
 import { People } from './People'
 import { Agreement, PlanMaker, PlanReview, PlanSummary } from './Plan'
+import { CopyWriteUp, Submission, timeToSubmit } from './Submission'
 import { TeamCode, TeamCodeSetup } from './TeamCode'
 import { useAlerts } from './alerts'
 import { TOO_MANY, dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
@@ -101,6 +103,10 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
         <Strip title="Next for the team: one place for your code" text="Add a GitHub repository before anyone builds, so every agent works on the same project."><Button kind="main" onClick={() => setDialog('code')}>Add GitHub link</Button></Strip>
       )}
       <NextUp room={room} you={you} />
+      {!!room.goal && timeToSubmit(room, now) && (room.kit && kitStory(room.kit)
+        ? <Strip title="Your submission is drafted" text="Read it through, check what’s listed, then copy it into your hackathon’s form."><Button kind="main" onClick={toSubmission}>Go to the submission</Button></Strip>
+        : <Strip title="Next for the team: write the submission" text={me?.agentSeenAt ? 'One person does this. Your agent drafts it from what works, then everyone reads it.' : 'One person does this, before the last hour.'}>{me?.agentSeenAt ? <CopyWriteUp room={room} kind="main" /> : <Button kind="main" onClick={toSubmission}>Go to the submission</Button>}</Strip>
+      )}
 
       <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="space-y-12">
@@ -109,6 +115,7 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
             <AddTask room={room} you={you} act={act} />
           </Section>
           <Agreement room={room} act={act} />
+          <div id="submission" className="scroll-mt-6"><Submission room={room} you={you} act={act} /></div>
         </div>
         <div className="space-y-12">
           <PlanSummary room={room} onPlan={() => setDialog('plan')} onDecide={() => setDialog('decide')} />
@@ -127,6 +134,8 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
     </Problem.Provider>
   )
 }
+
+const toSubmission = () => document.getElementById('submission')?.scrollIntoView()
 
 /** The plan is in and your agent is connected: the one thing left is telling it to begin. */
 function NextUp({ room, you }: { room: Room; you: string }) {
