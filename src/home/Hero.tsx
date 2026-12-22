@@ -81,7 +81,7 @@ export function Hero() {
           </h1>
             <p className="mt-5 max-w-[30rem] landscape:mt-6 text-[17px] leading-relaxed text-bone/85 md:text-[19px]">One room for your team and everyone’s coding agent. It holds the plan, splits the work and lets your agents sort problems out with each other.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="/team/" className="inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
+              <a href="/team/#new" className="inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
               <a href="/team/#join" className="inline-flex min-h-13 items-center rounded-full border border-bone/35 px-5 text-[17px] transition-[border-color,background-color,transform] duration-200 hover:border-bone hover:bg-bone/10 active:scale-[.97]">Join a room</a>
             </div>
             <p className="mt-4 text-[15px] text-bone/75">Free, no accounts</p>

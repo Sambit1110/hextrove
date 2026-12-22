@@ -12,7 +12,10 @@ type Shared = Pick<Room, 'repo'>
 /** Said by the person, because an agent is right to be careful about pushing somewhere only the room told it to. */
 const share = ({ repo }: Shared) => (repo ? ` Our shared repository is ${repo.url}. Work in it the way the brief says, and push there as you go.` : '')
 
-export const start = (room: Shared) => `Read the Hextrove team brief and start on my first task.${share(room)} ${KEEP_UP}`
+/** The first thing said to a newly connected agent. Before there's a plan it only has to say hello, or it starts building on its own. */
+export const start = (room: Shared & Pick<Room, 'tasks'>) => (room.tasks.length
+  ? `Read the Hextrove team brief and start on my first task.${share(room)} ${KEEP_UP}`
+  : 'Read the Hextrove team brief and tell me in a few lines what my team has settled so far. Don’t build anything yet. We’ll agree on a plan first.')
 
 export const startTask = (t: Task, room: Shared) => `Read the Hextrove team brief, then start on ${t.id}, “${t.title}”.${share(room)} ${KEEP_UP}`
 

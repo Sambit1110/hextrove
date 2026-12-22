@@ -25,6 +25,7 @@ interface Props {
 export function Enter({ invite, joining, onJoining, rooms, onIn }: Props) {
   const join = !!invite || joining
   const [link, setLink] = useState('')
+  const [openedAt] = useState(() => Date.now())
   const [localHour] = useState(() => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 })
   const hour = useRef(localHour)
   const [room, setRoom] = useState(() => ({ name: '', event: '', endsAt: toLocalInput(defaultDeadline()) }))
@@ -61,7 +62,7 @@ export function Enter({ invite, joining, onJoining, rooms, onIn }: Props) {
       <Scene hour={hour} room={board} poster="dusk" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,#151413_0%,rgba(21,20,19,.55)_45%,rgba(21,20,19,.45)_100%)] lg:bg-[linear-gradient(90deg,rgba(14,14,15,.82)_0%,rgba(14,14,15,.45)_45%,rgba(14,14,15,.3)_100%)]" />
     </div>
-    <div className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 pb-12 pt-32 md:px-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[1fr_31rem] lg:items-center lg:py-10">
+    <div className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 pb-12 pt-16 md:px-8 md:pt-28 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[1fr_31rem] lg:items-center lg:py-10">
       <div>
         <h1 className="font-display text-[clamp(2.9rem,6.4vw,6rem)] leading-[.96] tracking-[-.015em]">{join ? 'Join your team' : 'Start a team room'}</h1>
         <p className="mt-6 max-w-sm text-[18px] leading-relaxed text-bone/85">
@@ -73,7 +74,7 @@ export function Enter({ invite, joining, onJoining, rooms, onIn }: Props) {
           <div className="mt-10">
             <h2 className="text-bone/70">Your rooms on this device</h2>
             <ul className="mt-2">{rooms.map((r) => (
-              <li key={r.key}><button type="button" onClick={() => onIn(r.key)} className="py-1.5 text-left text-[17px] underline decoration-bone/30 underline-offset-4 hover:decoration-bone">{r.name}</button></li>
+              <li key={r.key}><button type="button" onClick={() => onIn(r.key)} className="py-1.5 text-left text-[17px] underline decoration-bone/30 underline-offset-4 hover:decoration-bone">{r.name}{r.event && `, ${r.event}`}</button>{r.endsAt && r.endsAt < openedAt && <span className="text-bone/65"> (finished)</span>}</li>
             ))}</ul>
           </div>
         )}
@@ -94,7 +95,7 @@ export function Enter({ invite, joining, onJoining, rooms, onIn }: Props) {
         {!join && (
           <>
             <Field label="Team name">{(id) => <Input id={id} required maxLength={LIMITS.name} value={room.name} onChange={(e) => setRoom({ ...room, name: e.target.value })} autoComplete="off" />}</Field>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
               <Field label="Hackathon (optional)">{(id) => <Input id={id} maxLength={LIMITS.title} value={room.event} onChange={(e) => setRoom({ ...room, event: e.target.value })} autoComplete="off" />}</Field>
               <Field label="When do you submit?">{(id) => <Input id={id} type="datetime-local" required value={room.endsAt} onChange={(e) => setRoom({ ...room, endsAt: e.target.value })} />}</Field>
             </div>

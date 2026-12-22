@@ -3,7 +3,7 @@ import { Apple } from 'lucide-react'
 import { HexdropWindow } from '@/components/HexdropWindow'
 import { Chrome, Footer } from '@/components/Story'
 
-const ROOM = { href: '/team/', label: 'Start a team room' }
+const ROOM = { href: '/team/#new', label: 'Start a team room' }
 const RELEASE = 'https://github.com/Sambit1110/hexdrop/releases/latest/download'
 /** Windows installs from the Microsoft Store, so there is no SmartScreen warning. */
 const STORE = 'https://apps.microsoft.com/detail/9NHS0G8HGT2L'

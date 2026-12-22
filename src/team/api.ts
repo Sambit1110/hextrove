@@ -39,7 +39,7 @@ export const deleteRoom = (key: string) => call<{ deleted: true }>('DELETE', '/a
 
 /* ------------------------------------------------------------------ keys kept in this browser */
 
-export interface SavedRoom { key: string; name: string }
+export interface SavedRoom { key: string; name: string; event?: string; endsAt?: number }
 const STORE = 'hx-rooms'
 
 export const roomIdOf = (keyOrInvite: string) => keyOrInvite.replace(/^hx_/, '').slice(0, 12)
@@ -192,12 +192,31 @@ export function useNow(every = 15_000) {
   return now
 }
 
+function copyOldWay(text: string): boolean {
+  const box = document.createElement('textarea')
+  const from = document.activeElement
+  box.value = text
+  box.style.cssText = 'position:fixed;opacity:0'
+  // everything outside an open dialog can't be selected
+  const home = document.querySelector('dialog[open]') ?? document.body
+  home.append(box)
+  box.select()
+  let ok = false
+  try { ok = document.execCommand('copy') } catch { /* not allowed either */ }
+  box.remove()
+  if (from instanceof HTMLElement) from.focus({ preventScroll: true })
+  return ok
+}
+
 export function useCopy() {
   const [copied, setCopied] = useState<string | null>(null)
   const timer = useRef(0)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const copy = async (text: string, id = text) => {
-    try { await navigator.clipboard.writeText(text) } catch { return }
+    try { await navigator.clipboard.writeText(text) } catch {
+      // some apps open links in a browser of their own that refuses this, so fall back to the old way, then to showing the text
+      if (!copyOldWay(text)) { window.prompt('Copy this:', text); return }
+    }
     setCopied(id)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setCopied(null), 1800)

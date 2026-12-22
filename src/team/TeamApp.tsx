@@ -41,6 +41,9 @@ export default function TeamApp() {
   useEffect(() => {
     if (place.at === 'room') history.replaceState(null, '', `#room=${roomIdOf(place.key)}`)
   }, [place])
+  // a different screen starts at its top, not where the last one was left; switching between start and join stays put
+  const screen = place.at === 'room' ? place.key : 'enter'
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
 
   const enter = (joining: boolean) => {
     history.replaceState(null, '', joining ? '#join' : '#new')

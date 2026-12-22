@@ -137,9 +137,12 @@ export function PlanMaker({ view, act, draftPlan, onClose }: { view: RoomView; a
   )
 }
 
+const plain = 'min-h-11 rounded-full border border-graphite/40 px-5 transition-colors hover:border-soot'
+
 /** A plan waiting for the team. Nothing reaches the board until a person accepts it. */
 export function PlanReview({ proposal, room, warnings, act }: { proposal: Proposal; room: Room; warnings: string[]; act: Act }) {
   const [busy, setBusy] = useState(false)
+  const [sure, setSure] = useState(false)
   const { plan } = proposal
   const who = room.members.find((m) => m.id === proposal.by.memberId)?.name
   const owners = [...room.members.map((m) => m.name), '']
@@ -198,8 +201,14 @@ export function PlanReview({ proposal, room, warnings, act }: { proposal: Propos
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <button type="button" disabled={busy} onClick={() => void accept()} className="min-h-11 rounded-full bg-soot px-6 text-bone transition-colors hover:bg-black disabled:opacity-50">Accept plan</button>
-        <button type="button" onClick={() => void act({ type: 'dismissPlan' })} className="min-h-11 rounded-full border border-graphite/40 px-5 transition-colors hover:border-soot">Dismiss</button>
-        {replaces > 0 && <p className="text-sm text-graphite">Replaces {replaces === 1 ? 'the 1 task' : `the ${replaces} tasks`} nobody has started. Work under way stays.</p>}
+        {sure ? (
+          <span role="group" aria-label="Throw this plan away?" className="flex flex-wrap items-center gap-2 text-[15px]">
+            <span className="px-1">Throw this plan away for everyone?</span>
+            <button type="button" autoFocus onClick={() => void act({ type: 'dismissPlan' })} className={plain}>Throw away</button>
+            <button type="button" onClick={() => setSure(false)} className={plain}>Keep it</button>
+          </span>
+        ) : <button type="button" onClick={() => setSure(true)} className={plain}>Dismiss</button>}
+        {!sure && replaces > 0 && <p className="text-sm text-graphite">Replaces {replaces === 1 ? 'the 1 task' : `the ${replaces} tasks`} nobody has started. Work under way stays.</p>}
       </div>
     </section>
   )

@@ -26,7 +26,6 @@ export function Messages({ room, you, now, act, alerts }: { room: Room; you?: st
       <p className="text-[15px] text-bone/60">{act ? 'For anything that affects the project. Your teammates’ agents read these too.' : 'People and their agents report problems, ask and answer here.'}</p>
       {alerts?.notifying === 'off' && <Button kind="quiet" className="-ml-3" onClick={() => void alerts.setNotifying(true)}>Notify me about new ones</Button>}
       {alerts?.notifying === 'on' && <Button kind="quiet" className="-ml-3" onClick={() => void alerts.setNotifying(false)}>Stop notifying me</Button>}
-      {alerts?.notifying === 'blocked' && <p className="mt-1 text-sm text-bone/60">Notifications are blocked in your browser’s settings for this site.</p>}
       {act && writing && <Compose room={room} you={you} act={act} onDone={() => setWriting(false)} />}
       <ul ref={alerts?.ref} className="mt-4 min-h-px space-y-2">
         <AnimatePresence initial={false} mode="popLayout">

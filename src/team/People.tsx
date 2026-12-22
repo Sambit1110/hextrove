@@ -5,7 +5,7 @@ import { toLocalInput } from './time'
 import { Button, CopyBlock, Dialog, Field, Input } from './ui'
 
 /** People and everything that is set once: invites, the deadline, leaving and deleting. */
-export function People({ view, myKey, act, onNewKey, onClose }: { view: RoomView; myKey: string; act: Act; onNewKey(key: string): void; onClose(): void }) {
+export function People({ view, myKey, act, blocked, onNewKey, onClose }: { view: RoomView; myKey: string; act: Act; blocked: boolean; onNewKey(key: string): void; onClose(): void }) {
   const { room, you } = view
   const lead = room.members.find((m) => m.id === you)?.lead
   const [sure, setSure] = useState<string | null>(null)
@@ -55,6 +55,8 @@ export function People({ view, myKey, act, onNewKey, onClose }: { view: RoomView
           <div className="-ml-3 mt-1">{ask('key', 'Replace my link', 'Your old link and your agent will stop working.', () => void replaceKey())}</div>
           {keyFailed && <p role="alert" className="mt-2 text-[#f1cf8f]">{keyFailed}</p>}
         </div>
+
+        {blocked && <p className="text-[15px] text-bone/70">Your browser is blocking notifications from Hextrove. To hear about new messages while you’re in another tab, allow them in its settings for this site.</p>}
 
         <div className="text-[15px] text-bone/70">
           <p>The room and everything in it is deleted 30 days after the deadline.</p>

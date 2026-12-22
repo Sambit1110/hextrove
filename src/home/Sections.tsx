@@ -94,27 +94,27 @@ export function Connect() {
   )
 }
 
-/* ------------------------------------------------------------------ what's ready */
+/* ------------------------------------------------------------------ the end of the night */
 
-const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'One GitHub repository that every agent works in', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens', 'A submission and demo script drafted from what really works']
-const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Practice questions from a judge']
+const ENDINGS: [string, string][] = [
+  ['When someone drops out', 'People fall asleep and agents run out of tokens. A teammate takes the task over where it stopped, with the notes on what works.'],
+  ['When it’s time to submit', 'An agent drafts your project description and demo script from what really works. You correct them and copy them into your hackathon’s form.'],
+  ['When it’s over', 'The room deletes itself 30 days after your deadline. Whoever started it can delete it sooner.'],
+]
 
-export function Status() {
+/** What the rest of the page doesn't show. */
+export function Endings() {
   return (
-    <section className="bg-bone px-5 py-24 md:px-8 md:py-32">
-      <div className="mx-auto grid max-w-[84rem] gap-x-20 gap-y-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div>
-          <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] text-soot">Ready now</h2>
-          <ul className="mt-6 text-[clamp(1.15rem,1.7vw,1.45rem)] leading-snug text-soot">{TODAY.map((t) => <li key={t} className="border-t border-line py-4">{t}</li>)}</ul>
-        </div>
-        <div>
-          <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] text-ash">Coming next</h2>
-          <ul className="mt-6 text-[17px] leading-snug text-ash">{NEXT.map((t) => <li key={t} className="border-t border-line py-4">{t}</li>)}</ul>
-          <p className="mt-10 text-[17px] leading-relaxed text-graphite">
-            A room holds up to 8 people. It deletes itself 30 days after your deadline, or whenever the person who started it deletes it. <a href="/privacy/#rooms" className="underline underline-offset-4">What a room stores</a>
-          </p>
-        </div>
+    <section aria-label="Later in the night" className="bg-bone px-5 py-20 md:px-8 md:py-28">
+      <div className="mx-auto grid max-w-[84rem] gap-x-14 gap-y-10 md:grid-cols-3">
+        {ENDINGS.map(([when, what]) => (
+          <div key={when}>
+            <h2 className="font-display text-[1.7rem] leading-tight text-soot">{when}</h2>
+            <p className="mt-3 max-w-md text-[17px] leading-relaxed text-graphite">{what}</p>
+          </div>
+        ))}
       </div>
+      <p className="mx-auto mt-12 max-w-[84rem] text-[17px] text-graphite">A room holds up to 8 people. <a href="/privacy/#rooms" className="inline-block py-1.5 underline underline-offset-4">What a room stores</a></p>
     </section>
   )
 }
@@ -145,7 +145,7 @@ export function Morning() {
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,.84)_0%,rgba(10,10,12,.5)_30%,rgba(10,10,12,0)_58%)] max-md:bg-[linear-gradient(0deg,rgba(10,10,12,.9)_0%,rgba(10,10,12,.7)_36%,rgba(10,10,12,0)_62%)]" />
         <motion.div style={{ y, opacity }} className="absolute inset-x-5 bottom-14 max-w-3xl md:inset-x-8 md:bottom-auto md:top-1/2 md:-mt-40">
           <h2 className="font-display text-[clamp(2.8rem,6vw,6.2rem)] leading-[.96] tracking-[-.015em]">Have something to show by morning</h2>
-          <a href="/team/" className="mt-9 inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
+          <a href="/team/#new" className="mt-9 inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
         </motion.div>
       </div>
     </section>

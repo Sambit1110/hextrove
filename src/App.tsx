@@ -4,9 +4,9 @@ import { useLinkedSection } from '@/components/useLinkedSection'
 import { Hero } from '@/home/Hero'
 import { Night } from '@/home/Night'
 import { Relay } from '@/home/Relay'
-import { Connect, Morning, OurApp, Status, Trouble } from '@/home/Sections'
+import { Connect, Endings, Morning, OurApp, Trouble } from '@/home/Sections'
 
-const ROOM = { href: '/team/', label: 'Start a team room' }
+const ROOM = { href: '/team/#new', label: 'Start a team room' }
 const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }, { href: '#apps', label: 'Our app' }, { href: '/team/#join', label: 'Join a room' }]
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
         <Relay />
         <Trouble />
         <Connect />
-        <Status />
+        <Endings />
         <Morning />
         <OurApp />
       </main>

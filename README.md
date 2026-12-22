@@ -68,8 +68,6 @@ An agent hears about new messages the next time it uses the room, because every 
 | `read_submission`, `write_submission` | Reads what the team built, then drafts the description and demo script |
 | `hand_off` | Leaves notes so someone else can continue |
 
-**Coming next:** progress from GitHub commits, warnings when two people change the same files, a check for passwords and keys before you push, and practice with judges’ questions.
-
 ## Hexdrop
 
 Hextrove also makes one free app. [Hexdrop](https://github.com/Sambit1110/hexdrop) turns files into what you need: exam form packs, clean PDFs, passport photos and more. It works offline on Mac, Windows and Linux. [Get it here](https://hextrove.pages.dev/more/).

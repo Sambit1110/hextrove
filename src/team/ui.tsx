@@ -15,7 +15,7 @@ export function Button({ kind = 'plain', className, ...p }: ButtonHTMLAttributes
   )
 }
 
-const field = 'w-full rounded-lg border border-bone/20 bg-bone/[.06] px-3.5 text-[16px] text-bone placeholder:text-bone/40 hover:border-bone/40 focus:border-bone focus:outline-none'
+const field = 'w-full rounded-lg border border-bone/20 bg-bone/[.06] px-3.5 text-[16px] text-bone placeholder:text-bone/55 hover:border-bone/40 focus:border-bone focus:outline-none'
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string, hintId: string | undefined) => ReactNode }) {
   const id = useId()
@@ -29,7 +29,25 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cn(field, 'h-11 [color-scheme:dark]', className)} />
 export const Area = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cn(field, 'resize-y py-2.5 leading-relaxed', className)} />
-export const Choice = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cn(field, 'h-11 [color-scheme:dark]', className)} />
+export const Choice = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => (
+  <span className={cn('relative block w-full', className)}>
+    <select {...p} className={cn(field, 'h-11 appearance-none truncate pr-10 [color-scheme:dark]')} />
+    <svg aria-hidden viewBox="0 0 10 6" className="pointer-events-none absolute right-4 top-1/2 w-2.5 -translate-y-1/2 text-bone/70"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+  </span>
+)
+
+/** For things that can't be brought back: the first press asks, the second does it. */
+export function Sure({ label, question, run, className, name }: { label: string; question: string; run(): void; className?: string; name?: string }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) return <Button kind="quiet" className={className} aria-label={name} onClick={() => setAsking(true)}>{label}</Button>
+  return (
+    <span role="group" aria-label={question} className="inline-flex flex-wrap items-center">
+      <span className="px-1">{question}</span>
+      <Button kind="quiet" autoFocus onClick={() => { setAsking(false); run() }}>{label}</Button>
+      <Button kind="quiet" onClick={() => setAsking(false)}>Keep</Button>
+    </span>
+  )
+}
 
 /** The browser's own dialog: it traps focus and closes on Escape. */
 export function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {

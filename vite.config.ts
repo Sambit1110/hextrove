@@ -23,6 +23,19 @@ function preloadFonts(): Plugin {
   }
 }
 
+/** Start connecting to the rooms while the team page's code is still downloading, so a room opens sooner. */
+function preconnectRooms(): Plugin {
+  let api = ''
+  return {
+    name: 'preconnect-rooms',
+    apply: 'build',
+    configResolved(config) { api = String(config.env.VITE_TEAM_API ?? '') },
+    transformIndexHtml: (_, ctx) => (api && ctx.path.startsWith('/team/')
+      ? [{ tag: 'link', attrs: { rel: 'preconnect', href: new URL(api).origin, crossorigin: '' }, injectTo: 'head-prepend' as const }]
+      : []),
+  }
+}
+
 /** Inline the (small) stylesheet into index.html so it no longer blocks the first render with an extra request. */
 function inlineCss(): Plugin {
   // pages share stylesheets, so remember each one after taking it out of the bundle
@@ -54,7 +67,7 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const rooms = { target: 'http://localhost:8787', ws: true }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadFonts(), inlineCss()],
+  plugins: [react(), tailwindcss(), preloadFonts(), preconnectRooms(), inlineCss()],
   resolve: { alias: { '@': at('./src') } },
   server: { proxy: { '/api': rooms, '/mcp': rooms } },
   // not "assets": some browsers saved broken copies of files at those addresses (see public/_headers)

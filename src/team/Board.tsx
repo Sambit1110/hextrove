@@ -7,7 +7,7 @@ import { Compose } from './Messages'
 import { Quiet, TakeOver } from './TakeOver'
 import { branchUrl } from './TeamCode'
 import { carryOn, startTask } from './prompts'
-import { Area, Button, Choice, Field, Input } from './ui'
+import { Area, Button, Choice, Field, Input, Sure } from './ui'
 
 const WORD: Record<Status, string> = { todo: 'Not started', working: 'Working', stuck: 'Stuck', done: 'Done' }
 const AGENT_LIVE = 10 * 60_000
@@ -22,21 +22,22 @@ export function Board({ room, you, now, act }: { room: Room; you: string; now: n
   const tasks = (xs: Task[]) => xs.map((t) => (
     <TaskRow key={t.id} t={t} room={room} you={you} now={now} act={act} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onTake={() => setTaking(t.id)} />
   ))
+  const list = (xs: Task[]) => <Lane tasks={order(xs)} open={open} show={tasks} />
   return (
     <div className="divide-y divide-bone/12 border-y border-bone/12">
       {people.map((m) => {
-        const mine = order(room.tasks.filter((t) => t.ownerId === m.id))
+        const mine = room.tasks.filter((t) => t.ownerId === m.id)
         return (
           <div key={m.id} className="grid grid-cols-1 gap-x-6 gap-y-2 py-4 md:grid-cols-[10.5rem_minmax(0,1fr)]">
-            <Person m={m} you={you} now={now} waiting={waitingFor(room, m.id).length} />
-            {mine.length ? <ul className="space-y-1.5">{tasks(mine)}</ul> : <p className="py-2 text-bone/65">Nothing to do yet.</p>}
+            <Person m={m} you={you} now={now} waiting={waitingFor(room, m.id).length} link={!!act} />
+            {mine.length ? list(mine) : <p className="py-2 text-bone/65">Nothing to do yet.</p>}
           </div>
         )
       })}
       {free.length > 0 && (
         <div className="grid grid-cols-1 gap-x-6 gap-y-2 py-4 md:grid-cols-[10.5rem_minmax(0,1fr)]">
           <p className="pt-2 text-[17px] text-bone/70">Free to take</p>
-          <ul className="space-y-1.5">{tasks(order(free))}</ul>
+          {list(free)}
         </div>
       )}
       {act && moving && <TakeOver t={moving} room={room} you={you} act={act} onClose={() => setTaking(null)} />}
@@ -47,7 +48,23 @@ export function Board({ room, you, now, act }: { room: Room; you: string; now: n
 const RANK: Record<Status, number> = { stuck: 0, working: 1, todo: 2, done: 3 }
 const order = (xs: Task[]) => [...xs].sort((a, b) => RANK[a.status] - RANK[b.status])
 
-function Person({ m, you, now, waiting }: { m: Member; you: string; now: number; waiting: number }) {
+/** Finished work folds away once there's enough of it to push the rest of the board down. */
+const DONE_SHOWN = 2
+function Lane({ tasks, open, show }: { tasks: Task[]; open: string | null; show(xs: Task[]): React.ReactNode }) {
+  const [all, setAll] = useState(false)
+  const done = tasks.filter((t) => t.status === 'done')
+  const folds = done.length > DONE_SHOWN
+  const seen = folds && !all ? tasks.filter((t) => t.status !== 'done' || t.id === open) : tasks
+  return (
+    <div>
+      <ul className="space-y-1.5">{show(seen)}</ul>
+      {folds && <Button kind="quiet" className="mt-1" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Hide finished' : `Show ${done.length} finished`}</Button>}
+    </div>
+  )
+}
+
+function Person({ m, you, now, waiting, link }: { m: Member; you: string; now: number; waiting: number; link: boolean }) {
+  const messages = `${waiting} ${waiting === 1 ? 'message' : 'messages'} to answer`
   const live = m.agentSeenAt !== null && now - m.agentSeenAt < AGENT_LIVE
   return (
     <div className="pt-1.5">
@@ -58,7 +75,9 @@ function Person({ m, you, now, waiting }: { m: Member; you: string; now: number;
           {m.agent}{m.agentSeenAt === null ? ', not connected' : live ? '' : `, seen ${span(now - m.agentSeenAt)} ago`}
         </p>
       )}
-      {waiting > 0 && <p className="text-sm text-[#e8b04a]">{waiting} {waiting === 1 ? 'message' : 'messages'} to answer</p>}
+      {waiting > 0 && (link
+        ? <button type="button" onClick={() => document.getElementById('messages')?.scrollIntoView()} className="min-h-9 rounded text-sm text-[#e8b04a] underline decoration-[#e8b04a]/40 underline-offset-4 hover:decoration-[#e8b04a]">{messages}</button>
+        : <p className="text-sm text-[#e8b04a]">{messages}</p>)}
     </div>
   )
 }
@@ -73,7 +92,7 @@ function TaskRow({ t, room, you, now, act, open, onToggle, onTake }: { t: Task; 
       <span className="flex items-baseline justify-between gap-4">
         <span className={cn('min-w-0 break-words text-[16px] leading-snug', t.status === 'done' && 'text-bone/65 line-through decoration-bone/30')}>{t.title}</span>
         <span className={cn('shrink-0 text-sm tnum', stuck ? 'font-medium text-[#e8b04a]' : t.status === 'working' ? 'text-[#7fd0c3]' : 'text-bone/65')}>
-          {WORD[t.status]}{t.status === 'working' && ` ${t.progress}%`}{stuck && ` ${span(now - t.statusAt)}`}
+          {WORD[t.status]}{t.status === 'working' && ` ${t.progress}%`}{stuck && now - t.statusAt >= 60_000 && ` ${span(now - t.statusAt)}`}
         </span>
       </span>
       {t.note && t.status !== 'done' && <span className={cn('mt-1 block break-words text-[15px] leading-snug', stuck ? 'text-[#f1cf8f]' : 'text-bone/65')}>{t.note}</span>}
@@ -100,9 +119,11 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
   const mine = t.ownerId === you
   const agent = room.members.find((m) => m.id === you)?.agent
   const [note, setNote] = useState(t.note)
-  const [progress, setProgress] = useState(t.progress)
+  // only while it's being dragged, so an agent's update shows in an open task
+  const [drag, setDrag] = useState<number | null>(null)
+  const progress = drag ?? t.progress
+  const drop = async () => { if (drag !== null) { await set({ progress: drag }); setDrag(null) } }
   const [asking, setAsking] = useState(false)
-  const [sure, setSure] = useState(false)
   const set = (p: { status?: Status; note?: string; progress?: number; ownerId?: string | null }) => act({ type: 'updateTask', taskId: t.id, ...p })
   const by = room.members.find((m) => m.id === t.updatedBy.memberId)
   return (
@@ -117,7 +138,7 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
       ) : (
         <div className="flex flex-wrap gap-2">
           {t.status === 'todo' && <Button kind="main" onClick={() => void set({ status: 'working', ...(!t.ownerId && { ownerId: you }) })}>{t.ownerId ? 'Start' : 'Take it and start'}</Button>}
-          {t.status === 'stuck' && <Button kind="main" onClick={() => void set({ status: 'working', note: '' })}>Unstuck</Button>}
+          {t.status === 'stuck' && <Button kind="main" onClick={() => void set({ status: 'working', note: '' })}>Not stuck any more</Button>}
           {(t.status === 'working' || t.status === 'stuck') && <Button onClick={() => void set({ status: 'done' })}>Done</Button>}
           {t.status !== 'stuck' && t.status !== 'done' && <Button onClick={() => { setNote(''); setAsking(true) }}>I’m stuck</Button>}
           {t.status === 'done' && <Button onClick={() => void set({ status: 'working' })}>Reopen</Button>}
@@ -141,16 +162,14 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
         {t.status === 'working' && (
           <Field label={`How far along: ${progress}%`}>{(id) => (
             <input id={id} type="range" min={0} max={100} step={5} value={progress} className="h-11 w-full accent-[#4fb6a6]"
-              onChange={(e) => setProgress(Number(e.target.value))} onPointerUp={() => void set({ progress })} onKeyUp={() => void set({ progress })} />
+              onChange={(e) => setDrag(Number(e.target.value))} onPointerUp={() => void drop()} onKeyUp={() => void drop()} />
           )}</Field>
         )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/65">
         <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}{room.repo && t.branch && <>, on <a href={branchUrl(room, t.branch)} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 hover:text-bone">{t.branch}</a></>}</span>
-        {sure
-          ? <span>Delete it? <Button kind="quiet" onClick={() => void act({ type: 'deleteTask', taskId: t.id })}>Delete</Button><Button kind="quiet" onClick={() => setSure(false)}>Keep</Button></span>
-          : <Button kind="quiet" onClick={() => setSure(true)}>Delete task</Button>}
+        <Sure label="Delete task" question="Delete it for everyone?" run={() => void act({ type: 'deleteTask', taskId: t.id })} />
       </div>
     </div>
   )

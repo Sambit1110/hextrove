@@ -21,7 +21,7 @@ export function Relay() {
   // phones show one agent at a time
   const active = step < 2 ? 'sam' : step < 5 ? 'riya' : 'aman'
   return (
-    <section ref={ref} id="agents" className="relative h-[520vh] bg-soot text-bone">
+    <section ref={ref} id="agents" className="relative h-[380vh] bg-soot text-bone">
       <div className="sticky top-0 flex h-[100svh] min-h-[600px] flex-col justify-center overflow-hidden px-5 py-16 md:px-8">
         <div className="mx-auto w-full max-w-[84rem]">
           <div className="grid gap-x-12 gap-y-4 lg:grid-cols-[1.1fr_1fr] lg:items-end">

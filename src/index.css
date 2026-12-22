@@ -21,7 +21,7 @@
   }
   body { min-height: 100vh; }
   ::selection { background: var(--color-soot); color: var(--color-bone); }
-  :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
