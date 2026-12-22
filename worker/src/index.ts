@@ -1,6 +1,6 @@
 import type * as z from 'zod/v4'
-import { actionSchema, createSchema, joinSchema } from './actions'
-import { newRoomId, readInvite, readKey } from './keys'
+import { actionSchema, createSchema, joinSchema, keySchema } from './actions'
+import { hash, newRoomId, readInvite, readKey } from './keys'
 import { mcp } from './mcp'
 import type { Room, RoomView } from './model'
 import { count, feedbackSchema, saveFeedback, visitSchema } from './numbers'
@@ -10,6 +10,7 @@ import type { Result } from './room'
 export { Meter, TeamRoom } from './room'
 
 const MAX_BODY = 64 * 1024
+const BUSY = 'That’s a lot of requests at once. Wait a minute and try again.'
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const fail = (error: string, status: number) => json({ error }, status)
 const send = <T>(r: Result<T>) => (r.ok ? json(r.value) : fail(r.error, r.status))
@@ -28,6 +29,7 @@ export default {
     if (res.status === 101) return res
     const out = new Response(res.body, res)
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
+    out.headers.set('X-Content-Type-Options', 'nosniff')
     return out
   },
 } satisfies ExportedHandler<Env>
@@ -41,10 +43,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pathname === '/mcp') {
     const key = bearer(request)
     if (!key) return fail('Connect with the command from your team room, so it includes your key.', 401)
+    if (!await steady(request, env, key.secret)) return fail(BUSY, 429)
     // check the key before anything else, so a removed person's agent can't even list the tools
     const known = await room(env, key.roomId).act(key.secret, 'agent', { type: 'view' })
     if (!known.ok) return fail(known.error, known.status)
-    return mcp(room(env, key.roomId), key.secret).fetch(request)
+    const raw = request.body ? await read(request) : undefined
+    if (raw === null) return fail('That’s too long.', 413)
+    return mcp(room(env, key.roomId), key.secret).fetch(new Request(request, { body: raw }))
   }
 
   if (at === 'POST /api/rooms') {
@@ -86,11 +91,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // browsers can't set headers on a WebSocket, so the key arrives as the second subprotocol
     const key = readKey(request.headers.get('Sec-WebSocket-Protocol')?.split(',')[1])
     if (!key) return fail('This needs a room key.', 401)
+    if (!await steady(request, env, key.secret)) return fail(BUSY, 429)
     return room(env, key.roomId).fetch('https://room/live', { headers: { Upgrade: 'websocket', 'x-room-secret': key.secret } })
   }
 
   const key = bearer(request)
   if (!key) return pathname.startsWith('/api/') ? fail('Open the room with your own link first.', 401) : fail('Not found.', 404)
+  if (!await steady(request, env, key.secret)) return fail(BUSY, 429)
   const stub = room(env, key.roomId)
 
   if (at === 'POST /api/act') {
@@ -104,6 +111,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     // finish and save the plan even if the person closes the tab
     ctx.waitUntil(work.catch(() => {}))
     return work
+  }
+
+  if (at === 'POST /api/key') {
+    const b = await body(request, keySchema)
+    if (b instanceof Response) return b
+    const fresh = readKey(b.key)
+    if (fresh?.roomId !== key.roomId) return fail('That isn’t a key for this room.', 400)
+    const r = await stub.renewKey(key.secret, fresh.secret)
+    return r.ok ? json({ changed: true }) : fail(r.error, r.status)
   }
 
   if (at === 'DELETE /api/room') {
@@ -140,13 +156,43 @@ const bearer = (request: Request) => readKey(/^Bearer\s+(\S+)$/i.exec(request.he
 
 /** Generous, because a whole hackathon can share one Wi-Fi address. */
 async function allowed(request: Request, limit: RateLimit) {
-  const { success } = await limit.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })
+  const { success } = await limit.limit({ key: network(request.headers.get('CF-Connecting-IP') ?? 'local') })
   return success
 }
 
+/** One home or phone gets a whole /64 of IPv6 addresses, so that part counts as one network. */
+function network(ip: string): string {
+  if (!ip.includes(':')) return ip
+  const [head, tail] = ip.split('::')
+  const start = head.split(':').filter(Boolean)
+  const end = tail?.split(':').filter(Boolean) ?? []
+  const all = tail === undefined ? start : [...start, ...Array<string>(Math.max(0, 8 - start.length - end.length)).fill('0'), ...end]
+  return all.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(':')
+}
+
+/** Checked before a room is woken: first the network, so made-up keys run out too, then the key itself. */
+async function steady(request: Request, env: Env, secret: string) {
+  if (!await allowed(request, env.NETWORK_LIMIT)) return false
+  return (await env.KEY_LIMIT.limit({ key: await hash(secret) })).success
+}
+
+/** The body as text, or null once it's clearly too long. Stops reading there, so a huge one can't use up the memory. */
+async function read(request: Request): Promise<string | null> {
+  const decoder = new TextDecoder()
+  let left = MAX_BODY * 3 // bytes: a character in Hindi or Bengali takes three
+  let out = ''
+  for await (const chunk of request.body ?? []) {
+    left -= chunk.byteLength
+    if (left < 0) return null
+    out += decoder.decode(chunk, { stream: true })
+  }
+  out += decoder.decode()
+  return out.length > MAX_BODY ? null : out
+}
+
 async function body<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S> | Response> {
-  const raw = await request.text()
-  if (raw.length > MAX_BODY) return fail('That’s too long.', 413)
+  const raw = await read(request)
+  if (raw === null) return fail('That’s too long.', 413)
   let data: unknown
   try { data = JSON.parse(raw) } catch { return fail('That request couldn’t be read.', 400) }
   const r = schema.safeParse(data)

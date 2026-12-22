@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { makeKey, newSecret } from '../../worker/src/keys'
 import type { Action, RoomView } from '../../worker/src/model'
 import { BASE } from '@/lib/base'
 
@@ -57,6 +58,20 @@ export function dropRoom(key: string) {
   try { localStorage.setItem(STORE, JSON.stringify(savedRooms().filter((x) => x.key !== key))) } catch { /* private window */ }
 }
 
+/** Replaces your key and returns the new one. It's saved first: if the answer gets lost, the next visit opens with whichever works. */
+export async function renewKey(old: SavedRoom): Promise<string> {
+  const key = makeKey(roomIdOf(old.key), newSecret())
+  saveRoom({ key, name: old.name })
+  try {
+    await call<{ changed: true }>('POST', '/api/key', old.key, { key })
+  } catch (e) {
+    if (e instanceof ApiError && e.status >= 400 && e.status < 500) dropRoom(key)
+    throw e
+  }
+  dropRoom(old.key)
+  return key
+}
+
 export const inviteLink = (invite: string) => `${location.origin}/team/#join=${invite}`
 export const deviceLink = (key: string) => `${location.origin}/team/#key=${key}`
 
@@ -77,7 +92,10 @@ export interface Live {
 const GONE: Record<number, string> = {
   4001: 'You are no longer in this room. If that’s a mistake, ask your team for a new invite link.',
   4004: 'This room was deleted.',
+  4008: 'You have this room open in too many places. Close the ones you don’t need, then open it here again.',
+  4009: 'Your personal link was replaced. Open the room with the new one.',
 }
+export const TOO_MANY = GONE[4008]
 
 export function useRoom(key: string): Live {
   const [view, setView] = useState<RoomView | null>(null)

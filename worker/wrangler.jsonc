@@ -3,7 +3,8 @@
   "name": "hextrove-team",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "observability": { "enabled": true },
+  // Errors only. Request logs would include the room key that opens a live connection.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "TeamRoom" },
@@ -13,11 +14,14 @@
   // Daily totals and messages from the contact page. Created on the first deploy.
   "d1_databases": [{ "binding": "NUMBERS", "database_name": "hextrove-numbers", "migrations_dir": "migrations" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TeamRoom", "Meter"] }],
-  // Per network address: creating and joining rooms, counted visits, and messages to us.
+  // Per network address: creating and joining rooms, counted visits, messages to us, and everything done
+  // in rooms (high, because a whole hackathon can share one Wi-Fi). KEY_LIMIT is per person.
   "ratelimits": [
     { "name": "ENTRY_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
     { "name": "VISIT_LIMIT", "namespace_id": "4102", "simple": { "limit": 300, "period": 60 } },
-    { "name": "FEEDBACK_LIMIT", "namespace_id": "4103", "simple": { "limit": 5, "period": 60 } }
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "4103", "simple": { "limit": 5, "period": 60 } },
+    { "name": "NETWORK_LIMIT", "namespace_id": "4104", "simple": { "limit": 3000, "period": 60 } },
+    { "name": "KEY_LIMIT", "namespace_id": "4105", "simple": { "limit": 300, "period": 60 } }
   ],
   "vars": {
     "SITE_ORIGINS": "https://hextrove.pages.dev",

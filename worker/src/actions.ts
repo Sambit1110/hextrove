@@ -61,3 +61,4 @@ export const createSchema = z.object({
   me: newMember,
 })
 export const joinSchema = z.object({ invite: z.string().max(80), me: newMember })
+export const keySchema = z.object({ key: z.string().max(80) })

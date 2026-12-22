@@ -1,21 +1,26 @@
 import { useState } from 'react'
 import { LIMITS, type RoomView } from '../../worker/src/model'
-import { deleteRoom, deviceLink, inviteLink, type Act } from './api'
+import { deleteRoom, deviceLink, inviteLink, renewKey, type Act } from './api'
 import { toLocalInput } from './time'
 import { Button, CopyBlock, Dialog, Field, Input } from './ui'
 
 /** People and everything that is set once: invites, the deadline, leaving and deleting. */
-export function People({ view, myKey, act, onClose }: { view: RoomView; myKey: string; act: Act; onClose(): void }) {
+export function People({ view, myKey, act, onNewKey, onClose }: { view: RoomView; myKey: string; act: Act; onNewKey(key: string): void; onClose(): void }) {
   const { room, you } = view
   const lead = room.members.find((m) => m.id === you)?.lead
   const [sure, setSure] = useState<string | null>(null)
   const [endsAt, setEndsAt] = useState(() => toLocalInput(room.endsAt))
   const [failed, setFailed] = useState('')
   const ask = (id: string, label: string, question: string, run: () => void) => sure === id
-    ? <span className="inline-flex flex-wrap items-center gap-1 text-[15px]">{question} <Button kind="quiet" onClick={() => { setSure(null); run() }}>{label}</Button><Button kind="quiet" onClick={() => setSure(null)}>Cancel</Button></span>
+    ? <span className="inline-flex flex-wrap items-center gap-1 text-[15px]"><span className="px-3">{question}</span> <Button kind="quiet" onClick={() => { setSure(null); run() }}>{label}</Button><Button kind="quiet" onClick={() => setSure(null)}>Cancel</Button></span>
     : <Button kind="quiet" onClick={() => setSure(id)}>{label}</Button>
   const remove = async () => {
     try { await deleteRoom(myKey); onClose() } catch (e) { setFailed(e instanceof Error ? e.message : 'The room wasn’t deleted. Please try again.') }
+  }
+  const [keyFailed, setKeyFailed] = useState('')
+  const replaceKey = async () => {
+    setKeyFailed('')
+    try { onNewKey(await renewKey({ key: myKey, name: room.name })) } catch (e) { setKeyFailed(e instanceof Error ? e.message : 'The link wasn’t replaced. Please try again.') }
   }
   return (
     <Dialog title="People and settings" onClose={onClose}>
@@ -30,7 +35,7 @@ export function People({ view, myKey, act, onClose }: { view: RoomView; myKey: s
           {room.members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span className="min-w-0">{m.name}{m.id === you && ' (you)'}{m.skills && <span className="block text-sm text-bone/60">{m.skills}</span>}</span>
-              {lead && !m.lead && ask(m.id, 'Remove', `Remove ${m.name} and their agent?`, () => void act({ type: 'removeMember', memberId: m.id }))}
+              {lead && !m.lead && ask(m.id, 'Remove', `Remove ${m.name} and their agent? The invite link will change too.`, () => void act({ type: 'removeMember', memberId: m.id }))}
               {!lead && m.id === you && ask(m.id, 'Leave', 'Leave this room?', () => void act({ type: 'removeMember', memberId: you }))}
             </li>
           ))}
@@ -46,7 +51,9 @@ export function People({ view, myKey, act, onClose }: { view: RoomView; myKey: s
         <div>
           <p className="mb-2">Open the room on your own phone or another computer:</p>
           <CopyBlock text={deviceLink(myKey)} label="Your personal link" />
-          <p className="mt-2 text-sm text-bone/60">Anyone with this link can act as you, so keep it to yourself.</p>
+          <p className="mt-2 text-sm text-bone/60">Anyone with this link can act as you, so keep it to yourself. If it got out, replace it: the old link stops working, and you’ll need to connect your agent and other devices again.</p>
+          <div className="-ml-3 mt-1">{ask('key', 'Replace my link', 'Your old link and your agent will stop working.', () => void replaceKey())}</div>
+          {keyFailed && <p role="alert" className="mt-2 text-[#f1cf8f]">{keyFailed}</p>}
         </div>
 
         <div className="text-[15px] text-bone/70">

@@ -257,7 +257,7 @@ describe('coding agents', () => {
     expect((await tool(sam.key, 'search_memory', { query: 'upi failing' })).text).toContain('Dead end: UPI real mode fails')
     expect((await tool(sam.key, 'search_memory', { query: 'kubernetes' })).text).toBe('Nothing about that yet.')
     await tool(riya.key, 'hand_off', { done: 'form', next: 'connect', broken: 'css' })
-    expect((await tool(sam.key, 'team_brief')).text).toContain('Done: form\nNext: connect\nBroken: css')
+    expect((await tool(sam.key, 'team_brief')).text).toContain('Done: form\n  Next: connect\n  Broken: css')
 
     const { room } = (await act(sam.key, { type: 'view' })).body
     expect(room.tasks.find((t) => t.id === id)).toMatchObject({ status: 'working', updatedBy: { via: 'agent' } })

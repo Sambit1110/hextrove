@@ -27,6 +27,10 @@ const NEAR_DEADLINE = DAY / 8
 const LONGEST_WAIT = 45_000
 export const CLOSE_REMOVED = 4001
 export const CLOSE_DELETED = 4004
+export const CLOSE_TOO_MANY = 4008
+export const CLOSE_NEW_KEY = 4009
+/** Tabs and devices one person can have open. */
+const CONNECTIONS = 10
 
 /** Browsers report a close up to two seconds late, so say why in a message first. */
 function end(ws: WebSocket, code: number) {
@@ -95,6 +99,8 @@ export class TeamRoom extends DurableObject<Env> {
         case 'removeMember':
           removeMember(room, by, a.memberId, now)
           delete s.keys[a.memberId]
+          // they still know the invite, so it has to change or they could walk back in
+          if (a.memberId !== by.memberId) s.invite = newInvite()
           break
         case 'resetInvite':
           if (!member(room, by.memberId).lead) throw new RoomError('Only the person who started the room can do that.', 403)
@@ -158,6 +164,23 @@ export class TeamRoom extends DurableObject<Env> {
     })
   }
 
+  /**
+   * Swaps this person's key for a new one, for when the old one got out. Nothing else about them changes.
+   * Their browser makes the new key and saves it before asking, so a lost answer can't lock them out.
+   */
+  async renewKey(secret: string, fresh: string): Promise<Result<true>> {
+    return this.attempt(async () => {
+      const hashed = await hash(fresh)
+      const { s, by } = await this.enter(secret, 'web')
+      s.keys[by.memberId] = hashed
+      for (const ws of this.ctx.getWebSockets(by.memberId)) {
+        try { end(ws, CLOSE_NEW_KEY) } catch { /* already closed */ }
+      }
+      this.save(s)
+      return true as const
+    })
+  }
+
   async destroy(secret: string): Promise<Result<true>> {
     return this.attempt(async () => {
       const { s, by } = await this.enter(secret, 'web')
@@ -174,14 +197,21 @@ export class TeamRoom extends DurableObject<Env> {
     const r = await this.attempt(() => this.enter(request.headers.get('x-room-secret') ?? '', 'web'))
     if (!r.ok) return Response.json({ error: r.error }, { status: r.status })
     const { s, by } = r.value
+    const since = (ws: WebSocket) => Number(ws.deserializeAttachment()) || 0
+    const open = this.ctx.getWebSockets(by.memberId).filter((ws) => ws.readyState === WebSocket.OPEN).sort((a, b) => since(b) - since(a))
+    // the oldest are the ones to go
+    for (const ws of open.slice(CONNECTIONS - 1)) {
+      try { end(ws, CLOSE_TOO_MANY) } catch { /* already closed */ }
+    }
     const pair = new WebSocketPair()
     this.ctx.acceptWebSocket(pair[1], [by.memberId])
+    pair[1].serializeAttachment(Date.now())
     pair[1].send(JSON.stringify(this.show(s, by.memberId)))
     return new Response(null, { status: 101, webSocket: pair[0], headers: { 'Sec-WebSocket-Protocol': 'hextrove' } })
   }
 
-  // the room only speaks; changes arrive through act()
-  async webSocketMessage() {}
+  // the room only speaks; changes arrive through act(). Our page never sends anything else
+  async webSocketMessage(ws: WebSocket) { ws.close(1008) }
   async webSocketClose(ws: WebSocket, code: number) {
     // 1005 and 1006 mean "no code" and may not be sent back
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code) } catch { /* already closed */ }

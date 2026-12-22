@@ -2,6 +2,8 @@ interface Env {
   ROOMS: DurableObjectNamespace<import('./room').TeamRoom>
   METER: DurableObjectNamespace<import('./room').Meter>
   ENTRY_LIMIT: RateLimit
+  NETWORK_LIMIT: RateLimit
+  KEY_LIMIT: RateLimit
   VISIT_LIMIT: RateLimit
   FEEDBACK_LIMIT: RateLimit
   NUMBERS: D1Database

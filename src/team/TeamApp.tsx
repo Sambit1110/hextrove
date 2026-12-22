@@ -61,7 +61,7 @@ export default function TeamApp() {
             <p className="mt-4 text-[17px] leading-relaxed text-bone/75">We’re still setting them up. You can see how a room works on the <a href="/#night" className="underline underline-offset-4">home page</a>.</p>
           </div>
         ) : place.at === 'room'
-          ? <RoomPage key={place.key} myKey={place.key} onLeave={start} />
+          ? <RoomPage key={place.key} myKey={place.key} onLeave={start} onNewKey={(key) => setPlace({ at: 'room', key })} />
           : <Enter key={place.invite ?? 'new'} invite={place.invite} joining={!!place.joining} onJoining={enter} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
       </main>
       <footer className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8">

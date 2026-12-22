@@ -5,6 +5,8 @@
 
 export const LIMITS = {
   members: 8, tasks: 60, memories: 300, aiPlans: 5, planTasks: 24, agreements: 20, messages: 200, replies: 20,
+  /** All message text together, so a room always stays small enough to save and send. */
+  messageText: 500_000,
   name: 40, title: 120, text: 1000, brief: 6000,
 } as const
 
@@ -124,18 +126,28 @@ export class RoomError extends Error {
 /* ------------------------------------------------------------------ helpers */
 
 const clean = (s: unknown, max: number) =>
-  // control characters out, so text can't break a terminal or a log line; newlines stay
-  // eslint-disable-next-line no-control-regex
-  String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max)
+  String(s ?? '')
+    .replace(/[\u2028\u2029]/g, '\n')
+    // characters nobody can see but an agent would read, or that reorder text. The joiners stay: Indian scripts and emoji need them
+    .replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\u{e0000}-\u{e007f}]/gu, '')
+    // control characters out, so text can't break a terminal or a log line; newlines stay
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ').trim().slice(0, max)
 
-function need(s: unknown, max: number, missing: string): string {
-  const v = clean(s, max)
+/** Names and titles: one line, so they can't pass for a heading or a new entry when an agent reads them. */
+const cleanLine = (s: unknown, max: number) => clean(String(s ?? '').replace(/[\n\u2028\u2029]+/g, ' '), max)
+
+/** What a name looks like to a person, for telling whether two are the same. */
+const looks = (name: string) => name.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
+
+function need(s: unknown, max: number, missing: string, tidy = clean): string {
+  const v = tidy(s, max)
   if (!v) throw new RoomError(missing)
   return v
 }
 
 const list = (xs: unknown, max: number) =>
-  (Array.isArray(xs) ? xs : []).map((x) => clean(x, LIMITS.title)).filter(Boolean).slice(0, max)
+  (Array.isArray(xs) ? xs : []).map((x) => cleanLine(x, LIMITS.title)).filter(Boolean).slice(0, max)
 
 const id = (room: Room, prefix: string) => `${prefix}${room.nextId++}`
 
@@ -169,8 +181,8 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
   if (endsAt > now + 60 * DAY) throw new RoomError('Set a deadline within the next 60 days.')
   return {
     id: roomId,
-    name: need(input.name, LIMITS.name, 'Give your team a name.'),
-    event: clean(input.event, LIMITS.title),
+    name: need(input.name, LIMITS.name, 'Give your team a name.', cleanLine),
+    event: cleanLine(input.event, LIMITS.title),
     brief: clean(input.brief, LIMITS.brief),
     startsAt: now, endsAt,
     goal: '', inScope: [], outOfScope: [], agreement: [],
@@ -181,13 +193,14 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
 
 export function addMember(room: Room, input: NewMember, now: number): Member {
   if (room.members.length >= LIMITS.members) throw new RoomError(`This room is full (${LIMITS.members} people).`, 409)
-  const name = need(input.name, LIMITS.name, 'Add your name.')
-  if (room.members.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+  const name = need(input.name, LIMITS.name, 'Add your name.', cleanLine)
+  if (!looks(name)) throw new RoomError('Add your name.')
+  if (room.members.some((m) => looks(m.name) === looks(name))) {
     throw new RoomError(`Someone called ${name} is already here. Use a different name, or open your own room link.`, 409)
   }
   const m: Member = {
     id: id(room, 'm'), name,
-    skills: clean(input.skills, LIMITS.title), agent: clean(input.agent, LIMITS.name),
+    skills: cleanLine(input.skills, LIMITS.title), agent: cleanLine(input.agent, LIMITS.name),
     lead: room.members.length === 0, joinedAt: now, agentSeenAt: null, readUpTo: room.nextId - 1,
   }
   room.members.push(m)
@@ -216,7 +229,7 @@ export function editRoom(room: Room, by: Actor, p: { event?: string; brief?: str
     if (!Number.isFinite(p.endsAt) || p.endsAt <= now || p.endsAt > now + 60 * DAY) throw new RoomError('Set a deadline within the next 60 days.')
     room.endsAt = p.endsAt
   }
-  if (p.event !== undefined) room.event = clean(p.event, LIMITS.title)
+  if (p.event !== undefined) room.event = cleanLine(p.event, LIMITS.title)
   if (p.brief !== undefined) room.brief = clean(p.brief, LIMITS.brief)
   if (p.goal !== undefined) room.goal = clean(p.goal, LIMITS.text)
 }
@@ -229,7 +242,7 @@ export function addTask(room: Room, by: Actor, p: { title: string; detail?: stri
   const ownerId = p.ownerId || null
   if (ownerId) member(room, ownerId)
   const t: Task = {
-    id: id(room, 't'), title: need(p.title, LIMITS.title, 'Say what the task is.'), detail: clean(p.detail, LIMITS.text),
+    id: id(room, 't'), title: need(p.title, LIMITS.title, 'Say what the task is.', cleanLine), detail: clean(p.detail, LIMITS.text),
     ownerId, status: 'todo', progress: 0, note: '', dependsOn: [], statusAt: now, updatedAt: now, updatedBy: by,
   }
   room.tasks.push(t)
@@ -244,7 +257,7 @@ export function updateTask(room: Room, by: Actor, taskId: string, p: TaskPatch, 
   // check everything first, so a refused change leaves the board as it was
   if (p.status !== undefined && !STATUSES.includes(p.status)) throw new RoomError(`A task is ${STATUSES.join(', ')}.`)
   if (p.ownerId) member(room, p.ownerId)
-  const title = p.title === undefined ? t.title : need(p.title, LIMITS.title, 'Say what the task is.')
+  const title = p.title === undefined ? t.title : need(p.title, LIMITS.title, 'Say what the task is.', cleanLine)
   const note = p.note === undefined ? undefined : clean(p.note, LIMITS.text)
   if (p.status === 'stuck' && !(note ?? t.note)) throw new RoomError('Say what you’re stuck on, so someone can help.')
 
@@ -334,7 +347,7 @@ function message(room: Room, messageId: string): Message {
 export function say(room: Room, by: Actor, p: { kind: MessageKind; text: string; to?: string | null; toName?: string; taskId?: string | null }, now: number): Message {
   member(room, by.memberId)
   if (!MESSAGE_KINDS.includes(p.kind)) throw new RoomError(`A message is a ${MESSAGE_KINDS.join(', ')}.`)
-  const name = clean(p.toName, LIMITS.name)
+  const name = cleanLine(p.toName, LIMITS.name)
   const named = room.members.find((m) => m.name.toLowerCase() === name.toLowerCase())
   if (name && !named) throw new RoomError(`${name} isn’t in the room. The team is ${room.members.map((m) => m.name).join(', ')}.`)
   const to = named?.id ?? (p.to || null)
@@ -347,9 +360,20 @@ export function say(room: Room, by: Actor, p: { kind: MessageKind; text: string;
   const n = room.nextId++
   const m: Message = { id: `q${n}`, n, kind: p.kind, text, to, taskId, by, at: now, settled: false, replies: [] }
   room.messages.push(m)
-  // over the limit: the oldest settled one goes first
-  if (room.messages.length > LIMITS.messages) room.messages.splice(Math.max(0, room.messages.findIndex((x) => x.settled)), 1)
+  makeSpace(room, m)
   return m
+}
+
+/** Over the limit: the oldest settled message goes first, then the oldest. Never the one just written. */
+function makeSpace(room: Room, keep: Message) {
+  const size = (m: Message) => m.replies.reduce((n, r) => n + r.text.length, m.text.length)
+  let total = room.messages.reduce((n, m) => n + size(m), 0)
+  while (room.messages.length > LIMITS.messages || total > LIMITS.messageText) {
+    const old = room.messages.find((m) => m.settled && m !== keep) ?? room.messages.find((m) => m !== keep)
+    if (!old) return
+    total -= size(old)
+    room.messages.splice(room.messages.indexOf(old), 1)
+  }
 }
 
 export function reply(room: Room, by: Actor, messageId: string, p: { text: string; settled?: boolean }, now: number): Message {
@@ -359,6 +383,7 @@ export function reply(room: Room, by: Actor, messageId: string, p: { text: strin
   if (m.replies.length >= LIMITS.replies) throw new RoomError('This has gone back and forth enough. Talk to each other, then settle it.', 409)
   m.replies.push({ n: room.nextId++, text, by, at: now })
   m.settled = p.settled ?? false
+  makeSpace(room, m)
   return m
 }
 
@@ -403,7 +428,7 @@ export function setAgreement(room: Room, by: Actor, items: Plan['agreement']) {
 
 const tidyAgreement = (items: unknown): Plan['agreement'] =>
   (Array.isArray(items) ? items : []).slice(0, LIMITS.agreements)
-    .map((a) => ({ name: clean(a?.name, LIMITS.title), from: clean(a?.from, LIMITS.title), to: clean(a?.to, LIMITS.title), shape: clean(a?.shape, LIMITS.text) }))
+    .map((a) => ({ name: cleanLine(a?.name, LIMITS.title), from: cleanLine(a?.from, LIMITS.title), to: cleanLine(a?.to, LIMITS.title), shape: clean(a?.shape, LIMITS.text) }))
     .filter((a) => a.name && a.shape)
 
 /* ------------------------------------------------------------------ plan */
@@ -415,12 +440,12 @@ export function tidyPlan(room: Room, raw: Plan): Plan {
   if (!rawTasks.length) throw new RoomError('The plan needs at least one task.')
   if (rawTasks.length > LIMITS.planTasks) throw new RoomError(`Keep the plan to ${LIMITS.planTasks} tasks or fewer. You have limited hours.`)
   const tasks = rawTasks.map((t, i): PlanTask => {
-    const owner = clean(t?.owner, LIMITS.name)
+    const owner = cleanLine(t?.owner, LIMITS.name)
     const known = room.members.find((m) => m.name.toLowerCase() === owner.toLowerCase())
     if (owner && !known) throw new RoomError(`Task ${i + 1} is given to ${owner}, who isn’t in the room. The team is ${room.members.map((m) => m.name).join(', ')}.`)
     const deps = Array.isArray(t?.dependsOn) ? t.dependsOn : []
     return {
-      title: need(t?.title, LIMITS.title, `Task ${i + 1} needs a title.`),
+      title: need(t?.title, LIMITS.title, `Task ${i + 1} needs a title.`, cleanLine),
       detail: clean(t?.detail, LIMITS.text),
       owner: known?.name ?? '',
       dependsOn: [...new Set(deps.map(Number))].filter((d) => Number.isInteger(d) && d >= 0 && d < rawTasks.length && d !== i),
@@ -561,11 +586,13 @@ export function view(room: Room, you: string, invite: string, aiPlanning: boolea
 /* ------------------------------------------------------------------ what agents see */
 
 const ago = (ms: number) => (ms < 60_000 ? 'just now' : `${span(ms)} ago`)
+/** Indents what people wrote, so a line inside it can't pass for a heading or someone else's message. */
+const inside = (s: string, by = '  ') => s.replace(/\n/g, `\n${by}`)
 const LABEL: Record<MemoryKind, string> = { decision: 'Decision', dead_end: 'Dead end', fix: 'Fix', note: 'Note', handoff: 'Handoff' }
 
 export function memoryLine(room: Room, m: Memory, now: number): string {
   const who = room.members.find((x) => x.id === m.by.memberId)?.name ?? 'someone who left'
-  return `- ${LABEL[m.kind]}${m.taskId ? ` (${m.taskId})` : ''}: ${m.text} [${who}, ${ago(now - m.at)}]`
+  return `- ${LABEL[m.kind]}${m.taskId ? ` (${m.taskId})` : ''}: ${inside(m.text)} [${who}, ${ago(now - m.at)}]`
 }
 
 const from = (room: Room, by: Actor) => `${room.members.find((x) => x.id === by.memberId)?.name ?? 'Someone who left'}${by.via === 'agent' ? '’s agent' : ''}`
@@ -573,8 +600,8 @@ const from = (room: Room, by: Actor) => `${room.members.find((x) => x.id === by.
 export function messageLines(room: Room, m: Message, now: number): string[] {
   const to = m.to ? room.members.find((x) => x.id === m.to)?.name ?? 'someone who left' : 'everyone'
   return [
-    `- ${m.id} ${m.kind}${m.taskId ? ` about ${m.taskId}` : ''}, ${from(room, m.by)} to ${to}, ${ago(now - m.at)}${m.settled ? ', settled' : ''}: ${m.text}`,
-    ...m.replies.map((r) => `  ${from(room, r.by)}, ${ago(now - r.at)}: ${r.text}`),
+    `- ${m.id} ${m.kind}${m.taskId ? ` about ${m.taskId}` : ''}, ${from(room, m.by)} to ${to}, ${ago(now - m.at)}${m.settled ? ', settled' : ''}: ${inside(m.text)}`,
+    ...m.replies.map((r) => `  ${from(room, r.by)}, ${ago(now - r.at)}: ${inside(r.text, '    ')}`),
   ]
 }
 
@@ -601,7 +628,7 @@ function taskLine(room: Room, t: Task, now: number): string {
   const who = room.members.find((m) => m.id === t.ownerId)?.name ?? 'nobody yet'
   const waits = waitingOn(room, t)
   return `- ${t.id} ${t.title} | ${who} | ${t.status}${t.status === 'working' ? ` ${t.progress}%` : ''}${t.status === 'stuck' ? ` for ${span(now - t.statusAt)}` : ''}`
-    + (t.note ? ` | ${t.note}` : '') + (waits.length ? ` | waiting for ${waits.map((w) => w.id).join(', ')}` : '')
+    + (t.note ? ` | ${inside(t.note)}` : '') + (waits.length ? ` | waiting for ${waits.map((w) => w.id).join(', ')}` : '')
 }
 
 /** The briefing an agent reads before it starts. Plain text, most useful things first. */
@@ -618,17 +645,17 @@ export function briefing(room: Room, memberId: string, now: number): string {
     `You are working for ${me.name}.`,
     now >= room.endsAt ? 'The deadline has passed.' : `${span(room.endsAt - now)} left.${next && next.id !== 'deadline' ? ` ${next.name} in ${span(next.at - now)}.` : ''}`,
     ...part('Team', room.members.map((m) => `- ${m.name}${m.id === me.id ? ' (your user)' : ''}${m.skills ? `, good at: ${m.skills}` : ''}, ${m.agent ? `uses ${m.agent}` : 'no coding agent'}`)),
-    ...part('Goal', [room.goal || 'Not agreed yet. You can suggest a plan with propose_plan.']),
+    ...part('Goal', [inside(room.goal) || 'Not agreed yet. You can suggest a plan with propose_plan.']),
     ...part('In scope', room.inScope.map((s) => `- ${s}`)),
     ...part('Out of scope: do not build', room.outOfScope.map((s) => `- ${s}`)),
-    ...part('Agreement: how the parts fit', room.agreement.map((a) => `- ${a.name}${a.from || a.to ? ` (${a.from || '?'} to ${a.to || '?'})` : ''}: ${a.shape}`)),
+    ...part('Agreement: how the parts fit', room.agreement.map((a) => `- ${a.name}${a.from || a.to ? ` (${a.from || '?'} to ${a.to || '?'})` : ''}: ${inside(a.shape)}`)),
     ...part(`${me.name}’s tasks`, mine.length
-      ? mine.flatMap((t) => [taskLine(room, t, now), ...(t.detail ? [`  ${t.detail.replace(/\n/g, '\n  ')}`] : [])])
+      ? mine.flatMap((t) => [taskLine(room, t, now), ...(t.detail ? [`  ${inside(t.detail)}`] : [])])
       : ['Nothing open. Pick a free task from the board, or ask who needs help.']),
     ...part('Messages for you', inbox(room, me.id, now).split('\n').filter(Boolean)),
     ...part('Board', room.tasks.map((t) => taskLine(room, t, now))),
     ...part('Decisions, fixes and dead ends', recent(['decision', 'fix', 'dead_end'], 15).map((m) => memoryLine(room, m, now))),
     ...part('Latest handoffs', recent(['handoff'], 3).map((m) => memoryLine(room, m, now))),
-    ...part('The brief', room.brief ? [room.brief] : []),
+    ...part('The brief', room.brief ? [inside(room.brief)] : []),
   ].join('\n')
 }
