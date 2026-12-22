@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Action, RoomView } from '../../worker/src/model'
+import { BASE } from '@/lib/base'
 
-/** Where the rooms live. In development Vite passes these paths on to the local Worker. */
-const BASE: string = (import.meta.env.VITE_TEAM_API ?? '').replace(/\/$/, '')
-/** False on a site that was published without the rooms behind it. */
-export const ROOMS_OPEN = !!BASE || import.meta.env.DEV
 export const MCP_URL = `${BASE || location.origin}/mcp`
 
 export class ApiError extends Error {

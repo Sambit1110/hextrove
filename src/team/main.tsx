@@ -5,5 +5,9 @@ import '@fontsource/marcellus/latin-400.css'
 import '@fontsource-variable/geist/wght.css'
 import '../index.css'
 import TeamApp from './TeamApp'
+import { countVisit } from '../lib/visit'
+
+// before the page starts, because opening a room changes the address
+countVisit(location.hash.startsWith('#join=') ? 'invite' : 'team')
 
 createRoot(document.getElementById('root')!).render(<StrictMode><MotionConfig reducedMotion="user"><TeamApp /></MotionConfig></StrictMode>)

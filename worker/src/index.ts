@@ -3,6 +3,7 @@ import { actionSchema, createSchema, joinSchema } from './actions'
 import { newRoomId, readInvite, readKey } from './keys'
 import { mcp } from './mcp'
 import type { Room, RoomView } from './model'
+import { count, feedbackSchema, saveFeedback, visitSchema } from './numbers'
 import { PlannerError, draftPlan } from './planner'
 import type { Result } from './room'
 
@@ -47,7 +48,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
 
   if (at === 'POST /api/rooms') {
-    if (!await allowed(request, env)) return fail('Too many rooms from this network right now. Wait a minute and try again.', 429)
+    if (!await allowed(request, env.ENTRY_LIMIT)) return fail('Too many rooms from this network right now. Wait a minute and try again.', 429)
     const b = await body(request, createSchema)
     if (b instanceof Response) return b
     const id = newRoomId()
@@ -55,12 +56,29 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
 
   if (at === 'POST /api/join') {
-    if (!await allowed(request, env)) return fail('Too many people joining from this network right now. Wait a minute and try again.', 429)
+    if (!await allowed(request, env.ENTRY_LIMIT)) return fail('Too many people joining from this network right now. Wait a minute and try again.', 429)
     const b = await body(request, joinSchema)
     if (b instanceof Response) return b
     const invite = readInvite(b.invite)
     if (!invite) return fail('This invite link looks incomplete. Copy it again from your team.', 400)
     return send(await room(env, invite.roomId).join(invite.secret, b.me))
+  }
+
+  if (at === 'POST /api/visit') {
+    // only from our own pages, so other sites can't add to the totals
+    if (!fromSite(request, env) || !await allowed(request, env.VISIT_LIMIT)) return new Response(null, { status: 204 })
+    const b = await body(request, visitSchema)
+    if (b instanceof Response) return b
+    await count(env, `visit_${b.page}`)
+    if (b.from) await count(env, `from_${b.from}`)
+    return new Response(null, { status: 204 })
+  }
+
+  if (at === 'POST /api/feedback') {
+    if (!await allowed(request, env.FEEDBACK_LIMIT)) return fail('That’s a lot of messages at once. Wait a minute and try again.', 429)
+    const b = await body(request, feedbackSchema)
+    if (b instanceof Response) return b
+    return await saveFeedback(env, b) ? json({ sent: true }) : fail('We’ve had too many messages today. Please try again tomorrow.', 429)
   }
 
   if (at === 'GET /api/live') {
@@ -121,8 +139,8 @@ const room = (env: Env, id: string) => env.ROOMS.getByName(id)
 const bearer = (request: Request) => readKey(/^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1])
 
 /** Generous, because a whole hackathon can share one Wi-Fi address. */
-async function allowed(request: Request, env: Env) {
-  const { success } = await env.ENTRY_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })
+async function allowed(request: Request, limit: RateLimit) {
+  const { success } = await limit.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' })
   return success
 }
 
@@ -135,11 +153,12 @@ async function body<S extends z.ZodType>(request: Request, schema: S): Promise<z
   return r.success ? r.data : fail('Some details are missing or in the wrong form.', 400)
 }
 
+const fromSite = (request: Request, env: Env) => env.SITE_ORIGINS.split(',').includes(request.headers.get('Origin') ?? '')
+
 function corsFor(request: Request, env: Env): Record<string, string> {
-  const origin = request.headers.get('Origin') ?? ''
-  if (!env.SITE_ORIGINS.split(',').includes(origin)) return { Vary: 'Origin' }
+  if (!fromSite(request, env)) return { Vary: 'Origin' }
   return {
-    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Origin': request.headers.get('Origin')!,
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE',
     'Access-Control-Max-Age': '86400',

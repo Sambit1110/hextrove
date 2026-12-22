@@ -25,7 +25,7 @@ export default function App() {
         <Morning />
         <OurApp />
       </main>
-      <Footer links={[{ href: '/more/', label: 'Hexdrop' }, { href: '/privacy/', label: 'Privacy' }]} />
+      <Footer links={[{ href: '/more/', label: 'Hexdrop' }, { href: '/contact/', label: 'Contact' }, { href: '/privacy/', label: 'Privacy' }]} />
     </MotionConfig>
   )
 }

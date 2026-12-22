@@ -4,7 +4,7 @@ import { MCP_URL } from './api'
 export const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'OpenCode', 'Another agent'] as const
 export type Agent = (typeof AGENTS)[number]
 
-export interface Setup { where: string; text: string; terminal: boolean }
+export interface Setup { where: string; text: string; terminal: boolean; tip?: string }
 
 export function setup(agent: Agent, key: string): Setup {
   const auth = `Bearer ${key}`
@@ -12,6 +12,7 @@ export function setup(agent: Agent, key: string): Setup {
     case 'Claude Code': return {
       where: 'Run this in your project’s folder:', terminal: true,
       text: `claude mcp add --transport http hextrove ${MCP_URL} --header "Authorization: ${auth}"`,
+      tip: 'Claude Code asks before it uses each room tool. Choose the answer that stops it asking again, so it can keep up with your team.',
     }
     case 'Codex': return {
       where: 'Add this to the file ~/.codex/config.toml, then restart Codex:', terminal: false,

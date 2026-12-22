@@ -17,6 +17,7 @@ export function Connect({ view, myKey, now, onClose }: { view: RoomView; myKey: 
         <div>
           <p className="mb-2">{s.where}</p>
           <CopyBlock text={s.text} label={`Setup for ${agent}`} />
+          {s.tip && <p className="mt-3 text-[15px] text-bone/80">{s.tip}</p>}
           <p className="mt-2 text-sm text-bone/60">This contains your personal key. Don’t share it or commit it. Each teammate connects with their own.</p>
         </div>
         <div>

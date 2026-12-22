@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact | Hextrove</title>
+    <meta name="description" content="Report a problem, share an idea, or ask about using Hextrove team rooms at your hackathon." />
+    <meta name="theme-color" content="#151413" />
+    <link rel="canonical" href="https://hextrove.pages.dev/contact/" />
+    <meta property="og:site_name" content="Hextrove" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hextrove.pages.dev/contact/" />
+    <meta property="og:title" content="Contact Hextrove" />
+    <meta property="og:description" content="Report a problem, share an idea, or ask about using team rooms at your hackathon." />
+    <meta property="og:image" content="https://hextrove.pages.dev/og/home.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>html{background:#151413}</style>
+  </head>
+  <body class="bg-soot text-bone">
+    <div class="flex min-h-dvh flex-col">
+      <header class="flex h-16 items-center px-5 md:px-8">
+        <a href="/" class="-ml-2 flex items-center gap-2 rounded-full p-2 text-[17px]"><img src="/favicon.svg" alt="" width="20" height="20" class="size-5 rounded" /> Hextrove</a>
+      </header>
+      <main class="mx-auto grid w-full max-w-[84rem] flex-1 content-start gap-x-16 gap-y-10 px-5 pb-20 pt-12 md:px-8 lg:grid-cols-2 lg:pt-24">
+        <div>
+          <h1 class="font-display text-[clamp(2.9rem,6.4vw,5.4rem)] leading-[.98] tracking-[-.015em]">Talk to us</h1>
+          <p class="mt-6 max-w-md text-[18px] leading-relaxed text-bone/80">Something broke, something’s missing, or you’re running a hackathon and want your teams to use rooms. It all comes here.</p>
+        </div>
+        <form class="space-y-6">
+          <div>
+            <label for="text" class="mb-1.5 block">Your message</label>
+            <textarea id="text" name="text" required maxlength="2000" rows="7" class="w-full resize-y rounded-lg border border-bone/20 bg-bone/[.06] px-3.5 py-2.5 text-[16px] leading-relaxed text-bone hover:border-bone/40 focus:border-bone focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label for="reply" class="block">Where can we reply? (optional)</label>
+            <p id="reply-hint" class="mb-1.5 mt-0.5 text-[15px] text-bone/65">An email or username. We only use it to answer you.</p>
+            <input id="reply" name="replyTo" maxlength="120" autocomplete="email" aria-describedby="reply-hint" class="h-11 w-full rounded-lg border border-bone/20 bg-bone/[.06] px-3.5 text-[16px] text-bone hover:border-bone/40 focus:border-bone focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button type="submit" class="min-h-12 rounded-full bg-bone px-8 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97] disabled:opacity-60">Send</button>
+            <p id="status" role="status" class="text-bone/85"></p>
+          </div>
+        </form>
+      </main>
+      <footer class="flex flex-wrap gap-x-8 gap-y-2 px-5 py-6 text-[15px] text-bone/70 md:px-8">
+        <a href="/team/" class="hover:text-bone">Team rooms</a>
+        <a href="/privacy/#contact" class="hover:text-bone">What we keep</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/contact.ts"></script>
+  </body>
+</html>

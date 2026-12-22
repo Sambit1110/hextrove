@@ -56,7 +56,7 @@ export default function More() {
           ))}
         </dl>
       </main>
-      <Footer links={[{ href: '/', label: 'Team rooms' }, { href: 'https://github.com/Sambit1110/hexdrop', label: 'Hexdrop on GitHub' }, { href: '/privacy/', label: 'Privacy' }]} />
+      <Footer links={[{ href: '/', label: 'Team rooms' }, { href: 'https://github.com/Sambit1110/hexdrop', label: 'Hexdrop on GitHub' }, { href: '/contact/', label: 'Contact' }, { href: '/privacy/', label: 'Privacy' }]} />
     </MotionConfig>
   )
 }

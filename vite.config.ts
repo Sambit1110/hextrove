@@ -57,5 +57,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), preloadFonts(), inlineCss()],
   resolve: { alias: { '@': at('./src') } },
   server: { proxy: { '/api': rooms, '/mcp': rooms } },
-  build: { rolldownOptions: { input: [at('./index.html'), at('./team/index.html'), at('./more/index.html')] } },
+  build: { rolldownOptions: { input: [at('./index.html'), at('./team/index.html'), at('./more/index.html'), at('./contact/index.html')] } },
 })

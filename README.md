@@ -116,6 +116,7 @@ npm run dev
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint the code with oxlint |
 | `cd worker && npm test` | Test the team room backend |
+| `cd worker && npm run numbers` | See visits, rooms, joins and messages (uses your Cloudflare login) |
 
 ## Project structure
 
@@ -153,7 +154,7 @@ npx wrangler login
 npm run deploy
 ```
 
-It prints an address such as `https://hextrove-team.<you>.workers.dev`. If the site isn’t at `https://hextrove.pages.dev`, add its address to `SITE_ORIGINS` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc) first.
+The first deploy also creates a small database for daily totals and messages from the contact page. It prints an address such as `https://hextrove-team.<you>.workers.dev`. If the site isn’t at `https://hextrove.pages.dev`, add its address to `SITE_ORIGINS` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc) first.
 
 **2. The site** is on Cloudflare Pages and deploys on every push to `main`.
 

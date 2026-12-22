@@ -4,10 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "wrangler d1 migrations apply NUMBERS --local && wrangler dev --port 8787",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy && wrangler d1 migrations apply NUMBERS --remote",
+    "numbers": "node numbers.mjs"
   },
   "license": "MIT",
   "dependencies": {

@@ -10,9 +10,15 @@
       { "name": "METER", "class_name": "Meter" }
     ]
   },
+  // Daily totals and messages from the contact page. Created on the first deploy.
+  "d1_databases": [{ "binding": "NUMBERS", "database_name": "hextrove-numbers", "migrations_dir": "migrations" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TeamRoom", "Meter"] }],
-  // Creating and joining rooms, per network address.
-  "ratelimits": [{ "name": "ENTRY_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } }],
+  // Per network address: creating and joining rooms, counted visits, and messages to us.
+  "ratelimits": [
+    { "name": "ENTRY_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "VISIT_LIMIT", "namespace_id": "4102", "simple": { "limit": 300, "period": 60 } },
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "4103", "simple": { "limit": 5, "period": 60 } }
+  ],
   "vars": {
     "SITE_ORIGINS": "https://hextrove.pages.dev",
     "AI_PLANS_PER_DAY": "50"

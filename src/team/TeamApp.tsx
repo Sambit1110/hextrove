@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Mark } from '@/components/Mark'
+import { ROOMS_OPEN } from '@/lib/base'
 import { Enter } from './Enter'
 import { RoomPage } from './RoomPage'
-import { ROOMS_OPEN, roomIdOf, saveRoom, savedRooms } from './api'
+import { roomIdOf, saveRoom, savedRooms } from './api'
 
 type Place = { at: 'room'; key: string } | { at: 'enter'; invite: string | null; joining?: boolean }
 
@@ -65,6 +66,7 @@ export default function TeamApp() {
       </main>
       <footer className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8">
         <a href="/privacy/#rooms" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
+        <a href="/contact/" target="_blank" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Report a problem</a>
         <span>Don’t put passwords or API keys in a room.</span>
       </footer>
     </div>

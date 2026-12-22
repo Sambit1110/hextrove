@@ -5,6 +5,7 @@ import {
   memoryLine, nudge, proposePlan, remember, removeMember, reply, say, searchMemory, setAgreement, settle, unread, updateTask, upgrade, view,
   type Action, type Actor, type NewMember, type NewRoom, type Plan, type Proposal, type Room, type RoomView,
 } from './model'
+import { count, type Count } from './numbers'
 
 /** Errors lose their class on the way out of a Durable Object, so results say whether they worked. */
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string; status: number }
@@ -14,11 +15,14 @@ interface Stored {
   invite: string
   /** Member id to the hash of their key. */
   keys: Record<string, string>
+  /** Set once the room has been counted as used near its deadline. */
+  finishing?: true
 }
 
 export interface Joined { key: string; invite: string }
 
 const KEEP_FOR = 30 * DAY
+const NEAR_DEADLINE = DAY / 8
 /** Shorter than the minute after which some agents give up on a tool. */
 const LONGEST_WAIT = 45_000
 export const CLOSE_REMOVED = 4001
@@ -50,6 +54,7 @@ export class TeamRoom extends DurableObject<Env> {
       const m = addMember(room, me, now)
       const invite = newInvite()
       this.save({ room, invite, keys: { [m.id]: hashed } })
+      this.count('room_started')
       return { key: makeKey(roomId, secret), invite: makeInvite(roomId, invite) }
     })
   }
@@ -63,12 +68,14 @@ export class TeamRoom extends DurableObject<Env> {
       const m = addMember(s.room, me, Date.now())
       s.keys[m.id] = hashed
       this.save(s)
+      this.count('joined')
+      if (s.room.members.length === 2) this.count('room_has_team')
       return { key: makeKey(s.room.id, secret), invite: makeInvite(s.room.id, s.invite) }
     })
   }
 
   async act(secret: string, via: Actor['via'], a: Action): Promise<Result<RoomView>> {
-    return this.change(secret, via, (s, by, now) => {
+    const r = await this.change(secret, via, (s, by, now) => {
       const { room } = s
       switch (a.type) {
         case 'view': return false
@@ -95,6 +102,8 @@ export class TeamRoom extends DurableObject<Env> {
           break
       }
     })
+    if (r.ok && a.type === 'acceptPlan') this.count('plan_accepted')
+    return r
   }
 
   /** Counts an AI plan before it runs, so five clicks at once can't buy ten plans. */
@@ -222,23 +231,37 @@ export class TeamRoom extends DurableObject<Env> {
     return view(s.room, memberId, makeInvite(s.room.id, s.invite), !!this.env.ANTHROPIC_API_KEY)
   }
 
-  private async enter(secret: string, via: Actor['via']): Promise<{ s: Stored; by: Actor }> {
+  private async enter(secret: string, via: Actor['via']): Promise<{ s: Stored; by: Actor; firstContact: boolean }> {
     const hashed = await hash(secret)
     // read after the wait, so what follows works on the latest room
     const s = this.read()
     const memberId = s && Object.keys(s.keys).find((id) => s.keys[id] === hashed)
     if (!s || !memberId) throw new RoomError('This key doesn’t open a room. You may have been removed, or the room was deleted.', 401)
-    if (via === 'agent') member(s.room, memberId).agentSeenAt = Date.now()
-    return { s, by: { memberId, via } }
+    const m = member(s.room, memberId)
+    const firstContact = via === 'agent' && !m.agentSeenAt
+    if (via === 'agent') m.agentSeenAt = Date.now()
+    return { s, by: { memberId, via }, firstContact }
   }
 
   /** Runs one change. If it throws, nothing is saved. Return false when nothing changed. */
   private change(secret: string, via: Actor['via'], fn: (s: Stored, by: Actor, now: number) => void | false) {
     return this.attempt(async () => {
-      const { s, by } = await this.enter(secret, via)
-      if (fn(s, by, Date.now()) !== false) this.save(s)
+      const { s, by, firstContact } = await this.enter(secret, via)
+      const now = Date.now()
+      const changed = fn(s, by, now) !== false
+      const { startsAt, endsAt } = s.room
+      const finishing = changed && !s.finishing && now < endsAt && now > Math.max(endsAt - NEAR_DEADLINE, (startsAt + endsAt) / 2)
+      if (finishing) s.finishing = true
+      // an agent that has only just connected is news to the people watching
+      if (changed || firstContact) this.save(s)
+      if (firstContact) this.count('agent_connected')
+      if (finishing) this.count('used_near_deadline')
       return this.show(s, by.memberId)
     })
+  }
+
+  private count(what: Count) {
+    this.ctx.waitUntil(count(this.env, what))
   }
 
   private async attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
