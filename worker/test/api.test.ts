@@ -193,7 +193,7 @@ describe('coding agents', () => {
     const hello = await rpc(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })
     expect(hello.body.result.instructions).toContain('team_brief')
     const tools = (await rpc(key, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
-    expect(tools.sort()).toEqual(['add_task', 'check_messages', 'hand_off', 'propose_plan', 'remember', 'reply', 'search_memory', 'send_message', 'team_brief', 'update_task'])
+    expect(tools.sort()).toEqual(['add_task', 'ask_team', 'check_messages', 'hand_off', 'propose_plan', 'remember', 'reply', 'search_memory', 'send_message', 'team_brief', 'update_task'])
   })
   it('needs a working key', async () => {
     expect((await rpc(undefined, 'tools/list')).status).toBe(401)

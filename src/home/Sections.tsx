@@ -11,7 +11,7 @@ const EASE = [0.2, 0.7, 0.2, 1] as const
 /* ------------------------------------------------------------------ what it fixes */
 
 const TROUBLE: [string, string][] = [
-  ['Everyone agrees on the idea, then builds a different one.', 'The plan is one goal, what you’re building, and what you’ve agreed not to build.'],
+  ['Everyone agrees on the idea, then builds a different one.', 'Everyone votes on the same questions first. The answers become one goal, what you’re building and what you’re leaving out.'],
   ['One person has nine tasks. Another is waiting for them.', 'Work is split by what people are good at. You’re warned if it’s uneven or someone can’t start yet.'],
   ['At 4 am the two halves don’t fit together.', 'Before anyone builds, you agree exactly what each part sends and receives. Every agent reads it.'],
   ['Two people lose an hour each to the same bug.', 'When one agent finds a fix or a dead end, it saves it. The others search there first.'],
@@ -46,7 +46,7 @@ export function Trouble() {
 const STEPS: [string, string][] = [
   ['Start a room', 'Name your team, set the deadline and send the link. Nobody needs an account.'],
   ['Connect your agents', 'The room gives each person their own line to paste. From then on their agent reads the plan, updates the board and hears from the others.'],
-  ['Agree on the plan', 'Ask any connected agent to suggest one. Nothing reaches the board until your team accepts it.'],
+  ['Decide what to build', 'An agent reads your problem statement and asks the team questions about it. You vote, it turns the answers into a plan, and your team accepts it.'],
 ]
 
 export function Connect() {
@@ -96,7 +96,7 @@ export function Connect() {
 
 /* ------------------------------------------------------------------ what's ready */
 
-const TODAY = ['A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'A countdown with time to merge and rehearse', 'Handoffs, so work can continue when someone sleeps']
+const TODAY = ['Questions that settle what to build, answered by the whole team', 'A plan your team accepts together', 'A live board of who is doing what', 'Agents that report problems, ask and answer each other', 'One memory shared by everyone’s agents', 'An agreement on how the parts fit', 'A countdown with time to merge and rehearse', 'Take over, for when someone sleeps or their agent runs out of tokens']
 const NEXT = ['Progress read from your GitHub commits', 'A warning when two people change the same files', 'A check for passwords and keys before you push', 'Help with the submission, and practice questions from a judge']
 
 export function Status() {

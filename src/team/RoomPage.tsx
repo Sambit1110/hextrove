@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
+import { waitingOn, type Room } from '../../worker/src/model'
 import { AddTask, Board } from './Board'
 import { Connect } from './Connect'
+import { Decide, DecideStart, Decided } from './Decide'
 import { MemoryPanel } from './Memory'
 import { Messages } from './Messages'
 import { NightLine, skyAt } from './NightLine'
 import { People } from './People'
 import { Agreement, PlanMaker, PlanReview, PlanSummary } from './Plan'
+import { useAlerts } from './alerts'
 import { TOO_MANY, dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
 import { Problem } from './problem'
+import { startTask } from './prompts'
 import { Button, Section } from './ui'
 
 export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(): void; onNewKey(key: string): void }) {
@@ -15,17 +19,22 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
   const { view, gone, act } = live
   const now = useNow()
   const { copied, copy } = useCopy()
-  const [dialog, setDialog] = useState<'plan' | 'connect' | 'people' | null>(null)
+  const [dialog, setDialog] = useState<'decide' | 'plan' | 'connect' | 'people' | null>(null)
   const { clearError } = live
   const close = () => { clearError(); setDialog(null) }
   const name = view?.room.name
+  const alerts = useAlerts(view)
+  const { count } = alerts
 
   useEffect(() => {
     if (!name) return
     saveRoom({ key: myKey, name })
-    document.title = `${name} | Hextrove`
-    return () => { document.title = 'Team room | Hextrove' }
   }, [myKey, name])
+  useEffect(() => {
+    if (!name) return
+    document.title = `${count ? `(${count}) ` : ''}${name} | Hextrove`
+    return () => { document.title = 'Team room | Hextrove' }
+  }, [name, count])
   // too many tabs is the one case where the key still works
   useEffect(() => { if (gone && gone !== TOO_MANY) dropRoom(myKey) }, [gone, myKey])
 
@@ -44,14 +53,20 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
   const me = room.members.find((m) => m.id === you)
   const alone = room.members.length === 1
   const unconnected = me?.agent && !me.agentSeenAt
+  const { round } = room
+  const asking = round && !round.finishedAt
+  // the agent wrote the questions while this person was still reading how to ask for them
+  const shown = dialog === 'decide' && asking ? null : dialog
 
   return (
+    <Problem.Provider value={live.error}>
     <div className="mx-auto max-w-[88rem] px-5 pb-24 pt-4 md:px-8">
       {/* the sky outside right now, behind the countdown */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-16 -z-10 h-[30rem] transition-colors duration-[2s] [mask-image:linear-gradient(#000,transparent)]" style={{ backgroundColor: `color-mix(in oklab, ${skyAt(now)} 34%, #151413)`, opacity: 0.75 }} />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="min-w-0 break-words font-display text-[1.7rem] leading-tight">{room.name}{room.event && <span className="text-bone/60">, {room.event}</span>}</h1>
         <div className="-mx-3 flex flex-wrap">
+          {count > 0 && <Button kind="quiet" className="text-[#f6dca8]" onClick={() => document.getElementById('messages')?.scrollIntoView({ block: 'center' })}><span aria-hidden className="size-2 rounded-full bg-[#e8b04a]" />{count === 1 ? '1 new message' : `${count} new messages`}</Button>}
           <Button kind="quiet" onClick={() => void copy(inviteLink(view.invite), 'invite')}><span aria-live="polite">{copied === 'invite' ? 'Link copied' : 'Copy invite link'}</span></Button>
           <Button kind="quiet" onClick={() => setDialog('connect')}>Connect agent</Button>
           <Button kind="quiet" onClick={() => setDialog('people')}>People and settings</Button>
@@ -71,11 +86,17 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
         <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-bone/12 text-[15px] md:grid-cols-3">
           <Todo done={!alone} title="Bring your team in" text="Send the link. Nobody needs an account."><Button onClick={() => void copy(inviteLink(view.invite), 'todo')}>{copied === 'todo' ? 'Link copied' : 'Copy invite link'}</Button></Todo>
           <Todo done={!unconnected} title="Connect your coding agent" text="It reads the plan and keeps the board current for you."><Button onClick={() => setDialog('connect')}>Connect agent</Button></Todo>
-          <Todo done={!!room.goal || !!room.proposal} title="Make a plan" text="Agree on the goal and split the work before anyone builds."><Button onClick={() => setDialog('plan')}>Make a plan</Button></Todo>
+          <Todo done={!!room.goal || !!room.proposal || !!round?.finishedAt} title="Decide what to build" text={asking ? 'The questions are below. Everyone answers from their own screen.' : 'Answer a few questions together. Your answers become the plan.'}>
+            {!asking && <div className="flex flex-wrap gap-2"><Button onClick={() => setDialog('decide')}>Start the questions</Button><Button kind="quiet" onClick={() => setDialog('plan')}>Skip to the plan</Button></div>}
+          </Todo>
         </ul>
       )}
 
+      {asking && <div className="mt-8"><Decide key={round.at} room={room} round={round} you={you} act={act} /></div>}
+      {round?.finishedAt && !room.goal && !room.proposal && <div className="mt-8"><Decided room={room} round={round} /></div>}
       {room.proposal && <div className="mt-8"><PlanReview key={room.proposal.at} proposal={room.proposal} room={room} warnings={warnings} act={act} /></div>}
+
+      <NextUp room={room} you={you} />
 
       <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="space-y-12">
@@ -86,17 +107,32 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
           <Agreement room={room} act={act} />
         </div>
         <div className="space-y-12">
-          <PlanSummary room={room} onPlan={() => setDialog('plan')} />
-          <Messages room={room} now={now} act={act} />
+          <PlanSummary room={room} onPlan={() => setDialog('plan')} onDecide={() => setDialog('decide')} />
+          <div id="messages"><Messages room={room} you={you} now={now} act={act} alerts={alerts} /></div>
           <MemoryPanel room={room} now={now} act={act} />
         </div>
       </div>
 
-      <Problem.Provider value={live.error}>
-        {dialog === 'plan' && <PlanMaker view={view} act={act} draftPlan={live.draftPlan} onClose={close} />}
-        {dialog === 'connect' && <Connect view={view} myKey={myKey} now={now} onClose={close} />}
-        {dialog === 'people' && <People view={view} myKey={myKey} act={act} onNewKey={onNewKey} onClose={close} />}
-      </Problem.Provider>
+      {shown === 'decide' && <DecideStart view={view} act={act} onConnect={() => setDialog('connect')} onClose={close} />}
+      {shown === 'plan' && <PlanMaker view={view} act={act} draftPlan={live.draftPlan} onClose={close} />}
+      {shown === 'connect' && <Connect view={view} myKey={myKey} now={now} onClose={close} />}
+      {shown === 'people' && <People view={view} myKey={myKey} act={act} onNewKey={onNewKey} onClose={close} />}
+    </div>
+    </Problem.Provider>
+  )
+}
+
+/** The plan is in and your agent is connected: the one thing left is telling it to begin. */
+function NextUp({ room, you }: { room: Room; you: string }) {
+  const { copied, copy } = useCopy()
+  const me = room.members.find((m) => m.id === you)
+  const mine = room.tasks.filter((t) => t.ownerId === you)
+  const next = mine.find((t) => t.status === 'todo' && !waitingOn(room, t).length)
+  if (!me?.agent || !me.agentSeenAt || !next || mine.some((t) => t.status === 'working' || t.status === 'stuck')) return null
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-bone/[.07] p-5">
+      <p className="min-w-0 flex-1 basis-64 text-[17px] leading-snug">Next for you: {next.title}<span className="mt-1 block text-[15px] text-bone/65">Paste this message to your agent and it starts.</span></p>
+      <Button kind="main" onClick={() => void copy(startTask(next))}><span aria-live="polite">{copied ? 'Copied' : 'Copy message for my agent'}</span></Button>
     </div>
   )
 }

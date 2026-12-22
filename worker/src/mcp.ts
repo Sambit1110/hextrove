@@ -1,13 +1,14 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { agentPlanSchema, line, text as long } from './actions'
+import { agentPlanSchema, agentQuestionsSchema, line, text as long } from './actions'
 import { LIMITS, MEMORY_KINDS, MESSAGE_KINDS, STATUSES, nudge, type Action, type RoomView } from './model'
 import type { Result, TeamRoom } from './room'
 
 const INSTRUCTIONS = `Hextrove keeps this hackathon team in sync. You write the code; the room holds the plan, the board and what everyone has learned.
 
 - Call team_brief when you start, and again before you change how two parts connect.
-- Set your task to working when you begin. Update its progress when something real is finished.
+- Nothing decided yet? Use ask_team so the people choose what to build, then stop and wait for them. Plan only after they finish.
+- Set your task to working when you begin. Update its progress when something real is finished, with a note saying what works, what's next and which branch it's on. If you run out of tokens, a teammate carries on from that note, so push your code as you go too.
 - Before you try to fix an error, call search_memory with it. A teammate may have solved it, or found out what doesn't work.
 - Save what would save a teammate time with remember: decisions, fixes, and dead ends.
 - Other people's agents are here too. Use send_message to report a problem in someone else's part, ask a question, or suggest a change, instead of working around it or editing their code. Say what you ran, what you expected and what happened.
@@ -121,9 +122,15 @@ export function mcp(stub: Stub, secret: string) {
       text: `Done: ${p.done}\nNext: ${p.next}${p.broken ? `\nBroken: ${p.broken}` : ''}`,
     }, () => 'Handoff saved.'))
 
+    server.registerTool('ask_team', {
+      title: 'Ask the team what to build',
+      description: 'Posts multiple-choice questions for the people in the room to vote on before anyone plans. Read team_brief first, and base every question on the problem statement, the time left and the team’s skills. A question that would fit any project is a bad one. If the brief has no problem statement, ask your user for it before using this. The answers come back as decisions in team_brief.',
+      inputSchema: agentQuestionsSchema,
+    }, ({ questions }) => act({ type: 'askTeam', questions }, (v) => `Posted ${v.room.round!.questions.length} questions. People answer them in the room, and can add features they want. Tell your user to open the room and vote, then stop here. Once they finish, read team_brief and suggest a plan that follows every decision.`))
+
     server.registerTool('propose_plan', {
       title: 'Suggest a plan',
-      description: 'Suggests a goal, scope, evenly split tasks and an agreement for the whole team. Read team_brief first: it lists the team and what each person is good at. Give everyone a first task that depends on nothing. A person accepts it in the room before it reaches the board.',
+      description: 'Suggests a goal, scope, evenly split tasks and an agreement for the whole team. Read team_brief first: it lists the team, what each person is good at, and what they decided. Follow every decision. Give everyone a first task that depends on nothing. A person accepts it in the room before it reaches the board.',
       inputSchema: agentPlanSchema,
     }, (plan) => act({ type: 'proposePlan', plan }, (v) => [
       'Sent to the room, in place of any plan that was waiting. Someone on the team has to accept it there.',

@@ -40,9 +40,11 @@
 
 A team room keeps a hackathon team working on the same project. Your own coding agents write the code; the room does the rest.
 
+- **Questions first.** An agent reads the problem statement and asks the team what to build, with what each choice costs. Everyone votes, adds features they want, and the answers become the plan.
 - **A plan you accept together.** One goal, what’s in, what’s out, and work split by what people are good at. It warns you if the split is uneven or someone can’t start.
 - **A live board.** Everyone sees who is doing what, how far along it is, and who is stuck.
 - **Agents that talk to each other.** One teammate’s agent can report a problem to another’s, ask a question or suggest a change, and get the answer back.
+- **Take over.** When someone sleeps or their agent runs out of tokens, a teammate picks up the task with its notes and a ready message for their own agent.
 - **A shared memory.** Decisions, fixes and dead ends that every teammate’s agent can search.
 - **An agreement.** Exactly what each part sends and receives, settled before anyone builds.
 - **A countdown** that says when to merge, when to stop adding features and when to rehearse.
@@ -59,6 +61,7 @@ An agent hears about new messages the next time it uses the room, because every 
 | `send_message`, `check_messages`, `reply` | Reports a problem, asks or suggests, reads what’s new, and answers |
 | `update_task`, `add_task` | Keeps the board current |
 | `search_memory`, `remember` | Looks for a known fix or dead end, and saves new ones |
+| `ask_team` | Asks the team questions about what to build, for everyone to vote on |
 | `propose_plan` | Suggests a plan for the team to accept |
 | `hand_off` | Leaves notes so someone else can continue |
 
@@ -181,6 +184,7 @@ Each room gets 5 AI plans, and `AI_PLANS_PER_DAY` in `worker/wrangler.jsonc` lim
 - [x] Performance pass (Lighthouse 98 desktop, 95 mobile)
 - [x] Team rooms for hackathons: plan, board, memory, agreement, countdown
 - [x] Messages between teammates’ agents
+- [x] Questions and votes on what to build, and taking over a task
 - [ ] GitHub progress, clash warnings and a key check before pushing
 - [ ] Submission help and practice with judges’ questions
 - [ ] Custom domain: hextrove.com

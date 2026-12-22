@@ -1,20 +1,26 @@
 import { useState } from 'react'
 import { LIMITS, type Plan, type Proposal, type Room, type RoomView } from '../../worker/src/model'
 import type { Act } from './api'
+import { Answers } from './Decide'
+import { ASK_PLAN } from './prompts'
 import { Area, Button, CopyBlock, Dialog, Field, Input, Section } from './ui'
 
-export const ASK_AGENT = 'Read the Hextrove team brief. Then suggest a plan for the whole team with propose_plan: one goal, a scope we can finish in the time left, evenly split tasks that everyone can start now, and the agreement between the parts.'
-
 /** Goal and scope, as the team settled them. */
-export function PlanSummary({ room, onPlan }: { room: Room; onPlan(): void }) {
+export function PlanSummary({ room, onPlan, onDecide }: { room: Room; onPlan(): void; onDecide(): void }) {
   return (
-    <Section title="The plan" action={<Button kind="quiet" onClick={onPlan}>{room.goal ? 'Plan again' : 'Make a plan'}</Button>}>
+    <Section title="The plan" action={<div className="-mr-3 flex flex-wrap justify-end">{(!room.round || room.round.finishedAt) && <Button kind="quiet" onClick={onDecide}>Ask the team</Button>}<Button kind="quiet" onClick={onPlan}>{room.goal ? 'Plan again' : 'Make a plan'}</Button></div>}>
       {room.goal ? (
         <div className="space-y-4">
           <p className="text-[18px] leading-snug">{room.goal}</p>
           <Scope plan={room} />
         </div>
       ) : <p className="text-bone/60">No goal yet. Agree on one thing to show at the demo before anyone starts building.</p>}
+      {room.goal && room.round?.finishedAt && (
+        <details className="mt-4 text-[15px]">
+          <summary className="cursor-pointer rounded py-1.5 text-bone/70 hover:text-bone">What we decided first</summary>
+          <Answers room={room} round={room.round} className="mt-2" />
+        </details>
+      )}
     </Section>
   )
 }
@@ -118,7 +124,7 @@ export function PlanMaker({ view, act, draftPlan, onClose }: { view: RoomView; a
         <div>
           <h3 className="text-[17px]">{aiPlanning ? 'Or ask your coding agent' : 'Ask your coding agent'}</h3>
           <p className="mb-3 mt-1 text-[15px] text-bone/70">Once it’s connected, give it this. Its plan shows up here for the team to accept.</p>
-          <CopyBlock text={ASK_AGENT} label="Message for your coding agent" />
+          <CopyBlock text={ASK_PLAN} label="Message for your coding agent" />
         </div>
 
         <form onSubmit={async (e) => { e.preventDefault(); if (await act({ type: 'editRoom', goal, brief })) onClose() }}>

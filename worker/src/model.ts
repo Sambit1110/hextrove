@@ -7,6 +7,7 @@ export const LIMITS = {
   members: 8, tasks: 60, memories: 300, aiPlans: 5, planTasks: 24, agreements: 20, messages: 200, replies: 20,
   /** All message text together, so a room always stays small enough to save and send. */
   messageText: 500_000,
+  questions: 10, options: 8, features: 30, question: 300,
   name: 40, title: 120, text: 1000, brief: 6000,
 } as const
 
@@ -92,6 +93,26 @@ export interface Plan {
 }
 export interface Proposal { plan: Plan; by: Actor; source: 'hextrove' | 'agent'; at: number }
 
+/** One choice, and what picking it means in practice. */
+export interface Option { label: string; note: string }
+export interface Question {
+  id: string
+  text: string
+  /** Why it matters now. */
+  why: string
+  /** People can pick more than one. */
+  many: boolean
+  options: Option[]
+  /** Member id to the positions they picked. */
+  votes: Record<string, number[]>
+  /** What the team settled on, once the round is finished. */
+  chosen: number[]
+}
+export interface Feature { id: string; text: string; by: Actor; at: number; votes: string[] }
+/** Questions the team answers together before anyone plans, then features people want. */
+export interface Round { by: Actor; at: number; questions: Question[]; features: Feature[]; finishedAt: number | null }
+export interface NewQuestion { text: string; why?: string; many?: boolean; options: { label: string; note?: string }[] }
+
 export interface Room {
   id: string
   name: string
@@ -108,6 +129,7 @@ export interface Room {
   memory: Memory[]
   messages: Message[]
   proposal: Proposal | null
+  round: Round | null
   aiPlansUsed: number
   nextId: number
   version: number
@@ -186,7 +208,7 @@ export function createRoom(roomId: string, input: NewRoom, now: number): Room {
     brief: clean(input.brief, LIMITS.brief),
     startsAt: now, endsAt,
     goal: '', inScope: [], outOfScope: [], agreement: [],
-    members: [], tasks: [], memory: [], messages: [], proposal: null,
+    members: [], tasks: [], memory: [], messages: [], proposal: null, round: null,
     aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }
@@ -220,6 +242,10 @@ export function removeMember(room: Room, by: Actor, memberId: string, now: numbe
   }
   // what was waiting for them is now for whoever can help
   for (const m of room.messages) if (m.to === memberId) m.to = null
+  if (room.round && !room.round.finishedAt) {
+    for (const q of room.round.questions) delete q.votes[memberId]
+    for (const f of room.round.features) f.votes = f.votes.filter((v) => v !== memberId)
+  }
 }
 
 export function editRoom(room: Room, by: Actor, p: { event?: string; brief?: string; endsAt?: number; goal?: string }, now: number) {
@@ -279,6 +305,35 @@ export function updateTask(room: Room, by: Actor, taskId: string, p: TaskPatch, 
   return t
 }
 
+/** No word from the agent on a task it's working on. It may be out of tokens, or just busy. */
+const QUIET = 20 * 60_000
+export function quietFor(room: Pick<Room, 'members'>, t: Task, now: number): number {
+  const seen = room.members.find((m) => m.id === t.ownerId)?.agentSeenAt
+  if (t.status !== 'working' || !seen) return 0
+  const quiet = now - Math.max(seen, t.updatedAt)
+  return quiet >= QUIET ? quiet : 0
+}
+
+/** Moves unfinished work to whoever asks. The person who had it is told, so two agents don't do it twice. */
+export function takeOver(room: Room, by: Actor, taskId: string, now: number): Task {
+  const me = member(room, by.memberId)
+  const t = task(room, taskId)
+  if (t.status === 'done') throw new RoomError('That task is already done.', 409)
+  if (t.ownerId === me.id) throw new RoomError('That task is already yours.', 409)
+  const from = room.members.find((m) => m.id === t.ownerId)
+  const left = `${t.progress}% done${t.note ? `. Last note: ${t.note}` : ', with no notes'}`
+  remember(room, by, { kind: 'handoff', taskId: t.id, text: `${me.name} took over “${t.title}”${from ? ` from ${from.name}` : ''} at ${left}` }, now)
+  if (from) {
+    const text = `I’ve taken over “${t.title}” (${t.id}). Please push the code you have for it and don’t carry on with it.`
+    if (!room.messages.some((m) => !m.settled && m.text === text && m.to === from.id)) say(room, by, { kind: 'suggestion', text, to: from.id, taskId: t.id }, now)
+  }
+  t.ownerId = me.id
+  if (t.status !== 'working') { t.status = 'working'; t.statusAt = now }
+  t.updatedAt = now
+  t.updatedBy = by
+  return t
+}
+
 export function deleteTask(room: Room, by: Actor, taskId: string) {
   member(room, by.memberId)
   task(room, taskId)
@@ -333,6 +388,7 @@ export function searchMemory(room: Pick<Room, 'memory'>, query: string, limit = 
 /** Brings a room saved by an older version up to date. */
 export function upgrade(room: Room): Room {
   room.messages ??= []
+  room.round ??= null
   for (const m of room.members) m.readUpTo ??= 0
   return room
 }
@@ -417,6 +473,146 @@ export const isRead = (room: Pick<Room, 'members'>, m: Message) =>
 
 export function markRead(room: Room, memberId: string) {
   member(room, memberId).readUpTo = room.nextId - 1
+}
+
+/* ------------------------------------------------------------------ deciding what to build */
+
+const personOnly = (by: Actor) => { if (by.via !== 'web') throw new RoomError('Only people answer these. Wait for the team to finish.', 403) }
+
+function openRound(room: Room, by: Actor): Round {
+  member(room, by.memberId)
+  personOnly(by)
+  if (!room.round) throw new RoomError('There are no questions right now.', 404)
+  if (room.round.finishedAt) throw new RoomError('These questions are finished. Start new ones to change your mind.', 409)
+  return room.round
+}
+
+function question(round: Round, questionId: string): Question {
+  const q = round.questions.find((x) => x.id === questionId)
+  if (!q) throw new RoomError('That question isn’t here any more.', 404)
+  return q
+}
+
+export function askTeam(room: Room, by: Actor, items: NewQuestion[], now: number): Round {
+  member(room, by.memberId)
+  const old = room.round
+  if (old && !old.finishedAt && (old.features.length || old.questions.some((q) => Object.keys(q.votes).length))) {
+    throw new RoomError('The team is already answering questions. Wait until they finish.', 409)
+  }
+  const raw = Array.isArray(items) ? items : []
+  if (raw.length < 3) throw new RoomError('Ask at least 3 questions, so the team settles more than one thing.')
+  if (raw.length > LIMITS.questions) throw new RoomError(`Keep it to ${LIMITS.questions} questions. Ask only what changes what gets built.`)
+  // check them all before using any ids
+  const ready = raw.map((q, i) => {
+    const options = (Array.isArray(q?.options) ? q.options : []).map((o) => ({ label: cleanLine(o?.label, LIMITS.title), note: cleanLine(o?.note, LIMITS.question) })).filter((o) => o.label)
+    if (options.length < 2) throw new RoomError(`Question ${i + 1} needs at least 2 options.`)
+    if (options.length > 6) throw new RoomError(`Question ${i + 1} has too many options. Give the best 6 or fewer.`)
+    if (new Set(options.map((o) => looks(o.label))).size < options.length) throw new RoomError(`Question ${i + 1} has the same option twice.`)
+    return { text: need(q?.text, LIMITS.question, `Question ${i + 1} has no text.`, cleanLine), why: cleanLine(q?.why, LIMITS.question), many: !!q?.many, options }
+  })
+  room.round = { by, at: now, finishedAt: null, features: [], questions: ready.map((q) => ({ id: id(room, 'd'), ...q, votes: {}, chosen: [] })) }
+  return room.round
+}
+
+/** An empty list takes the answer back. */
+export function vote(room: Room, by: Actor, questionId: string, picks: number[]) {
+  const q = question(openRound(room, by), questionId)
+  const good = [...new Set(picks)].filter((i) => Number.isInteger(i) && i >= 0 && i < q.options.length)
+  if (good.length !== picks.length) throw new RoomError('That option isn’t in the list any more.')
+  if (good.length > 1 && !q.many) throw new RoomError('Pick one answer.')
+  if (good.length) q.votes[by.memberId] = good.sort((a, b) => a - b)
+  else delete q.votes[by.memberId]
+}
+
+/** Someone's own answer. It counts as their vote, and others can pick it too. */
+export function addOption(room: Room, by: Actor, questionId: string, label: string) {
+  const q = question(openRound(room, by), questionId)
+  const text = need(label, LIMITS.title, 'Write your answer.', cleanLine)
+  let at = q.options.findIndex((o) => looks(o.label) === looks(text))
+  if (at < 0) {
+    if (q.options.length >= LIMITS.options) throw new RoomError('This question has enough options. Pick one of them.', 409)
+    at = q.options.push({ label: text, note: `Added by ${member(room, by.memberId).name}` }) - 1
+  }
+  q.votes[by.memberId] = q.many ? [...new Set([...(q.votes[by.memberId] ?? []), at])].sort((a, b) => a - b) : [at]
+}
+
+function feature(round: Round, featureId: string): Feature {
+  const f = round.features.find((x) => x.id === featureId)
+  if (!f) throw new RoomError('That idea isn’t here any more.', 404)
+  return f
+}
+
+export function addFeature(room: Room, by: Actor, text: string, now: number) {
+  const round = openRound(room, by)
+  if (round.features.length >= LIMITS.features) throw new RoomError(`That’s ${LIMITS.features} ideas already. Vote for the ones you want.`, 409)
+  const line = need(text, LIMITS.question, 'Describe the feature.', cleanLine)
+  if (round.features.some((f) => looks(f.text) === looks(line))) throw new RoomError('Someone already added that. Vote for it instead.', 409)
+  round.features.push({ id: id(room, 'f'), text: line, by, at: now, votes: [by.memberId] })
+}
+
+export function voteFeature(room: Room, by: Actor, featureId: string, on: boolean) {
+  const f = feature(openRound(room, by), featureId)
+  f.votes = f.votes.filter((v) => v !== by.memberId)
+  if (on) f.votes.push(by.memberId)
+}
+
+export function removeFeature(room: Room, by: Actor, featureId: string) {
+  const round = openRound(room, by)
+  const f = feature(round, featureId)
+  if (f.by.memberId !== by.memberId) leadOnly(room, by)
+  round.features = round.features.filter((x) => x !== f)
+}
+
+export const votesFor = (q: Pick<Question, 'votes'>, option: number) => Object.keys(q.votes).filter((m) => q.votes[m].includes(option))
+
+/** What's winning. More than one answer means a tie, unless people could pick several. */
+export function leading(q: Pick<Question, 'votes' | 'options' | 'many'>): number[] {
+  const counts = q.options.map((_, i) => votesFor(q, i).length)
+  const most = Math.max(...counts)
+  if (!most) return []
+  const half = Object.keys(q.votes).length / 2
+  const enough = q.many ? counts.flatMap((n, i) => (n && n >= half ? [i] : [])) : []
+  return enough.length ? enough : counts.flatMap((n, i) => (n === most ? [i] : []))
+}
+export const tied = (q: Question) => !q.many && leading(q).length > 1
+/** Half the team, and never only the person who suggested it unless they're alone. */
+export const votesNeeded = (room: Pick<Room, 'members'>) => Math.max(Math.min(2, room.members.length), Math.ceil(room.members.length / 2))
+export const wanted = (room: Pick<Room, 'members'>, f: Feature) => f.votes.length >= votesNeeded(room)
+export const hasAnswered = (round: Round, memberId: string) => round.questions.every((q) => q.votes[memberId]?.length)
+
+/** Saves the answers as decisions, which every agent reads before it plans. `picks` settles ties. */
+export function finishRound(room: Room, by: Actor, picks: { questionId: string; option: number }[], now: number) {
+  const round = openRound(room, by)
+  leadOnly(room, by)
+  const results = round.questions.map((q) => {
+    const top = leading(q)
+    if (!tied(q)) return top
+    const pick = picks.find((p) => p.questionId === q.id)?.option
+    if (pick === undefined || !top.includes(pick)) throw new RoomError(`“${q.text}” is a tie. Choose one of the top answers.`, 409)
+    return [pick]
+  })
+  if (!results.some((r) => r.length)) throw new RoomError('Nobody has answered yet.', 409)
+  round.questions.forEach((q, i) => {
+    q.chosen = results[i]
+    if (!q.chosen.length) return
+    // the note says what a choice means, but several of them wouldn't fit
+    const [only] = q.chosen.length === 1 ? [q.options[q.chosen[0]]] : []
+    const answer = only ? `${only.label}${only.note && !only.note.startsWith('Added by') ? ` (${only.note})` : ''}` : q.chosen.map((o) => q.options[o].label).join('; ')
+    remember(room, by, { kind: 'decision', text: `${q.text} ${answer}` }, now)
+  })
+  const list = (fs: Feature[]) => fs.map((f) => f.text).join('; ')
+  const yes = round.features.filter((f) => wanted(room, f))
+  const later = round.features.filter((f) => !wanted(room, f))
+  if (yes.length) remember(room, by, { kind: 'decision', text: `Features the team voted in: ${list(yes)}` }, now)
+  if (later.length) remember(room, by, { kind: 'decision', text: `Only if there is time left: ${list(later)}` }, now)
+  round.finishedAt = now
+}
+
+export function clearRound(room: Room, by: Actor) {
+  member(room, by.memberId)
+  personOnly(by)
+  leadOnly(room, by)
+  room.round = null
 }
 
 /* ------------------------------------------------------------------ agreement */
@@ -571,10 +767,29 @@ export type Action =
   | { type: 'proposePlan'; plan: Plan }
   | { type: 'acceptPlan'; at: number }
   | { type: 'dismissPlan' }
+  | { type: 'takeOver'; taskId: string }
+  | { type: 'askTeam'; questions: NewQuestion[] }
+  | { type: 'vote'; questionId: string; options: number[] }
+  | { type: 'addOption'; questionId: string; label: string }
+  | { type: 'addFeature'; text: string }
+  | { type: 'voteFeature'; featureId: string; on: boolean }
+  | { type: 'removeFeature'; featureId: string }
+  | { type: 'finishRound'; picks: { questionId: string; option: number }[] }
+  | { type: 'clearRound' }
   | { type: 'removeMember'; memberId: string }
   | { type: 'resetInvite' }
 
 /* ------------------------------------------------------------------ what people see */
+
+/** Messages this person hasn't seen on the page: sent to them or everyone, or answers in something they're part of. */
+export function unseen(room: Pick<Room, 'messages'>, you: string, upTo: number): Message[] {
+  return room.messages.filter((m) => {
+    const part = !m.to || m.to === you || m.by.memberId === you || m.replies.some((r) => r.by.memberId === you)
+    return part && [m, ...m.replies].some((x) => x.n > upTo && x.by.memberId !== you)
+  })
+}
+/** The newest message or reply, for remembering how far someone has read. */
+export const lastMessage = (room: Pick<Room, 'messages'>) => room.messages.reduce((n, m) => Math.max(n, latest(m)), 0)
 
 /** Everything the room page needs. No keys are stored in Room, so all of it is safe for members. */
 export interface RoomView { room: Room; you: string; invite: string; aiPlanning: boolean; warnings: string[] }
@@ -646,6 +861,8 @@ export function briefing(room: Room, memberId: string, now: number): string {
     now >= room.endsAt ? 'The deadline has passed.' : `${span(room.endsAt - now)} left.${next && next.id !== 'deadline' ? ` ${next.name} in ${span(next.at - now)}.` : ''}`,
     ...part('Team', room.members.map((m) => `- ${m.name}${m.id === me.id ? ' (your user)' : ''}${m.skills ? `, good at: ${m.skills}` : ''}, ${m.agent ? `uses ${m.agent}` : 'no coding agent'}`)),
     ...part('Goal', [inside(room.goal) || 'Not agreed yet. You can suggest a plan with propose_plan.']),
+    ...part('Questions for the team', room.round && !room.round.finishedAt
+      ? [`People are still choosing what to build: ${room.members.filter((m) => hasAnswered(room.round!, m.id)).length} of ${room.members.length} have answered all ${room.round.questions.length} questions. Don’t suggest a plan until they finish.`] : []),
     ...part('In scope', room.inScope.map((s) => `- ${s}`)),
     ...part('Out of scope: do not build', room.outOfScope.map((s) => `- ${s}`)),
     ...part('Agreement: how the parts fit', room.agreement.map((a) => `- ${a.name}${a.from || a.to ? ` (${a.from || '?'} to ${a.to || '?'})` : ''}: ${inside(a.shape)}`)),

@@ -73,6 +73,6 @@ export function sampleRoom(now: number): Room {
     id: 'sample', name: 'Leaf Doctor', event: '', brief: '', startsAt: START, endsAt: END,
     goal: 'A farmer photographs a sick leaf and hears what to do, in Hindi.', inScope: [], outOfScope: [], agreement: [],
     members: PEOPLE.map((p) => ({ ...p, skills: '', lead: p.id === 'a', joinedAt: START, agentSeenAt: p.agent && h > 0.5 ? now : null, readUpTo: 0 })),
-    tasks, memory, messages, proposal: null, aiPlansUsed: 0, nextId: 1, version: 1,
+    tasks, memory, messages, proposal: null, round: null, aiPlansUsed: 0, nextId: 1, version: 1,
   }
 }

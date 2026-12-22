@@ -1,8 +1,8 @@
 import { DurableObject } from 'cloudflare:workers'
 import { hash, makeInvite, makeKey, newInvite, newSecret } from './keys'
 import {
-  DAY, LIMITS, RoomError, acceptPlan, addMember, addTask, briefing, createRoom, deleteTask, dismissPlan, editRoom, forget, inbox, markRead, member,
-  memoryLine, nudge, proposePlan, remember, removeMember, reply, say, searchMemory, setAgreement, settle, unread, updateTask, upgrade, view,
+  DAY, LIMITS, RoomError, acceptPlan, addFeature, addMember, addOption, addTask, askTeam, briefing, clearRound, createRoom, deleteTask, dismissPlan, editRoom, finishRound, forget, inbox, markRead, member,
+  memoryLine, nudge, proposePlan, remember, removeFeature, removeMember, reply, say, searchMemory, setAgreement, settle, takeOver, unread, updateTask, upgrade, view, vote, voteFeature,
   type Action, type Actor, type NewMember, type NewRoom, type Plan, type Proposal, type Room, type RoomView,
 } from './model'
 import { count, type Count } from './numbers'
@@ -96,6 +96,15 @@ export class TeamRoom extends DurableObject<Env> {
         case 'proposePlan': proposePlan(room, by, a.plan, 'agent', now); break
         case 'acceptPlan': acceptPlan(room, by, a.at, now); break
         case 'dismissPlan': dismissPlan(room, by); break
+        case 'takeOver': takeOver(room, by, a.taskId, now); break
+        case 'askTeam': askTeam(room, by, a.questions, now); break
+        case 'vote': vote(room, by, a.questionId, a.options); break
+        case 'addOption': addOption(room, by, a.questionId, a.label); break
+        case 'addFeature': addFeature(room, by, a.text, now); break
+        case 'voteFeature': voteFeature(room, by, a.featureId, a.on); break
+        case 'removeFeature': removeFeature(room, by, a.featureId); break
+        case 'finishRound': finishRound(room, by, a.picks, now); break
+        case 'clearRound': clearRound(room, by); break
         case 'removeMember':
           removeMember(room, by, a.memberId, now)
           delete s.keys[a.memberId]
@@ -108,7 +117,8 @@ export class TeamRoom extends DurableObject<Env> {
           break
       }
     })
-    if (r.ok && a.type === 'acceptPlan') this.count('plan_accepted')
+    const counted = ({ acceptPlan: 'plan_accepted', finishRound: 'questions_finished', takeOver: 'task_taken_over' } as const)[a.type as string]
+    if (r.ok && counted) this.count(counted)
     return r
   }
 

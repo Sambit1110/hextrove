@@ -2,7 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
 import { LIMITS, span, waitingFor, waitingOn, type Member, type Room, type Status, type Task } from '../../worker/src/model'
 import { cn } from '@/lib/utils'
-import type { Act } from './api'
+import { useCopy, type Act } from './api'
+import { Compose } from './Messages'
+import { Quiet, TakeOver } from './TakeOver'
+import { carryOn, startTask } from './prompts'
 import { Area, Button, Choice, Field, Input } from './ui'
 
 const WORD: Record<Status, string> = { todo: 'Not started', working: 'Working', stuck: 'Stuck', done: 'Done' }
@@ -11,10 +14,12 @@ const AGENT_LIVE = 10 * 60_000
 /** One lane per person: the question a team asks is "what is everyone doing?". */
 export function Board({ room, you, now, act }: { room: Room; you: string; now: number; act?: Act }) {
   const [open, setOpen] = useState<string | null>(null)
+  const [taking, setTaking] = useState<string | null>(null)
+  const moving = room.tasks.find((t) => t.id === taking)
   const people = [...room.members].sort((a, b) => Number(b.id === you) - Number(a.id === you))
   const free = room.tasks.filter((t) => !t.ownerId)
   const tasks = (xs: Task[]) => xs.map((t) => (
-    <TaskRow key={t.id} t={t} room={room} you={you} now={now} act={act} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} />
+    <TaskRow key={t.id} t={t} room={room} you={you} now={now} act={act} open={open === t.id} onToggle={() => setOpen(open === t.id ? null : t.id)} onTake={() => setTaking(t.id)} />
   ))
   return (
     <div className="divide-y divide-bone/12 border-y border-bone/12">
@@ -33,6 +38,7 @@ export function Board({ room, you, now, act }: { room: Room; you: string; now: n
           <ul className="space-y-1.5">{tasks(order(free))}</ul>
         </div>
       )}
+      {act && moving && <TakeOver t={moving} room={room} you={you} act={act} onClose={() => setTaking(null)} />}
     </div>
   )
 }
@@ -58,7 +64,7 @@ function Person({ m, you, now, waiting }: { m: Member; you: string; now: number;
 
 const MOVE = { layout: 'position' as const, transition: { layout: { duration: 0.45, ease: [0.2, 0.7, 0.2, 1] as const } } }
 
-function TaskRow({ t, room, you, now, act, open, onToggle }: { t: Task; room: Room; you: string; now: number; act?: Act; open: boolean; onToggle(): void }) {
+function TaskRow({ t, room, you, now, act, open, onToggle, onTake }: { t: Task; room: Room; you: string; now: number; act?: Act; open: boolean; onToggle(): void; onTake(): void }) {
   const waits = waitingOn(room, t)
   const stuck = t.status === 'stuck'
   const body = (
@@ -81,12 +87,17 @@ function TaskRow({ t, room, you, now, act, open, onToggle }: { t: Task; room: Ro
   return (
     <motion.li {...MOVE} className={cn('rounded-lg', open && 'ring-1 ring-bone/30')}>
       <button type="button" aria-expanded={open} onClick={onToggle} className={cn(cls, 'transition-colors hover:bg-bone/12', open && 'rounded-b-none')}>{body}</button>
-      {open && <TaskEditor t={t} room={room} you={you} act={act} />}
+      {open && <TaskEditor t={t} room={room} you={you} act={act} onTake={onTake} />}
+      <Quiet t={t} room={room} you={you} now={now} onOpen={onTake} />
     </motion.li>
   )
 }
 
-function TaskEditor({ t, room, you, act }: { t: Task; room: Room; you: string; act: Act }) {
+function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: string; act: Act; onTake(): void }) {
+  const [writing, setWriting] = useState<'no' | 'yes' | 'sent'>('no')
+  const { copied, copy } = useCopy()
+  const mine = t.ownerId === you
+  const agent = room.members.find((m) => m.id === you)?.agent
   const [note, setNote] = useState(t.note)
   const [progress, setProgress] = useState(t.progress)
   const [asking, setAsking] = useState(false)
@@ -109,8 +120,15 @@ function TaskEditor({ t, room, you, act }: { t: Task; room: Room; you: string; a
           {(t.status === 'working' || t.status === 'stuck') && <Button onClick={() => void set({ status: 'done' })}>Done</Button>}
           {t.status !== 'stuck' && t.status !== 'done' && <Button onClick={() => { setNote(''); setAsking(true) }}>I’m stuck</Button>}
           {t.status === 'done' && <Button onClick={() => void set({ status: 'working' })}>Reopen</Button>}
+          {t.ownerId && !mine && (t.status === 'working' || t.status === 'stuck') && <Button onClick={onTake}>Take over</Button>}
+          {writing !== 'yes' && <Button onClick={() => setWriting('yes')}>Ask about this</Button>}
+          {mine && agent && t.status !== 'done' && (
+            <Button onClick={() => void copy(t.status === 'todo' ? startTask(t) : carryOn(t))}><span aria-live="polite">{copied ? 'Copied. Paste it to your agent' : 'Copy message for my agent'}</span></Button>
+          )}
         </div>
       )}
+      {writing === 'yes' && <Compose room={room} you={you} task={t} act={act} onDone={(sent) => setWriting(sent ? 'sent' : 'no')} />}
+      {writing === 'sent' && <p role="status" className="text-sm text-[#7fd0c3]">Sent. It’s in Team messages.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Who">{(id) => (

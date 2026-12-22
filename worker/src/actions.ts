@@ -30,6 +30,19 @@ export const line = z.string().max(LIMITS.title)
 export const text = z.string().max(LIMITS.text)
 export const agentPlanSchema = planOf(line, text)
 
+/** What an agent asks the team before planning. The descriptions are what make the questions good. */
+export const agentQuestionsSchema = z.object({
+  questions: z.array(z.object({
+    text: z.string().max(LIMITS.question).describe('One clear question about this project, in words a first-time hackathon member understands. Name the real people, data or screens involved.'),
+    why: z.string().max(LIMITS.question).describe('What the answer changes: what gets built, how long it takes, or how it’s judged.'),
+    many: z.boolean().optional().describe('True only when picking several makes sense, such as which screens to show.'),
+    options: z.array(z.object({
+      label: z.string().max(80).describe('A real choice for this project, in 10 words or fewer. Put the details in the note.'),
+      note: z.string().max(LIMITS.question).describe('One or two plain sentences a person would say out loud: what the team would actually build, about how many hours it takes, and what they give up. No labels such as “Build:” and no recommendation, so people choose for themselves.'),
+    })).min(2).max(6).describe('2 to 5 different choices that could each win. No “other”, no “all of the above”, no joke options. People can add their own.'),
+  })).min(3).max(LIMITS.questions).describe('6 to 8 questions, most important first. Cover: who exactly it’s for and in what moment; the one thing the demo shows; website, phone app or something else; the approach and tools, matched to the skills in the team list; what’s real and what’s made-up data; what makes it stand out to the judges; and what to leave out.'),
+})
+
 const memberId = z.string().max(20)
 const taskId = z.string().max(20)
 
@@ -51,6 +64,17 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('proposePlan'), plan: planSchema }),
   z.object({ type: z.literal('acceptPlan'), at: z.number() }),
   z.object({ type: z.literal('dismissPlan') }),
+  z.object({ type: z.literal('takeOver'), taskId }),
+  z.object({ type: z.literal('askTeam'), questions: z.array(z.object({
+    text: z.string(), why: z.string().optional(), many: z.boolean().optional(), options: z.array(z.object({ label: z.string(), note: z.string().optional() })),
+  })) }),
+  z.object({ type: z.literal('vote'), questionId: z.string().max(20), options: z.array(z.number()).max(LIMITS.options) }),
+  z.object({ type: z.literal('addOption'), questionId: z.string().max(20), label: z.string() }),
+  z.object({ type: z.literal('addFeature'), text: z.string() }),
+  z.object({ type: z.literal('voteFeature'), featureId: z.string().max(20), on: z.boolean() }),
+  z.object({ type: z.literal('removeFeature'), featureId: z.string().max(20) }),
+  z.object({ type: z.literal('finishRound'), picks: z.array(z.object({ questionId: z.string().max(20), option: z.number() })).max(LIMITS.questions) }),
+  z.object({ type: z.literal('clearRound') }),
   z.object({ type: z.literal('removeMember'), memberId }),
   z.object({ type: z.literal('resetInvite') }),
 ]) satisfies z.ZodType<Action>
