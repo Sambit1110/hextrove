@@ -68,8 +68,17 @@ describe('attacks', () => {
     expect(mine.filter((s) => s === 200).length).toBeGreaterThanOrEqual(290)
   }, 30_000)
 
+  it('a whole hall can join from one network at once, but not without end', async () => {
+    const ip = '10.77.0.1'
+    const rooms = await Promise.all(Array.from({ length: 27 }, start))
+    const joined = await Promise.all(rooms.flatMap((r) => ['Riya', 'Dev', 'Mo'].map((name) => call('POST', '/api/join', { invite: r.invite, me: { name } }, undefined, ip))))
+    expect(joined.map((r) => r.status).filter((x) => x !== 200)).toEqual([])
+    const more = await Promise.all(Array.from({ length: 230 }, () => call('POST', '/api/join', { invite: 'nope', me: { name: 'Eve' } }, undefined, ip)))
+    expect(more.some((r) => r.status === 429)).toBe(true)
+  })
+
   it('changing the end of an IPv6 address doesn’t get around the limits', async () => {
-    const all = await Promise.all(Array.from({ length: 70 }, (_, i) => call('POST', '/api/join', { invite: 'nope', me: { name: 'x' } }, undefined, `2001:db8:1:2:${i.toString(16)}::1`).then((r) => r.status)))
+    const all = await Promise.all(Array.from({ length: 310 }, (_, i) => call('POST', '/api/join', { invite: 'nope', me: { name: 'x' } }, undefined, `2001:db8:1:2:${i.toString(16)}::1`).then((r) => r.status)))
     expect(all).toContain(429)
   })
 

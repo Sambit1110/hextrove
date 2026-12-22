@@ -61,7 +61,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
 
   if (at === 'POST /api/join') {
-    if (!await allowed(request, env.ENTRY_LIMIT)) return fail('Too many people joining from this network right now. Wait a minute and try again.', 429)
+    if (!await allowed(request, env.JOIN_LIMIT)) return fail('Too many people joining from this network right now. Wait a minute and try again.', 429)
     const b = await body(request, joinSchema)
     if (b instanceof Response) return b
     const invite = readInvite(b.invite)

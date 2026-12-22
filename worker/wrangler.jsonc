@@ -21,6 +21,8 @@
   // in rooms (high, because a whole hackathon can share one Wi-Fi). KEY_LIMIT is per person.
   "ratelimits": [
     { "name": "ENTRY_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    // higher than starting a room: at a hackathon a whole hall joins at once from one network
+    { "name": "JOIN_LIMIT", "namespace_id": "4106", "simple": { "limit": 300, "period": 60 } },
     { "name": "VISIT_LIMIT", "namespace_id": "4102", "simple": { "limit": 300, "period": 60 } },
     { "name": "FEEDBACK_LIMIT", "namespace_id": "4103", "simple": { "limit": 5, "period": 60 } },
     { "name": "NETWORK_LIMIT", "namespace_id": "4104", "simple": { "limit": 3000, "period": 60 } },
