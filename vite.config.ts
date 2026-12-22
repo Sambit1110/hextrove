@@ -35,7 +35,7 @@ function inlineCss(): Plugin {
       order: 'post',
       handler(html, ctx) {
         const bundle = ctx.bundle ?? {}
-        return html.replace(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g, (tag, file: string) => {
+        return html.replace(/<link rel="stylesheet"[^>]*href="\/(files\/[^"]+\.css)"[^>]*>/g, (tag, file: string) => {
           const asset = bundle[file]
           if (asset?.type === 'asset') {
             taken.set(file, String(asset.source))
@@ -57,5 +57,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), preloadFonts(), inlineCss()],
   resolve: { alias: { '@': at('./src') } },
   server: { proxy: { '/api': rooms, '/mcp': rooms } },
-  build: { rolldownOptions: { input: [at('./index.html'), at('./team/index.html'), at('./more/index.html'), at('./contact/index.html')] } },
+  // not "assets": some browsers saved broken copies of files at those addresses (see public/_headers)
+  build: { assetsDir: 'files', rolldownOptions: { input: [at('./index.html'), at('./team/index.html'), at('./more/index.html'), at('./contact/index.html')] } },
 })
