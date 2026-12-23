@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
-import { HexdropWindow } from '@/components/HexdropWindow'
 import { Scene } from '@/scene/Scene'
 import { AGENTS, setup, type Agent } from '@/team/agents'
 import { cn } from '@/lib/utils'
@@ -114,7 +113,6 @@ export function Endings() {
           </div>
         ))}
       </div>
-      <p className="mx-auto mt-12 max-w-[84rem] text-[17px] text-graphite">A room holds up to 8 people. <a href="/privacy/#rooms" className="inline-block py-1.5 underline underline-offset-4">What a room stores</a></p>
     </section>
   )
 }
@@ -154,17 +152,11 @@ export function Morning() {
 
 /* ------------------------------------------------------------------ our app, apart from team rooms */
 
+/** One line, so the page still ends on team rooms. */
 export function OurApp() {
   return (
-    <section id="apps" className="bg-paper px-5 py-24 text-graphite md:px-8 md:py-32">
-      <div className="mx-auto grid max-w-[84rem] items-center gap-x-20 gap-y-12 lg:grid-cols-2">
-        <div>
-          <h2 className="font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[1.02] tracking-[-.01em] text-soot">We also make an app</h2>
-          <p className="mt-6 max-w-lg text-[19px] leading-relaxed"><strong className="font-medium text-soot">Hexdrop</strong> is separate from team rooms. Drop in a file and it suggests what to do with it: a clean PDF, the right size for an exam form, passport photos. It’s free and works offline.</p>
-          <a href="/more/" className="mt-8 inline-flex min-h-13 items-center rounded-full bg-soot px-7 text-[17px] text-bone transition-[background-color,transform] duration-200 hover:bg-graphite active:scale-[.97]">Get Hexdrop</a>
-        </div>
-        <HexdropWindow />
-      </div>
+    <section id="apps" aria-label="Our app" className="bg-paper px-5 py-9 text-graphite md:px-8">
+      <p className="text-[17px] leading-relaxed">We also make <a href="/more/" className="font-medium text-soot underline underline-offset-4">Hexdrop</a>, a free offline app that gets your files ready: clean PDFs, passport photos, the right size for an exam form.</p>
     </section>
   )
 }

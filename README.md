@@ -129,7 +129,8 @@ hextrove/
 ├── index.html            # home page
 ├── team/index.html       # team rooms
 ├── more/index.html       # Hexdrop, our free app
-├── public/               # scene pictures, privacy policy, headers, redirects
+├── about/, whats-new/, terms/, privacy/, contact/   # plain pages, without React
+├── public/               # scene pictures, headers, redirects
 ├── src/
 │   ├── home/             # home page sections and the example night
 │   ├── scene/            # the room that is lit live, hour by hour

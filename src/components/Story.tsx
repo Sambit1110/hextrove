@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { FOOT, FOOTER } from '@/links'
 import { Mark } from './Mark'
 
 /* ------------------------------------------------------------------ chrome */
@@ -62,14 +63,19 @@ export function Chrome({ links, cta }: { links: PageLink[]; cta: PageLink }) {
 
 /* ------------------------------------------------------------------ footer */
 
-export function Footer({ links }: { links: PageLink[] }) {
+export function Footer() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   const markY = useTransform(p, [0, 1], ['46%', '0%'])
   return (
     <footer ref={ref} className="overflow-hidden bg-soot text-bone">
-      <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3 px-5 py-8 text-[15px] text-bone/65 md:px-8">
-        {links.map((l) => <a key={l.href} href={l.href} className="py-1 hover:text-bone">{l.label}</a>)}
+      <nav aria-label="Footer" className={FOOT.nav}>
+        {FOOTER.map((g) => (
+          <div key={g.name}>
+            <h2 className={FOOT.name}>{g.name}</h2>
+            <ul className={FOOT.list}>{g.links.map(([href, label]) => <li key={href}><a href={href} className={FOOT.link}>{label}</a></li>)}</ul>
+          </div>
+        ))}
       </nav>
       <motion.p aria-hidden style={{ y: markY }} className="select-none whitespace-nowrap px-2 pb-5 text-center font-display text-[23.5vw] leading-[.82] tracking-[-.03em] text-bone">Hextrove</motion.p>
     </footer>

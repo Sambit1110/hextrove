@@ -29,6 +29,20 @@
 
 @utility tnum { font-variant-numeric: tabular-nums; }
 
+/* ---------- pages that are only words ---------- */
+@layer components {
+  .words { max-width: 42rem; font-size: 18px; line-height: 1.65; }
+  .words > * + * { margin-top: 1rem; }
+  .words h2 { margin-top: 3rem; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; color: var(--color-soot); scroll-margin-top: 2rem; }
+  .words h2:first-child { margin-top: 0; }
+  .words h2 + * { margin-top: .75rem; }
+  .words ul { list-style: disc; padding-left: 1.2em; }
+  .words li + li { margin-top: .5rem; }
+  .words li::marker { color: var(--color-ash); }
+  .words strong { font-weight: 500; color: var(--color-soot); }
+  .words a { color: var(--color-soot); text-decoration: underline; text-underline-offset: 4px; }
+}
+
 
 /* ---------- still picture of the room, framed exactly like the live one (cover() in scene/night.ts) ---------- */
 .still { position: absolute; inset: 0; overflow: hidden; container-type: size; }

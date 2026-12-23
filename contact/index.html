@@ -34,7 +34,7 @@
           </div>
           <div>
             <label for="reply" class="block">Where can we reply? (optional)</label>
-            <p id="reply-hint" class="mb-1.5 mt-0.5 text-[15px] text-bone/65">An email or username. We only use it to answer you.</p>
+            <p id="reply-hint" class="mb-1.5 mt-0.5 text-[15px] text-bone/65">An email or username. We only use it to answer you. <a href="/privacy/#contact" class="underline underline-offset-4 hover:text-bone">What we keep</a></p>
             <input id="reply" name="replyTo" maxlength="120" autocomplete="email" aria-describedby="reply-hint" class="h-11 w-full rounded-lg border border-bone/20 bg-bone/[.06] px-3.5 text-[16px] text-bone hover:border-bone/40 focus:border-bone focus:outline-none" />
           </div>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -43,11 +43,8 @@
           </div>
         </form>
       </main>
-      <footer class="flex flex-wrap gap-x-8 gap-y-2 px-5 py-6 text-[15px] text-bone/70 md:px-8">
-        <a href="/team/" class="hover:text-bone">Team rooms</a>
-        <a href="/privacy/#contact" class="hover:text-bone">What we keep</a>
-      </footer>
     </div>
+    <!-- footer -->
     <script type="module" src="/src/contact.ts"></script>
   </body>
 </html>

@@ -38,7 +38,7 @@ export default function More() {
               {windows ? downloads.reverse() : downloads}
             </div>
             <p className="mt-5 text-[15px] text-bone/70">
-              Beta. Also for <a href={`${RELEASE}/Hexdrop-linux.AppImage`} className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Linux</a>.
+              Beta. Also for <a href={`${RELEASE}/Hexdrop-linux.AppImage`} className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Linux</a>. The code is <a href="https://github.com/Sambit1110/hexdrop" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">on GitHub</a>.
             </p>
             <details className="mt-3 max-w-md text-[15px] leading-relaxed text-bone/70">
               <summary className="w-fit cursor-pointer py-1 hover:text-bone">First time opening it on a Mac?</summary>
@@ -56,7 +56,7 @@ export default function More() {
           ))}
         </dl>
       </main>
-      <Footer links={[{ href: '/', label: 'Team rooms' }, { href: 'https://github.com/Sambit1110/hexdrop', label: 'Hexdrop on GitHub' }, { href: '/contact/', label: 'Contact' }, { href: '/privacy/', label: 'Privacy' }]} />
+      <Footer />
     </MotionConfig>
   )
 }

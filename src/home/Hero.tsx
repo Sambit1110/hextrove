@@ -67,7 +67,7 @@ export function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{
         background: shape === 'land'
           ? 'linear-gradient(90deg, rgba(10,10,12,.9) 0%, rgba(10,10,12,.7) 28%, rgba(10,10,12,0) 56%), linear-gradient(0deg, rgba(10,10,12,.8) 0%, rgba(10,10,12,0) 26%), linear-gradient(180deg, rgba(10,10,12,.62) 0%, rgba(10,10,12,0) 15%)'
-          : 'linear-gradient(180deg, rgba(10,10,12,.78) 0%, rgba(10,10,12,.7) 44%, rgba(10,10,12,0) 60%), linear-gradient(0deg, rgba(10,10,12,.95) 0%, rgba(10,10,12,.8) 18%, rgba(10,10,12,0) 32%)',
+          : 'linear-gradient(180deg, rgba(10,10,12,.78) 0%, rgba(10,10,12,.72) 56%, rgba(10,10,12,0) 72%), linear-gradient(0deg, rgba(10,10,12,.95) 0%, rgba(10,10,12,.8) 18%, rgba(10,10,12,0) 32%)',
       }} />
 
       {shape === 'land' && <Desks talk={talk} h={h} box={box} />}
@@ -80,11 +80,11 @@ export function Hero() {
             <span className="block">hackathon</span>
           </h1>
             <p className="mt-5 max-w-[30rem] landscape:mt-6 text-[17px] leading-relaxed text-bone/85 md:text-[19px]">One room for your team and everyone’s coding agent. It holds the plan, splits the work and lets your agents sort problems out with each other.</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="/team/#new" className="inline-flex min-h-13 items-center rounded-full bg-bone px-7 text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
-              <a href="/team/#join" className="inline-flex min-h-13 items-center rounded-full border border-bone/35 px-5 text-[17px] transition-[border-color,background-color,transform] duration-200 hover:border-bone hover:bg-bone/10 active:scale-[.97]">Join a room</a>
+            <div className="mt-7 flex flex-wrap items-center gap-2 sm:gap-3">
+              <a href="/team/#new" className="inline-flex min-h-13 items-center rounded-full bg-bone px-5 text-[16px] sm:px-7 sm:text-[17px] text-soot transition-[background-color,transform] duration-200 hover:bg-white active:scale-[.97]">Start a team room</a>
+              <a href="/team/#join" className="inline-flex min-h-13 items-center rounded-full border border-bone/35 px-5 text-[16px] sm:text-[17px] transition-[border-color,background-color,transform] duration-200 hover:border-bone hover:bg-bone/10 active:scale-[.97]">Join a room</a>
             </div>
-            <p className="mt-4 text-[15px] text-bone/75">Free, no accounts</p>
+            <p className="mt-4 text-[15px] leading-snug text-bone/85">Free, no accounts. Connects to Claude Code, Codex, Cursor and OpenCode.</p>
         </div>
 
         {shape === 'port' && <Caption talk={talk} h={h} />}

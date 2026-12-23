@@ -5,9 +5,10 @@ import { Hero } from '@/home/Hero'
 import { Night } from '@/home/Night'
 import { Relay } from '@/home/Relay'
 import { Connect, Endings, Morning, OurApp, Trouble } from '@/home/Sections'
+import { Questions, Safety } from '@/home/Trust'
 
 const ROOM = { href: '/team/#new', label: 'Start a team room' }
-const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }, { href: '#apps', label: 'Our app' }, { href: '/team/#join', label: 'Join a room' }]
+const LINKS = [{ href: '#night', label: 'Example room' }, { href: '#agents', label: 'Agents' }, { href: '#connect', label: 'Getting started' }, { href: '#safety', label: 'Safety' }, { href: '#questions', label: 'Questions' }, { href: '/team/#join', label: 'Join a room' }]
 
 export default function App() {
   useLinkedSection()
@@ -22,10 +23,12 @@ export default function App() {
         <Trouble />
         <Connect />
         <Endings />
+        <Safety />
+        <Questions />
         <Morning />
         <OurApp />
       </main>
-      <Footer links={[{ href: '/more/', label: 'Hexdrop' }, { href: '/contact/', label: 'Contact' }, { href: '/privacy/', label: 'Privacy' }]} />
+      <Footer />
     </MotionConfig>
   )
 }
