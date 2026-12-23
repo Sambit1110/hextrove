@@ -290,7 +290,7 @@ export class TeamRoom extends DurableObject<Env> {
     return view(s.room, memberId, makeInvite(s.room.id, s.invite), !!this.env.ANTHROPIC_API_KEY)
   }
 
-  private async enter(secret: string, via: Actor['via']): Promise<{ s: Stored; by: Actor; firstContact: boolean }> {
+  private async enter(secret: string, via: Actor['via']): Promise<{ s: Stored; by: Actor }> {
     const hashed = await hash(secret)
     // read after the wait, so what follows works on the latest room
     const s = this.read()
@@ -299,21 +299,21 @@ export class TeamRoom extends DurableObject<Env> {
     const m = member(s.room, memberId)
     const firstContact = via === 'agent' && !m.agentSeenAt
     if (via === 'agent') m.agentSeenAt = Date.now()
-    return { s, by: { memberId, via }, firstContact }
+    // an agent that has only just connected is news to the people watching
+    if (firstContact) { this.save(s); this.count('agent_connected') }
+    return { s, by: { memberId, via } }
   }
 
   /** Runs one change. If it throws, nothing is saved. Return false when nothing changed. */
   private change(secret: string, via: Actor['via'], fn: (s: Stored, by: Actor, now: number) => void | false) {
     return this.attempt(async () => {
-      const { s, by, firstContact } = await this.enter(secret, via)
+      const { s, by } = await this.enter(secret, via)
       const now = Date.now()
       const changed = fn(s, by, now) !== false
       const { startsAt, endsAt } = s.room
       const finishing = changed && !s.finishing && now < endsAt && now > Math.max(endsAt - NEAR_DEADLINE, (startsAt + endsAt) / 2)
       if (finishing) s.finishing = true
-      // an agent that has only just connected is news to the people watching
-      if (changed || firstContact) this.save(s)
-      if (firstContact) this.count('agent_connected')
+      if (changed) this.save(s)
       if (finishing) this.count('used_near_deadline')
       return this.show(s, by.memberId)
     })

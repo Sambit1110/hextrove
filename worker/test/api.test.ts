@@ -239,7 +239,12 @@ describe('coding agents', () => {
     expect((await waiting).text).toContain('Which colour?')
     expect(Date.now() - t0).toBeLessThan(10_000)
     const id = (await act(riya.key, { type: 'view' })).body.you
+    // a first call that only reads still shows the agent as connected
+    expect((await tool(riya.key, 'check_messages')).text).toContain('Which colour?')
+    expect((await act(sam.key, { type: 'view' })).body.room.members[1].agentSeenAt).toBeTruthy()
     const shut = tool(riya.key, 'check_messages', { wait: 20 })
+    // long enough to be waiting inside the room when the removal comes
+    await new Promise((r) => setTimeout(r, 300))
     await act(sam.key, { type: 'removeMember', memberId: id })
     expect((await shut).isError).toBe(true)
     expect((await tool(sam.key, 'check_messages', { wait: 1 })).text).toBe('No new messages.')

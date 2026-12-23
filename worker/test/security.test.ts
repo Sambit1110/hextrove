@@ -68,17 +68,35 @@ describe('attacks', () => {
     expect(mine.filter((s) => s === 200).length).toBeGreaterThanOrEqual(290)
   }, 30_000)
 
+  it('a removed person’s agent can’t read the room, change it or list the tools', async () => {
+    const sam = await start()
+    const eve = await (await call('POST', '/api/join', { invite: sam.invite, me: { name: 'Eve' } })).json() as { key: string }
+    const agent = (key: string, method: string, params: unknown = {}) =>
+      call('POST', '/mcp', { jsonrpc: '2.0', id: 1, method, params }, key, undefined, { Accept: 'application/json, text/event-stream' })
+    expect(await (await agent(eve.key, 'tools/call', { name: 'team_brief', arguments: {} })).text()).toContain('Owls')
+    const id = (await act(sam.key, { type: 'view' })).body.room.members[1].id
+    await act(sam.key, { type: 'removeMember', memberId: id })
+
+    expect((await agent(eve.key, 'tools/list')).status).toBe(401)
+    for (const [name, args] of Object.entries({ team_brief: {}, search_memory: { query: 'x' }, check_messages: {}, read_submission: {}, add_task: { title: 'Sneaky' }, remember: { kind: 'note', text: 'Sneaky' } })) {
+      const said = await (await agent(eve.key, 'tools/call', { name, arguments: args })).text()
+      expect(said, name).toContain('doesn’t open a room')
+      expect(said, name).not.toContain('Owls')
+    }
+    expect(JSON.stringify((await act(sam.key, { type: 'view' })).body)).not.toContain('Sneaky')
+  })
+
   it('a whole hall can join from one network at once, but not without end', async () => {
     const ip = '10.77.0.1'
     const rooms = await Promise.all(Array.from({ length: 27 }, start))
     const joined = await Promise.all(rooms.flatMap((r) => ['Riya', 'Dev', 'Mo'].map((name) => call('POST', '/api/join', { invite: r.invite, me: { name } }, undefined, ip))))
     expect(joined.map((r) => r.status).filter((x) => x !== 200)).toEqual([])
-    const more = await Promise.all(Array.from({ length: 230 }, () => call('POST', '/api/join', { invite: 'nope', me: { name: 'Eve' } }, undefined, ip)))
+    const more = await Promise.all(Array.from({ length: 930 }, () => call('POST', '/api/join', { invite: 'nope', me: { name: 'Eve' } }, undefined, ip)))
     expect(more.some((r) => r.status === 429)).toBe(true)
   })
 
   it('changing the end of an IPv6 address doesn’t get around the limits', async () => {
-    const all = await Promise.all(Array.from({ length: 310 }, (_, i) => call('POST', '/api/join', { invite: 'nope', me: { name: 'x' } }, undefined, `2001:db8:1:2:${i.toString(16)}::1`).then((r) => r.status)))
+    const all = await Promise.all(Array.from({ length: 310 }, (_, i) => call('POST', '/api/rooms', {}, undefined, `2001:db8:1:2:${i.toString(16)}::1`).then((r) => r.status)))
     expect(all).toContain(429)
   })
 

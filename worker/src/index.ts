@@ -44,11 +44,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const key = bearer(request)
     if (!key) return fail('Connect with the command from your team room, so it includes your key.', 401)
     if (!await steady(request, env, key.secret)) return fail(BUSY, 429)
-    // check the key before anything else, so a removed person's agent can't even list the tools
-    const known = await room(env, key.roomId).act(key.secret, 'agent', { type: 'view' })
-    if (!known.ok) return fail(known.error, known.status)
     const raw = request.body ? await read(request) : undefined
     if (raw === null) return fail('That’s too long.', 413)
+    // every tool checks the key itself. Anything else is checked here, so a removed person's agent can't even list the tools
+    if (!isToolCall(raw)) {
+      const known = await room(env, key.roomId).act(key.secret, 'agent', { type: 'view' })
+      if (!known.ok) return fail(known.error, known.status)
+    }
     return mcp(room(env, key.roomId), key.secret).fetch(new Request(request, { body: raw }))
   }
 
@@ -155,6 +157,11 @@ const room = (env: Env, id: string) => env.ROOMS.getByName(id)
 const bearer = (request: Request) => readKey(/^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1])
 
 /** Generous, because a whole hackathon can share one Wi-Fi address. */
+/** True for a single tool call, which is most of what agents send. */
+function isToolCall(raw?: string) {
+  try { return JSON.parse(raw ?? '')?.method === 'tools/call' } catch { return false }
+}
+
 async function allowed(request: Request, limit: RateLimit) {
   const { success } = await limit.limit({ key: network(request.headers.get('CF-Connecting-IP') ?? 'local') })
   return success
