@@ -93,7 +93,7 @@ function Agent({ m, now }: { m: Member; now: number }) {
   return (
     <p className="flex items-baseline gap-1.5 text-sm text-bone/60">
       <span aria-hidden className={cn('size-1.5 shrink-0 -translate-y-px rounded-full', live ? 'bg-[#4fb6a6]' : 'border border-bone/50')} />
-      {m.agent}{m.agentSeenAt === null ? ', not connected' : live ? '' : `, seen ${span(now - m.agentSeenAt)} ago`}
+      <span className="text-balance">{m.agent}{m.agentSeenAt === null ? ', not connected' : live ? '' : `, seen ${span(now - m.agentSeenAt)} ago`}</span>
     </p>
   )
 }
@@ -206,7 +206,7 @@ function TaskEditor({ t, room, you, act, onTake }: { t: Task; room: Room; you: s
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-bone/65">
         <span>{t.id}, last changed by {by?.name ?? 'someone who left'}{t.updatedBy.via === 'agent' && '’s agent'}{room.repo && t.branch && <>, on <a href={branchUrl(room, t.branch)} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 hover:text-bone">{t.branch}</a></>}</span>
-        <Sure label="Delete task" question="Delete it for everyone?" run={() => void act({ type: 'deleteTask', taskId: t.id })} />
+        <Sure className="-mx-3" label="Delete task" question="Delete it for everyone?" run={() => void act({ type: 'deleteTask', taskId: t.id })} />
       </div>
     </div>
   )

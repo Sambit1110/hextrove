@@ -11,7 +11,7 @@ export function Steps({ invited, connected, decided, copied, onInvite, onConnect
   const steps: { title: string; text: string; done: boolean; does(main: boolean): ReactNode }[] = [
     { title: 'Bring your team in', text: 'Send the link. Nobody needs an account.', done: invited, does: (main) => <Button kind={main ? 'main' : 'plain'} onClick={onInvite}><span aria-live="polite">{copied ? 'Link copied' : 'Copy invite link'}</span></Button> },
     { title: 'Connect your coding agent', text: 'It reads the plan and keeps the board current for you.', done: connected, does: (main) => <Button kind={main ? 'main' : 'plain'} onClick={onConnect}>Connect agent</Button> },
-    { title: 'Decide what to build', text: 'Answer a few questions together. Your answers become the plan.', done: decided, does: (main) => <><Button kind={main ? 'main' : 'plain'} onClick={onQuestions}>Start the questions</Button><Button kind="quiet" onClick={onPlan}>Skip to the plan</Button></> },
+    { title: 'Decide what to build', text: 'Answer a few questions together. Your answers become the plan.', done: decided, does: (main) => <><Button kind={main ? 'main' : 'plain'} onClick={onQuestions}>Start the questions</Button><Button kind="quiet" className="max-sm:-ml-3 md:max-xl:-ml-3" onClick={onPlan}>Skip to the plan</Button></> },
   ]
   const next = steps.findIndex((s) => !s.done)
   return (

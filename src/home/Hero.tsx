@@ -5,6 +5,7 @@ import { milestones, span } from '../../worker/src/model'
 import { FOCUS, Scene } from '@/scene/Scene'
 import { SCREENS, cover, type Shape } from '@/scene/night'
 import { skyOver } from '@/team/NightLine'
+import { clock as timeOfDay } from '@/team/time'
 import { END, HOUR, PEOPLE, START, TALK, sampleRoom, type Talk } from './sample'
 
 /** The night runs from dusk to morning, in hours since the example team started. */
@@ -15,7 +16,7 @@ const SECONDS = 76
 const REWIND = 5
 const EASE = [0.2, 0.7, 0.2, 1] as const
 
-const clock = (h: number) => new Date(START + Math.round(h * 30) * 120_000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const clock = (h: number) => timeOfDay(START + Math.round(h * 30) * 120_000)
 
 export function Hero() {
   const calm = useReducedMotion()

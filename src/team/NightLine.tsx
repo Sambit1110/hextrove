@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { milestones, span, type Room } from '../../worker/src/model'
 import { cn } from '@/lib/utils'
+import { clock } from './time'
 
 /** The colour of the sky at each hour, so the line shows the night the team is about to work through. */
 const SKY = [
@@ -17,9 +18,6 @@ export function skyOver(startsAt: number, endsAt: number) {
   const stops = Math.min(72, Math.max(6, Math.round(total / 3_600_000)))
   return `linear-gradient(to right, ${Array.from({ length: stops + 1 }, (_, i) => SKY[new Date(startsAt + (total * i) / stops).getHours()]).join(', ')})`
 }
-
-const clock = (t: number, long: boolean) =>
-  new Date(t).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit', ...(long && { weekday: 'short' }) })
 
 /** Pass `onScrub` to let people drag through time, as the home page's sample night does. */
 export function NightLine({ room, now, onScrub }: { room: Pick<Room, 'startsAt' | 'endsAt'>; now: number; onScrub?(t: number): void }) {

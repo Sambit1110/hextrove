@@ -28,7 +28,7 @@ export function PlanSummary({ room, onPlan, onDecide }: { room: Room; onPlan(): 
 export function Agreement({ room, act }: { room: Room; act: Act }) {
   const [editing, setEditing] = useState(false)
   return (
-    <Section title="How the parts fit" action={<Button kind="quiet" onClick={() => setEditing(true)}>{room.agreement.length ? 'Edit' : 'Add'}</Button>}>
+    <Section title="How the parts fit" action={<Button kind="quiet" className="-mr-3" onClick={() => setEditing(true)}>{room.agreement.length ? 'Edit' : 'Add'}</Button>}>
       {room.agreement.length ? <AgreementList items={room.agreement} /> : <p className="text-bone/60">Agree what each part sends and receives now, so they work together later.</p>}
       {editing && <AgreementEditor room={room} act={act} onClose={() => setEditing(false)} />}
     </Section>
@@ -79,7 +79,7 @@ function AgreementEditor({ room, act, onClose }: { room: Room; act: Act; onClose
               <Field label="To">{(id) => <Input id={id} placeholder="Database" maxLength={LIMITS.title} value={a.to} onChange={(e) => set(i, { to: e.target.value })} />}</Field>
             </div>
             <Field label="The exact form">{(id) => <Area id={id} rows={3} className="font-mono text-[14px]" placeholder={'POST /bookings { slot, name }\nreturns { id }'} maxLength={LIMITS.text} value={a.shape} onChange={(e) => set(i, { shape: e.target.value })} />}</Field>
-            <Button kind="quiet" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove this one</Button>
+            <Button kind="quiet" className="-ml-3" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove this one</Button>
           </fieldset>
         ))}
         <Button onClick={() => setItems([...items, { ...EMPTY }])} disabled={items.length >= LIMITS.agreements}>Add another</Button>

@@ -15,7 +15,8 @@ import { Steps } from './Steps'
 import { Submission } from './Submission'
 import { TeamCode, TeamCodeSetup } from './TeamCode'
 import { useAlerts } from './alerts'
-import { TOO_MANY, dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
+import { DELETED, TOO_MANY, dropRoom, inviteLink, saveRoom, useCopy, useNow, useRoom } from './api'
+import { readKey } from '../../worker/src/keys'
 import { goTo } from './go'
 import { Problem } from './problem'
 import { Button, Section } from './ui'
@@ -55,11 +56,11 @@ export function RoomPage({ myKey, onLeave, onNewKey }: { myKey: string; onLeave(
 
   if (gone) return (
     <div className="mx-auto max-w-xl px-5 py-24">
-      <h1 className="font-display text-4xl">{gone === TOO_MANY ? 'Open in too many places' : 'This room is closed'}</h1>
-      <p className="mt-4 text-[17px] leading-relaxed text-bone/75">{gone}</p>
+      <h1 className="font-display text-4xl">{gone === TOO_MANY ? 'Open in too many places' : gone === DELETED ? 'This room is closed' : 'This link doesn’t open a room'}</h1>
+      <p className="mt-4 text-[17px] leading-relaxed text-bone/75">{readKey(myKey) ? gone : 'Part of the link is missing. Copy the whole link and open it again, or ask a teammate for the invite link.'}</p>
       {gone === TOO_MANY
         ? <Button kind="main" className="mt-8" onClick={() => location.reload()}>Open it here</Button>
-        : <Button kind="main" className="mt-8" onClick={onLeave}>Start a new room</Button>}
+        : <Button kind="main" className="mt-8" onClick={onLeave}>Start or join a room</Button>}
     </div>
   )
   if (!view) return <p role="status" className="px-5 py-24 text-center text-bone/70">{live.online ? 'Opening your room' : 'Can’t reach the room yet. Still trying.'}</p>

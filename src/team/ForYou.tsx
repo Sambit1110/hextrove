@@ -26,7 +26,9 @@ export function ForYou({ room, you, now, act, onAnswer, onTask, onCode }: { room
   })
   if (asked.length > SHOWN) items.push({ key: 'more', title: `${asked.length - SHOWN} more to answer`, action: () => <Button onClick={() => goTo('messages')}>See all messages</Button> })
 
-  const mine = room.tasks.filter((t) => t.ownerId === you)
+  // once time's up there's nothing left to start, only messages to answer
+  const over = now >= room.endsAt
+  const mine = over ? [] : room.tasks.filter((t) => t.ownerId === you)
   const busy = mine.some((t) => t.status === 'working' || t.status === 'stuck')
   const next = mine.find((t) => t.status === 'todo' && !waitingOn(room, t).length)
   const first = setupTask(room)
@@ -45,7 +47,7 @@ export function ForYou({ room, you, now, act, onAnswer, onTask, onCode }: { room
     text: 'Your first task opens as soon as it’s in. It should take under 30 minutes.',
   })
 
-  for (const t of room.tasks.filter((t) => t.status === 'stuck' && t.ownerId !== you).slice(0, SHOWN)) items.push({
+  for (const t of room.tasks.filter((t) => !over && t.status === 'stuck' && t.ownerId !== you).slice(0, SHOWN)) items.push({
     key: t.id,
     title: `${t.ownerId ? nameOf(t.ownerId) : 'Someone'} is stuck on “${t.title}”`,
     text: t.note,
@@ -55,7 +57,7 @@ export function ForYou({ room, you, now, act, onAnswer, onTask, onCode }: { room
   if (room.goal && timeToSubmit(room, now)) items.push(room.kit && kitStory(room.kit)
     ? { key: 'kit', title: 'Your submission is drafted', text: 'Read it through, check what’s listed, then copy it into your hackathon’s form.', action: (kind) => <Button kind={kind} onClick={() => goTo('submission')}>Go to the submission</Button> }
     : { key: 'kit', title: 'Someone needs to write the submission', text: agent ? 'One person does this. Your agent drafts it from what works, then everyone reads it.' : 'One person does this, before the last hour.', action: (kind) => (agent ? <CopyWriteUp room={room} kind={kind} /> : <Button kind={kind} onClick={() => goTo('submission')}>Go to the submission</Button>) })
-  else if (!room.repo && room.goal && room.tasks.length > 0 && room.members.filter((m) => m.agent).length > 1) items.push({
+  else if (!over && !room.repo && room.goal && room.tasks.length > 0 && room.members.filter((m) => m.agent).length > 1) items.push({
     key: 'code',
     title: 'Your team needs one place for its code',
     text: 'Add a GitHub repository before anyone builds, so every agent works on the same project.',

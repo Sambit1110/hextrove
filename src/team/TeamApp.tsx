@@ -68,11 +68,11 @@ export default function TeamApp() {
           ? <RoomPage key={place.key} myKey={place.key} onLeave={start} onNewKey={(key) => setPlace({ at: 'room', key })} />
           : <Enter key={place.invite ?? 'new'} invite={place.invite} joining={!!place.joining} onJoining={enter} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
       </main>
-      <footer className={cn('relative z-10 mx-auto flex w-full max-w-[88rem] flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8', place.at === 'room' && 'max-lg:pb-24')}>
-        <a href="/privacy/#rooms" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
-        <a href="/terms/" target="_blank" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Terms</a>
-        <a href="/contact/" target="_blank" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Report a problem</a>
-        <span>Don’t put passwords or API keys in a room.</span>
+      <footer className={cn('relative z-10 mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-x-6 px-5 py-4 text-sm text-bone/70 md:px-8', place.at === 'room' && 'max-lg:pb-24')}>
+        <a href="/privacy/#rooms" className="py-2 underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
+        <a href="/terms/" target="_blank" className="py-2 underline decoration-bone/30 underline-offset-4 hover:text-bone">Terms</a>
+        <a href="/contact/" target="_blank" className="py-2 underline decoration-bone/30 underline-offset-4 hover:text-bone">Report a problem</a>
+        <span className="py-2">Don’t put passwords or API keys in a room.</span>
       </footer>
     </div>
   )

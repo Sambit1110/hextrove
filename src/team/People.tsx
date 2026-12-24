@@ -28,15 +28,15 @@ export function People({ view, myKey, act, blocked, onNewKey, onClose }: { view:
         <div>
           <p className="mb-2">Send this to your teammates ({room.members.length} of {LIMITS.members} here):</p>
           <CopyBlock text={inviteLink(view.invite)} label="Invite link" />
-          {lead && <div className="mt-1">{ask('reset', 'Make a new link', 'The old link stops working.', () => void act({ type: 'resetInvite' }))}</div>}
+          {lead && <div className="-ml-3 mt-1">{ask('reset', 'Make a new link', 'The old link stops working.', () => void act({ type: 'resetInvite' }))}</div>}
         </div>
 
         <ul className="divide-y divide-bone/12 border-y border-bone/12">
           {room.members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span className="min-w-0">{m.name}{m.id === you && ' (you)'}{m.skills && <span className="block text-sm text-bone/60">{m.skills}</span>}</span>
-              {lead && !m.lead && ask(m.id, 'Remove', `Remove ${m.name} and their agent? The invite link will change too.`, () => void act({ type: 'removeMember', memberId: m.id }))}
-              {!lead && m.id === you && ask(m.id, 'Leave', 'Leave this room?', () => void act({ type: 'removeMember', memberId: you }))}
+              {lead && !m.lead && <div className="-mr-3">{ask(m.id, 'Remove', `Remove ${m.name} and their agent? The invite link will change too.`, () => void act({ type: 'removeMember', memberId: m.id }))}</div>}
+              {!lead && m.id === you && <div className="-mr-3">{ask(m.id, 'Leave', 'Leave this room?', () => void act({ type: 'removeMember', memberId: you }))}</div>}
             </li>
           ))}
         </ul>

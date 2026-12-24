@@ -70,7 +70,7 @@ export function TeamCodeSetup({ room, you, act, onClose }: { room: Room; you: st
         {!repo && (
           <p>One person does this for the team. <a href={`https://github.com/new?name=${name || 'our-project'}&visibility=private`} {...out} className={link}>Create a repository on GitHub</a>, leave it empty, then paste its link here. Private is fine, but check whether your hackathon wants it public when you submit.</p>
         )}
-        <Field label="Link to the repository">{(id) => <Input id={id} inputMode="url" autoComplete="off" spellCheck={false} placeholder="https://github.com/your-name/your-project" maxLength={300} value={url} onChange={(e) => setUrl(e.target.value)} autoFocus />}</Field>
+        <Field label="Link to the repository">{(id) => <Input id={id} inputMode="url" autoComplete="off" spellCheck={false} placeholder="https://github.com/you/app" maxLength={300} value={url} onChange={(e) => setUrl(e.target.value)} autoFocus />}</Field>
         <p className="text-[15px] text-bone/65">Hextrove only keeps the link. It can’t see or change your code.</p>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" kind="main" disabled={!url.trim() || url.trim() === repo?.url}>Save link</Button>

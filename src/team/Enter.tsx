@@ -62,7 +62,7 @@ export function Enter({ invite, joining, onJoining, rooms, onIn }: Props) {
       <Scene hour={hour} room={board} poster="dusk" />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,#151413_0%,rgba(21,20,19,.55)_45%,rgba(21,20,19,.45)_100%)] lg:bg-[linear-gradient(90deg,rgba(14,14,15,.82)_0%,rgba(14,14,15,.45)_45%,rgba(14,14,15,.3)_100%)]" />
     </div>
-    <div className="mx-auto grid max-w-[84rem] gap-x-16 gap-y-10 px-5 pb-12 pt-16 md:px-8 md:pt-28 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[1fr_31rem] lg:items-center lg:py-10">
+    <div className="mx-auto grid max-w-[88rem] gap-x-16 gap-y-10 px-5 pb-12 pt-16 md:px-8 md:pt-28 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[1fr_31rem] lg:items-center lg:py-10">
       <div>
         <h1 className="font-display text-[clamp(2.9rem,6.4vw,6rem)] leading-[.96] tracking-[-.015em]">{join ? 'Join your team' : 'Start a team room'}</h1>
         <p className="mt-6 max-w-sm text-[18px] leading-relaxed text-bone/85">

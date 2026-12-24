@@ -66,7 +66,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
       <div className="p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-display text-[1.7rem] leading-tight">{title}</h2>
-          <Button kind="quiet" onClick={onClose}>Close</Button>
+          <Button kind="quiet" className="-mr-3" onClick={onClose}>Close</Button>
         </div>
         <div className="mt-4">{children}</div>
         {problem && <p role="alert" className="sticky bottom-4 mt-5 rounded-lg bg-[#f3dfb2] px-4 py-3 text-soot shadow-xl">{problem}</p>}

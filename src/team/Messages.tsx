@@ -122,7 +122,7 @@ export function Compose({ room, you, task, act, onDone }: { room: Room; you?: st
         <Choice aria-label="What it is" value={p.kind} onChange={(e) => setP({ ...p, kind: e.target.value as MessageKind })}>{MESSAGE_KINDS.map((k) => <option key={k} value={k}>{WORD[k]}</option>)}</Choice>
         <Choice aria-label="Who it’s for" value={p.to} onChange={(e) => setP({ ...p, to: e.target.value })}>
           <option value="">For everyone</option>
-          {room.members.filter((m) => m.id !== you).map((m) => <option key={m.id} value={m.id}>For {m.name}{m.agent && ' and their agent'}</option>)}
+          {room.members.filter((m) => m.id !== you).map((m) => <option key={m.id} value={m.id}>For {m.name}</option>)}
         </Choice>
       </div>
       <Area aria-label="Message" rows={3} maxLength={LIMITS.text} value={p.text} onChange={(e) => setP({ ...p, text: e.target.value })} autoFocus />

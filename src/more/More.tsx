@@ -28,7 +28,7 @@ export default function More() {
   ]
   return (
     <MotionConfig reducedMotion="user">
-      <Chrome links={[{ href: '/', label: 'Team rooms' }]} cta={ROOM} />
+      <Chrome inset links={[{ href: '/', label: 'Team rooms' }]} cta={ROOM} />
       <main id="apps" className="bg-soot text-bone">
         <div className="mx-auto grid max-w-[84rem] items-center gap-x-16 gap-y-14 px-5 pb-20 pt-32 md:px-8 lg:min-h-[100svh] lg:grid-cols-[1fr_1.05fr] lg:pb-16 lg:pt-24">
           <div>

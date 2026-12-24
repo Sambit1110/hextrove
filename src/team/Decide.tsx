@@ -34,10 +34,10 @@ export function Decide({ room, round, you, act }: { room: Room; round: Round; yo
   const done = (i: number) => (i < last ? mine(round.questions[i]).length > 0 : round.features.some((f) => f.votes.includes(you)))
   return (
     <section ref={top} aria-label="Decide what to build" className="scroll-mt-4 rounded-2xl bg-bone p-5 text-soot sm:p-8">
-      <nav aria-label="Questions" className="flex gap-1.5">
+      <nav aria-label="Questions" className="-my-2 flex gap-1.5">
         {[...round.questions, null].map((x, i) => (
           <button key={x?.id ?? 'features'} type="button" onClick={() => go(i)} aria-current={i === step ? 'step' : undefined}
-            aria-label={`${x ? `Question ${i + 1}` : 'Features'}${done(i) ? ', answered' : ''}`} className="group flex-1 py-3">
+            aria-label={`${x ? `Question ${i + 1}` : 'Features'}${done(i) ? ', answered' : ''}`} className="group flex-1 py-5">
             <span className={cn('block rounded-full transition-all', i === step ? 'h-1.5 bg-soot' : cn('h-1 group-hover:bg-graphite', done(i) ? 'bg-graphite/70' : 'bg-line'))} />
           </button>
         ))}
@@ -49,7 +49,7 @@ export function Decide({ room, round, you, act }: { room: Room; round: Round; yo
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         {step > 0 && <button type="button" className={light} onClick={() => go(step - 1)}>Back</button>}
-        {q && <button type="button" className={dark} onClick={() => go(step + 1)}>{mine(q).length ? (step + 1 === last ? 'Next: features' : 'Next question') : 'Skip for now'}</button>}
+        {q && <button type="button" className={mine(q).length ? dark : light} onClick={() => go(step + 1)}>{mine(q).length ? (step + 1 === last ? 'Next: features' : 'Next question') : 'Skip for now'}</button>}
         <p role="status" className="text-[15px] text-graphite">
           {waiting.length === 0 ? 'Everyone has answered.' : waiting.length === room.members.length ? '' : `Still answering: ${names(waiting.map((m) => (m.id === you ? 'you' : m.name)))}.`}
         </p>
@@ -172,8 +172,9 @@ function Finish({ room, round, you, waiting, act }: { room: Room; round: Round; 
         <button type="button" disabled={!ready} className={dark} onClick={() => void act({ type: 'finishRound', picks: ties.map((q) => ({ questionId: q.id, option: picks[q.id] })) })}>Finish and save the answers</button>
         {sure
           ? <span className="flex flex-wrap items-center gap-2 text-[15px]">Everyone’s answers will be lost. <button type="button" className={light} onClick={() => void act({ type: 'clearRound' })}>Delete questions</button><button type="button" className={light} onClick={() => setSure(false)}>Keep them</button></span>
-          : <button type="button" className="min-h-11 px-3 text-[15px] text-graphite underline underline-offset-4 hover:text-soot" onClick={() => setSure(true)}>Delete these questions</button>}
+          : <button type="button" className="min-h-11 px-3 text-[15px] text-graphite underline max-sm:-ml-3 underline-offset-4 hover:text-soot" onClick={() => setSure(true)}>Delete these questions</button>}
       </div>
+      {none && <p className="mt-3 text-sm text-graphite">You can finish once someone has answered a question.</p>}
       {waiting.length > 0 && !none && <p className="mt-3 text-sm text-graphite">{names(waiting.map((m) => (m.id === you ? 'You' : m.name)))} {waiting.length === 1 && waiting[0].id !== you ? 'hasn’t' : 'haven’t'} answered everything yet. You can finish anyway.</p>}
     </div>
   )

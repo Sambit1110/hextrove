@@ -7,7 +7,7 @@ export const FOOTER = [
 ] as const
 
 export const FOOT = {
-  nav: 'grid grid-cols-2 gap-x-8 gap-y-10 px-5 pb-12 pt-14 text-[15px] md:grid-cols-4 md:px-8',
+  nav: 'mx-auto grid max-w-[84rem] grid-cols-2 gap-x-8 gap-y-10 px-5 pb-12 pt-14 text-[15px] md:grid-cols-4 md:px-8',
   name: 'font-display text-[1.3rem] leading-tight text-bone',
   list: 'mt-3',
   link: 'inline-block py-1.5 text-bone/70 underline-offset-4 hover:text-bone hover:underline',

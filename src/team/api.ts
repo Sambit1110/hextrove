@@ -96,6 +96,7 @@ const GONE: Record<number, string> = {
   4009: 'Your personal link was replaced. Open the room with the new one.',
 }
 export const TOO_MANY = GONE[4008]
+export const DELETED = GONE[4004]
 
 export function useRoom(key: string): Live {
   const [view, setView] = useState<RoomView | null>(null)

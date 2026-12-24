@@ -47,7 +47,7 @@ export function MemoryPanel({ room, now, act }: { room: Room; now: number; act?:
         })}
       </ul>
       {query && !found.length && <p className="mt-4 text-bone/60">Nothing about that yet.</p>}
-      {!query && !all && room.memory.length > 6 && act && <Button kind="quiet" className="mt-2" onClick={() => setAll(true)}>Show all {room.memory.length}</Button>}
+      {!query && !all && room.memory.length > 6 && act && <Button kind="quiet" className="-ml-3 mt-2" onClick={() => setAll(true)}>Show all {room.memory.length}</Button>}
     </Section>
   )
 }

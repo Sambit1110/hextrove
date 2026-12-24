@@ -1,3 +1,8 @@
+// "9:05 pm", but "09:05" where people use the 24-hour clock
+const hour = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ? 'numeric' : '2-digit'
+/** A time of day, the way the visitor's own computer writes it. */
+export const clock = (t: number, day = false) => new Date(t).toLocaleString(undefined, { hour, minute: '2-digit', ...(day && { weekday: 'short' }) })
+
 /** A time in the form <input type="datetime-local"> wants, in the visitor's own time zone. */
 export function toLocalInput(t: number): string {
   const d = new Date(t)

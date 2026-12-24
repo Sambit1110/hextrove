@@ -8,13 +8,13 @@ import { Button, CopyBlock, Dialog } from './ui'
 /** Under a task whose agent has stopped checking in. The room can't see tokens, so it says what it knows. */
 export function Quiet({ t, room, you, now, onOpen }: { t: Task; room: Room; you: string; now: number; onOpen(): void }) {
   const quiet = quietFor(room, t, now)
-  if (!quiet) return null
+  if (!quiet || now >= room.endsAt) return null
   const own = t.ownerId === you
   const name = room.members.find((m) => m.id === t.ownerId)?.name
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 pb-1 pt-1.5 text-sm text-[#f1cf8f]">
       <span>{own ? 'Your' : `${name}’s`} agent has been quiet for {span(quiet)}. It may be out of tokens.</span>
-      <Button kind="quiet" className="-mr-2 text-[#f6dca8]" onClick={onOpen}>{own ? 'What to do' : 'Take over'}</Button>
+      <Button kind="quiet" className="-mx-3 text-[#f6dca8]" onClick={onOpen}>{own ? 'What to do' : 'Take over'}</Button>
     </div>
   )
 }
