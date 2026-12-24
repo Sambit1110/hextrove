@@ -14,7 +14,7 @@ const author = (room: Room, by: Actor) => `${nameOf(room, by.memberId)}${by.via 
 const when = (ms: number) => (ms < 60_000 ? 'just now' : `${span(ms)} ago`)
 
 /** What people and their agents have raised with each other. Open ones first, newest on top. */
-export function Messages({ room, you, now, act, alerts }: { room: Room; you?: string; now: number; act?: Act; alerts?: Alerts }) {
+export function Messages({ room, you, now, act, alerts, answering, onAnswering }: { room: Room; you?: string; now: number; act?: Act; alerts?: Alerts; answering?: string | null; onAnswering?(messageId: string | null): void }) {
   const [writing, setWriting] = useState(false)
   const [old, setOld] = useState(false)
   const open = room.messages.filter((m) => !m.settled).reverse()
@@ -30,8 +30,8 @@ export function Messages({ room, you, now, act, alerts }: { room: Room; you?: st
       <ul ref={alerts?.ref} className="mt-4 min-h-px space-y-2">
         <AnimatePresence initial={false} mode="popLayout">
           {shown.map((m) => (
-            <motion.li key={m.id} layout="position" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}>
-              <Thread m={m} isNew={isNew(m)} room={room} now={now} act={act} />
+            <motion.li key={m.id} id={act && `message-${m.id}`} layout="position" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}>
+              <Thread m={m} isNew={isNew(m)} room={room} you={you} now={now} act={act} answering={answering === m.id} setAnswering={(on) => onAnswering?.(on ? m.id : null)} />
             </motion.li>
           ))}
         </AnimatePresence>
@@ -42,12 +42,12 @@ export function Messages({ room, you, now, act, alerts }: { room: Room; you?: st
   )
 }
 
-function Thread({ m, isNew, room, now, act }: { m: Message; isNew: boolean; room: Room; now: number; act?: Act }) {
+function Thread({ m, isNew, room, you, now, act, answering, setAnswering }: { m: Message; isNew: boolean; room: Room; you?: string; now: number; act?: Act; answering: boolean; setAnswering(on: boolean): void }) {
   const [deciding, setDeciding] = useState<string | null>(null)
-  const [answering, setAnswering] = useState(false)
   const [text, setText] = useState('')
   const about = room.tasks.find((t) => t.id === m.taskId)
   const to = room.members.find((x) => x.id === m.to)
+  const yours = !m.settled && !!you && m.to === you && !m.replies.some((r) => r.by.memberId === you)
   const answer = async (settled: boolean) => {
     if (text.trim() && await act?.({ type: 'reply', messageId: m.id, text, settled })) { setText(''); setAnswering(false) }
   }
@@ -66,7 +66,7 @@ function Thread({ m, isNew, room, now, act }: { m: Message; isNew: boolean; room
       <p className="text-sm text-bone/65">
         {isNew && <span className="mr-1.5 font-medium text-[#e8b04a]">New</span>}
         <span className={cn('font-medium', m.settled ? 'text-bone/65' : INK[m.kind])}>{m.settled ? `${WORD[m.kind]}, settled` : WORD[m.kind]}</span>
-        {' '}from {author(room, m.by)} to {nameOf(room, m.to)}, {when(now - m.at)}
+        {' '}from {author(room, m.by)} to {m.to && m.to === you ? 'you' : nameOf(room, m.to)}, {when(now - m.at)}
       </p>
       <p className={cn('mt-1 whitespace-pre-wrap break-words', m.settled && 'text-bone/65')}>{m.text}</p>
       {about && <p className="mt-1 text-sm text-bone/65">About “{about.title}”</p>}
@@ -97,11 +97,11 @@ function Thread({ m, isNew, room, now, act }: { m: Message; isNew: boolean; room
             </div>
           </form>
         ) : (
-          <div className="-mx-3 mt-1 flex flex-wrap items-center">
-            <Button kind="quiet" onClick={() => setAnswering(true)}>{m.settled ? 'Reply' : 'Answer'}</Button>
-            <Button kind="quiet" onClick={() => void act({ type: 'settle', messageId: m.id, settled: !m.settled })}>{m.settled ? 'Reopen' : 'Settle'}</Button>
+          <div className={cn('mt-1 flex flex-wrap items-center', yours ? 'mt-2.5' : '-mx-3')}>
+            <Button kind={yours ? 'plain' : 'quiet'} className={cn(yours && 'mr-1 min-h-9 px-4')} onClick={() => setAnswering(true)}>{m.settled ? 'Reply' : 'Answer'}</Button>
+            <Button kind="quiet" onClick={() => void act({ type: 'settle', messageId: m.id, settled: !m.settled })}>{m.settled ? 'Reopen' : 'Mark settled'}</Button>
             <Button kind="quiet" onClick={decide}>Save as decision</Button>
-            {!m.settled && to?.agent && !m.replies.length && <span className="px-3 text-sm text-bone/60">{isRead(room, m) ? `${to.name}’s agent has read this` : to.agentSeenAt ? `${to.name}’s agent reads this when it next checks in` : `${to.name}’s agent isn’t connected`}</span>}
+            {!m.settled && to?.agent && !m.replies.length && <span className={cn('basis-full text-sm text-bone/60', yours ? 'mt-2' : 'px-3')}>{isRead(room, m) ? `${to.name}’s agent has read this` : to.agentSeenAt ? `${to.name}’s agent reads this when it next checks in` : `${to.name}’s agent isn’t connected`}</span>}
           </div>
         )
       )}
@@ -111,7 +111,7 @@ function Thread({ m, isNew, room, now, act }: { m: Message; isNew: boolean; room
 
 /** A new message. With a task, it's about that task and starts out addressed to whoever has it. */
 export function Compose({ room, you, task, act, onDone }: { room: Room; you?: string; task?: Task; act: Act; onDone(sent: boolean): void }) {
-  const [p, setP] = useState<{ kind: MessageKind; to: string; text: string }>({ kind: 'question', to: (task?.ownerId !== you && task?.ownerId) || '', text: '' })
+  const [p, setP] = useState<{ kind: MessageKind; to: string; text: string }>({ kind: task?.status === 'stuck' && task.ownerId !== you ? 'suggestion' : 'question', to: (task?.ownerId !== you && task?.ownerId) || '', text: '' })
   const send = async (e: FormEvent) => {
     e.preventDefault()
     if (p.text.trim() && await act({ type: 'say', kind: p.kind, text: p.text, to: p.to || null, taskId: task?.id })) onDone(true)

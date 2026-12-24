@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Mark } from '@/components/Mark'
 import { ROOMS_OPEN } from '@/lib/base'
+import { cn } from '@/lib/utils'
 import { Enter } from './Enter'
 import { RoomPage } from './RoomPage'
 import { roomIdOf, saveRoom, savedRooms } from './api'
@@ -53,9 +54,9 @@ export default function TeamApp() {
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-soot text-bone">
-      <header className="relative z-10 flex h-16 items-center justify-between gap-4 px-5 md:px-8">
+      <header className="relative z-10 mx-auto flex h-16 w-full max-w-[88rem] items-center justify-between gap-4 px-5 md:px-8">
         <a href="/" className="-ml-2 flex items-center gap-2 rounded-full p-2 text-[17px]"><Mark className="size-5" /> Hextrove</a>
-        {place.at === 'room' && <button type="button" onClick={start} className="rounded-full px-4 py-2 text-[15px] text-bone/75 transition-colors hover:bg-bone/10 hover:text-bone">Other rooms</button>}
+        {place.at === 'room' && <button type="button" onClick={start} className="-mr-4 rounded-full px-4 py-2 text-[15px] text-bone/75 transition-colors hover:bg-bone/10 hover:text-bone">Other rooms</button>}
       </header>
       <main className="relative z-[1] flex-1">
         {!ROOMS_OPEN ? (
@@ -67,7 +68,7 @@ export default function TeamApp() {
           ? <RoomPage key={place.key} myKey={place.key} onLeave={start} onNewKey={(key) => setPlace({ at: 'room', key })} />
           : <Enter key={place.invite ?? 'new'} invite={place.invite} joining={!!place.joining} onJoining={enter} rooms={place.invite ? [] : savedRooms()} onIn={(key) => setPlace({ at: 'room', key })} />}
       </main>
-      <footer className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8">
+      <footer className={cn('relative z-10 mx-auto flex w-full max-w-[88rem] flex-wrap gap-x-6 gap-y-2 px-5 py-6 text-sm text-bone/70 md:px-8', place.at === 'room' && 'max-lg:pb-24')}>
         <a href="/privacy/#rooms" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">What we store</a>
         <a href="/terms/" target="_blank" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Terms</a>
         <a href="/contact/" target="_blank" className="underline decoration-bone/30 underline-offset-4 hover:text-bone">Report a problem</a>

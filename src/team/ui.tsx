@@ -80,8 +80,8 @@ export function CopyBlock({ text, label }: { text: string; label: string }) {
   return (
     <div className="rounded-lg border border-bone/15 bg-black/30">
       <pre className="whitespace-pre-wrap break-words p-3.5 font-mono text-[13px] leading-relaxed text-bone/90" tabIndex={0} aria-label={label}>{text}</pre>
-      <div className="border-t border-bone/10 p-1.5 text-right">
-        <Button kind="quiet" onClick={() => void copy(text)}><span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span></Button>
+      <div className="flex justify-end border-t border-bone/10 p-2">
+        <Button className="min-h-9 px-4" onClick={() => void copy(text)}><span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span></Button>
       </div>
     </div>
   )

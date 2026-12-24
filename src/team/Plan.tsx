@@ -199,7 +199,8 @@ export function PlanReview({ proposal, room, warnings, act }: { proposal: Propos
         </div>
       )}
 
-      <div className="mt-7 flex flex-wrap items-center gap-3">
+      {/* stays in reach while you read a long plan */}
+      <div className="sticky bottom-[var(--bar,0px)] -mx-5 -mb-5 mt-7 flex flex-wrap items-center gap-3 rounded-b-2xl border-t border-line bg-bone px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
         <button type="button" disabled={busy} onClick={() => void accept()} className="min-h-11 rounded-full bg-soot px-6 text-bone transition-colors hover:bg-black disabled:opacity-50">Accept plan</button>
         {sure ? (
           <span role="group" aria-label="Throw this plan away?" className="flex flex-wrap items-center gap-2 text-[15px]">

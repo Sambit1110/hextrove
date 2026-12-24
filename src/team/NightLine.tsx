@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { milestones, span, type Room } from '../../worker/src/model'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +30,8 @@ export function NightLine({ room, now, onScrub }: { room: Pick<Room, 'startsAt' 
   const next = marks.find((m) => m.at > now)
   const long = endsAt - startsAt > 20 * 3_600_000
   const over = now >= endsAt
+  // the line above already says what's next, so on a phone the full list waits until it's asked for
+  const [all, setAll] = useState(!!onScrub)
 
   return (
     <div>
@@ -59,7 +61,8 @@ export function NightLine({ room, now, onScrub }: { room: Pick<Room, 'startsAt' 
       )}
       </div>
 
-      <ol className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] sm:grid-cols-4 xl:grid-cols-[50fr_30fr_12fr_8fr] xl:gap-x-0 xl:text-right">
+      {!onScrub && <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-ml-1 mt-1 min-h-10 rounded px-1 text-[15px] text-bone/70 underline decoration-bone/30 underline-offset-4 sm:hidden">{all ? 'Hide the times' : 'See all the times'}</button>}
+      <ol className={cn('mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] sm:grid-cols-4 xl:grid-cols-[50fr_30fr_12fr_8fr] xl:gap-x-0 xl:text-right', !all && 'max-sm:hidden')}>
         {marks.map((m) => (
           <li key={m.id} title={m.why} className={cn('leading-snug', m.at <= now ? 'text-bone/60' : m === next ? 'text-bone' : 'text-bone/70')}>
             {m.name}

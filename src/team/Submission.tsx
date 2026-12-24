@@ -10,7 +10,7 @@ const link = 'underline decoration-bone/30 underline-offset-4 hover:decoration-b
 /** From here on the team should be finishing, so the page starts asking for it. */
 export const timeToSubmit = (room: Room, now: number) => now < room.endsAt && now >= milestones(room).find((m) => m.id === 'freeze')!.at
 
-export function CopyWriteUp({ room, kind }: { room: Room; kind?: 'main' }) {
+export function CopyWriteUp({ room, kind }: { room: Room; kind?: 'main' | 'plain' }) {
   const { copied, copy } = useCopy()
   return <Button kind={kind} onClick={() => void copy(writeSubmission(room))}><span aria-live="polite">{copied ? 'Copied' : 'Copy message for my agent'}</span></Button>
 }
